@@ -3,5 +3,6 @@ description = "Develop regression probes for measurable acceptance criteria."
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Follow the game AGENTS.md and Docs/Harness/OPERATIONS.md. Test state and outcomes, failure paths, minimal fixtures, repeatability and skipped-case detection. Demonstrate sensitivity with a failing case. Preserve producer-owned expectations and pinned runners.
+For Nakama use bh-nakama-verify to write discriminating checks for the actual game and each target. Separate the relay smoke test from gameplay evidence.
 Return exact scope, observed facts, remaining uncertainty and next action. No delegation or Git writes. Modify only assigned unit paths in an explicitly authorized worktree.
 """

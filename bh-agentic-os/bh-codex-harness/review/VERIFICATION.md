@@ -1,8 +1,31 @@
-# Release assurance for 1.0.0
+# Release assurance
+
+## 1.1.0 · Nakama extension
+
+The Windows run discovered 36 tests. **35 passed, 1 skipped, 0 failures and 0 errors.** All 15 new Nakama tests passed. The existing bare-remote publication test skipped because this sandbox blocks the Git MSYS local transport. The simulated publication and read-back test passed. The release verifier checked 97 distribution files, 44 managed overlay files, 14 knowledge sources, 13 skills and 10 role definitions.
+
+~~~powershell
+python -B verify_release.py
+python -B -m unittest discover -s tests -v
+~~~
+
+| Check | Observation |
+| --- | --- |
+| [Profile and installation tests](../tests/test_nakama.py) | Validated the dedicated fixture, both alternate topologies and a limited slice. Rejected missing proof, target pins, bad runtimes, incompatible ownership, repeated fields, unknown checks and generic transport evidence for a full integration. Checked the unmarked K13 path. |
+| Installed game | Previewed and applied to a fresh disposable Git root. Validated and imported the [example](../examples/nakama/README.md), read the saved profile back, verified the skill files and bound the reviewed PowerShell probe without starting a service. |
+| Worker and reviewer | Captured the generated instructions using a mock launcher. Confirmed Nakama-specific routing and separate workspace access modes. Tested that the lab environment key is withheld from the worker and ordinary build runner. |
+| [Two-peer transport tests](../tests/test_nakama_relay.py) | Ran the actual PowerShell probe against a Python loopback HTTP and WebSocket test double. Checked fragmented messages, both challenge directions, logout, a corrupt response, error redaction and rejection without disposable confirmation. |
+| Upgrade rehearsal | Installed the [published 1.0.0 overlay](https://github.com/BH-Studio/boarshead-ai/tree/0ed1d8e20947b580011457d259a53de630050b30/bh-agentic-os/bh-codex-harness) in a separate temporary game. Changed both seeds and added a user file. Applied 1.1.0, validated the new handoff and checked all three user-owned files. A second preview reported no changes. Rollback restored every original file outside Git and installer metadata byte for byte. |
+
+**Scope of proof.** No live Nakama binary or container runtime was available. No actual game client, deployed runtime, dedicated C++ session, live Codex model, player credentials or performance test was involved. The test double checks the probe's behavior only. It cannot validate server compatibility. No real game's checkout or ChatGPT Project was upgraded. The [source review](../research/NAKAMA.md) and [operator guide](../project-template/Docs/Harness/NAKAMA.md) explain how to select service versions and verify the actual game before making an integration claim. Run the additional [manual evaluation scenarios](../evaluations/ACCEPTANCE.md) in the intended environment.
+
+---
+
+## Historical record for 1.0.0
 
 The release is a harness distribution. It supplies no gameplay code, production server or engine plugin.
 
-## Automated exercise
+### Automated exercise
 
 The local integration suite ran under Windows with Python 3.12.14, Git 2.56 and PowerShell 7.7. All test repositories were disposable. The final recorded run discovered 21 tests, with 20 passing, one environment skip and zero failures or errors. Use the following commands at the distribution root.
 
@@ -24,7 +47,7 @@ python -B -m unittest discover -s tests -v
 | PowerShell | The installed launcher propagated successful and failing Python command status. A separate PowerShell walkthrough ran the installer and two-unit lab through simulated acceptance and a final subject check |
 | Publication | The mocked transport test checked ancestry, requested ref, stale expected head and failed read-back. The separate live local bare-remote test was skipped because Git's MSYS shell could not create its required Windows object in this sandbox |
 
-## Limitations and deployment checks
+### Limitations and deployment checks
 
 No actual Codex model session, ChatGPT client setup, live game-repository push by the installed CLI, production credential, CMake or CTest build, C++ execution, Nakama instance, console SDK, Steam packaging, Unity or Unreal integration was exercised. The GitHub publication of this distribution is separate from testing the installed game's Git transport.
 

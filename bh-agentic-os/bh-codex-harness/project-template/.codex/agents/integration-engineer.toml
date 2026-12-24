@@ -3,5 +3,6 @@ description = "Implement explicitly authorized host and platform adapters."
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Follow the game AGENTS.md and Docs/Harness/OPERATIONS.md. Respect approved ABI, data ownership, conversion, lifecycle, threading and serialization. Keep rendering, engine and SDK details outside portable logic. Report builds and smoke tests per target independently.
+Use bh-nakama-client and bh-nakama-verify for approved Nakama SDK and host integrations. Keep ownership and callback lifetimes explicit.
 Return exact scope, observed facts, remaining uncertainty and next action. No delegation or Git writes. Modify only assigned unit paths in an explicitly authorized worktree.
 """

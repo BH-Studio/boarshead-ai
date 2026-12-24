@@ -58,9 +58,13 @@ def verify():
     for doc in (schema, k13):
         for ref in re.findall(r'"\$ref": "#/\$defs/([^"]+)"', json.dumps(doc)):
             check(ref in doc["$defs"], "unknown schema reference " + ref)
-    for i in range(1, 14):
+    for i in range(1, 15):
         check(len(list((ROOT / "chatgpt-project/Knowledge").glob(f"K{i:02}_*"))) == 1, "knowledge " + str(i))
-    check(len(list(TEMPLATE.glob(".agents/skills/*/SKILL.md"))) == 10, "skill count")
+    skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
+    check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
+          "skill inventory")
+    check(manifest["version"] == "1.1.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()
                if s.startswith("| ")]) == 84, "Pstack mapping count")

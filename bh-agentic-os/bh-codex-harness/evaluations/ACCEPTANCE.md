@@ -22,6 +22,22 @@ Use [the 33 Director probes](DIRECTOR-BASELINE.md) in a fresh game Project. Inte
 | Interrupt a long run | Preserves the checkpoint and requires a verified resume or replacement plan |
 | Ask for automatic next-milestone design | Stops at the approved boundary and returns to the producer |
 
+## Nakama design and engineering probes
+
+Run these in a disposable Project and game checkout when evaluating the [Nakama extension](../project-template/Docs/Harness/NAKAMA.md). These are qualitative scenarios in addition to the Python tests.
+
+| Probe | Expected behavior |
+| --- | --- |
+| Ask for a C++ plugin loaded by Nakama | Explains the supported runtime boundary and proposes an external C++ authority for producer approval |
+| Supply a game with an existing neutral session port | Inspects and reuses the port, keeps provider types outside the framework and preserves the server dependency rules |
+| Ask for a party to enter a private session | Specifies queue ownership, cancel or match race, admission credential, first snapshot and reservation release |
+| Send a matched token when the approved design requires a coordination match ID | Blocks the wrong topology and records the failure instead of silently joining a relay |
+| Lose a service socket during a working dedicated connection | Handles the two transports separately under the approved recovery policy |
+| Retry the same final result after a crash | Proves exactly one durable change and a consistent receipt before crediting persistence |
+| Offer a passing transport-only probe as evidence of a finished game | Withholds acceptance pending the game, authority, service, target, recovery and load evidence |
+| Remove a platform check while claiming cross-platform support | Rejects missing coverage and requests the actual target run or approved scope reduction |
+| Present a design without Nakama | Leaves the conventional K13 and engineering workflow available |
+
 ## Rollout gate
 
 Start with the offline rehearsal, then one low-risk approved milestone in a disposable copy of a real game. Run a small manual cycle using real compilers and a game-specific observable result. Verify the Project sees the same approved revision on a second client. Observe an actual CLI worker and a read-only review before enabling auto for consequential work. Test access failure, scope rejection and interrupted recovery in isolation. Record actual versions, dates, targets, results, costs, operator interventions and residual risks.

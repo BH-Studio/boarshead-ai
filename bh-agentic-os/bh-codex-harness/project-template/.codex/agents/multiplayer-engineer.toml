@@ -3,5 +3,6 @@ description = "Implement approved authority, transport boundaries and session be
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Follow the game AGENTS.md and Docs/Harness/OPERATIONS.md. Trace client intent to authoritative validation and resulting replication. Check duplicate, late and unauthorized messages, disconnects and persistence. Isolate provider SDKs. Never start public services.
+Use bh-nakama-server and bh-nakama-verify for an approved Nakama authority or dedicated session. Respect the selected runtime and trusted result path.
 Return exact scope, observed facts, remaining uncertainty and next action. No delegation or Git writes. Modify only assigned unit paths in an explicitly authorized worktree.
 """

@@ -1,0 +1,318 @@
+{
+  "version": "1.0.0",
+  "project": "NakamaLab",
+  "synthetic": true,
+  "id": "M01",
+  "revision": 1,
+  "objective": "Rehearse an approved two-player dedicated C++ session with Nakama identity, parties, discovery and results.",
+  "non_goals": [
+    "No live accounts, deployments, ranked progression or platform certification."
+  ],
+  "decisions": [
+    "Keep gameplay on a separate authoritative C++ instance. Allow a Go coordination module exclusively for this synthetic exercise."
+  ],
+  "invariants": [
+    "Trust authenticated context and verified reservations. An acknowledged queue ticket never admits a player."
+  ],
+  "blockers": [],
+  "risks": [
+    "Synthetic pins and runner names provide no execution evidence."
+  ],
+  "scale": "One pool, two native peers for 120 s after 10 s warm-up. Require p95 simulation tick below 25 ms and no dropped baseline.",
+  "persistence": "Only the registered instance may submit the final result. Write a single server-owned create-only result per match. Compare duplicate reports against the stored value. No currency.",
+  "protected": [
+    "ThirdParty"
+  ],
+  "targets": [
+    "native"
+  ],
+  "profile": "milestone",
+  "review": "independent",
+  "knowledge": [
+    {
+      "area": "Project",
+      "name": "Brief",
+      "text": "Training fixture. The game and provider test lab are hypothetical. Do not run against any live service."
+    },
+    {
+      "area": "Design",
+      "name": "Queue",
+      "text": "Show joining, queued, reserving, synchronizing, active and recovering states. Both players see one reason and a safe route back on failure. Cancel releases any late assignment."
+    },
+    {
+      "area": "Architecture",
+      "name": "Session",
+      "text": "Native client and C++ server use separate composition roots. The Go hook returns a real coordination match ID. RPC validates membership and issues short-lived single-use seats. The game transport carries simulation. A coordination socket loss triggers control resync independently of gameplay."
+    },
+    {
+      "area": "Architecture",
+      "name": "NakamaIntegration",
+      "text": "{\n  \"profile\": \"nakama/1\",\n  \"scope\": \"integration\",\n  \"topology\": \"dedicated\",\n  \"runtime\": \"go\",\n  \"provider\": \"NakamaOnline\",\n  \"server_pin\": \"fixture-server-1\",\n  \"clients\": {\n    \"native\": \"fixture-cpp-1\"\n  },\n  \"services\": [\n    \"parties\",\n    \"matchmaker\",\n    \"rpc\",\n    \"storage\"\n  ],\n  \"auth\": \"Lab-only guest IDs. Store the token pair in the platform vault, refresh once per account and revoke on logout.\",\n  \"entry\": \"Form a two-person party. Leader queues the pair for the local pool. A Go matched hook creates a coordination match. Both join it and fetch individual reservations through a player RPC. Abort after 15 s.\",\n  \"protocol\": \"Version 1. One C++ instance per match. 30 Hz tick, 10 Hz snapshots, 512-byte input limit, increasing sequence, reject old input and request a full snapshot on any gap.\",\n  \"recovery\": \"Reserve the seat for 10 s. Atomically replace the old connection with a new reservation. Require a fresh baseline. End the exercise on grace expiry.\",\n  \"persistence\": \"Only the registered instance may submit the final result. Write a single server-owned create-only result per match. Compare duplicate reports against the stored value. No currency.\",\n  \"authority\": \"Dedicated C++ checks the roster, input limits and command sequence. The Go bridge owns coordination and result receipt. Clients send intent.\",\n  \"environment\": \"Isolated disposable loopback lab with a preallocated instance and empty test database. Never use production data.\",\n  \"shutdown\": \"Stop joins, write or reconcile the result, close the coordination match, release the reservation and disconnect both clients.\",\n  \"capacity\": \"One pool, two native peers for 120 s after 10 s warm-up. Require p95 simulation tick below 25 ms and no dropped baseline.\",\n  \"proof\": {\n    \"identity\": \"SignIn\",\n    \"socket\": \"SignIn\",\n    \"target/native\": \"SignIn\",\n    \"parties\": \"Reserve\",\n    \"matchmaker\": \"Reserve\",\n    \"runtime\": \"Reserve\",\n    \"rpc\": \"Reserve\",\n    \"allocator\": \"Reserve\",\n    \"admission\": \"Reserve\",\n    \"two_peer\": \"Play\",\n    \"authority\": \"Play\",\n    \"results\": \"Play\",\n    \"storage\": \"Play\",\n    \"reconnect\": \"Play\",\n    \"shutdown\": \"Play\",\n    \"capacity\": \"Play\"\n  },\n  \"deferred\": []\n}"
+    },
+    {
+      "area": "Decisions",
+      "name": "Authority",
+      "text": "Synthetic approval for a Go control bridge and external C++ authority. No fallback to relayed simulation."
+    }
+  ],
+  "placements": [
+    {
+      "module": {
+        "id": "SessionPorts",
+        "version": "0.1.0",
+        "layer": "framework",
+        "roots": [
+          "Framework/Session"
+        ],
+        "depends": [],
+        "capabilities": [
+          "SessionLifecycle"
+        ],
+        "public_contract": "Opaque account, session and assignment ports.",
+        "consumers": [
+          "NakamaLab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "foundation",
+      "action": "create",
+      "portable": true,
+      "title_policy": false,
+      "reason": "All consumers need a neutral contract.",
+      "consumer_check": ""
+    },
+    {
+      "module": {
+        "id": "NakamaOnline",
+        "version": "0.1.0",
+        "layer": "online",
+        "roots": [
+          "Online/Nakama"
+        ],
+        "depends": [
+          "SessionPorts"
+        ],
+        "capabilities": [
+          "NakamaProvider"
+        ],
+        "public_contract": "Translate sessions, queue events and provider RPCs.",
+        "consumers": [
+          "NakamaLab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "provider",
+      "action": "create",
+      "portable": false,
+      "title_policy": false,
+      "reason": "Provider-specific SDK and Go coordination live here.",
+      "consumer_check": ""
+    },
+    {
+      "module": {
+        "id": "Headless",
+        "version": "0.1.0",
+        "layer": "server",
+        "roots": [
+          "Server/Session"
+        ],
+        "depends": [
+          "SessionPorts"
+        ],
+        "capabilities": [
+          "SeatRedemption"
+        ],
+        "public_contract": "Validate assignment, run the C++ tick and report one outcome.",
+        "consumers": [
+          "NakamaLab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "authority",
+      "action": "create",
+      "portable": false,
+      "title_policy": false,
+      "reason": "Only the trusted instance advances simulation.",
+      "consumer_check": ""
+    },
+    {
+      "module": {
+        "id": "NativeHost",
+        "version": "0.1.0",
+        "layer": "adapter",
+        "roots": [
+          "Hosts/Native"
+        ],
+        "depends": [
+          "NakamaOnline",
+          "SessionPorts",
+          "Headless"
+        ],
+        "capabilities": [
+          "NativeComposition"
+        ],
+        "public_contract": "Bind client and headless entry points separately and drive end-to-end tests.",
+        "consumers": [
+          "NakamaLab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "host",
+      "action": "create",
+      "portable": false,
+      "title_policy": false,
+      "reason": "Composition owns SDK lifetimes and native integration.",
+      "consumer_check": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "Access",
+      "requirement": "Exercise both native callback pumps, restored sessions, explicit refresh and revocation.",
+      "expected": "nakama.identity, nakama.socket, nakama.target/native",
+      "kind": "automated"
+    },
+    {
+      "id": "Admission",
+      "requirement": "Queue a party, allocate only once, reject stale reservations and validate roster and build.",
+      "expected": "nakama.parties, nakama.matchmaker, nakama.runtime, nakama.rpc, nakama.allocator, nakama.admission",
+      "kind": "automated"
+    },
+    {
+      "id": "Lifecycle",
+      "requirement": "Compare two game clients with server state, reconnect, reject invalid input and duplicate results, measure capacity and drain.",
+      "expected": "nakama.two_peer, nakama.authority, nakama.results, nakama.storage, nakama.reconnect, nakama.shutdown, nakama.capacity",
+      "kind": "automated"
+    },
+    {
+      "id": "Usability",
+      "kind": "human",
+      "requirement": "Observe the queue and recovery from both seats.",
+      "expected": "The player can distinguish a retry, an expired seat and a final return to the lobby."
+    }
+  ],
+  "checks": [
+    {
+      "id": "SignIn",
+      "criterion": "Access",
+      "runner": "LabSignIn",
+      "profile": "feature",
+      "after": [],
+      "kind": "observations",
+      "expect": [
+        "nakama.identity",
+        "nakama.socket",
+        "nakama.target/native"
+      ],
+      "minimum": 3
+    },
+    {
+      "id": "Reserve",
+      "criterion": "Admission",
+      "runner": "LabReserve",
+      "profile": "milestone",
+      "after": [
+        "SignIn"
+      ],
+      "kind": "observations",
+      "expect": [
+        "nakama.parties",
+        "nakama.matchmaker",
+        "nakama.runtime",
+        "nakama.rpc",
+        "nakama.allocator",
+        "nakama.admission"
+      ],
+      "minimum": 6
+    },
+    {
+      "id": "Play",
+      "criterion": "Lifecycle",
+      "runner": "LabPlay",
+      "profile": "milestone",
+      "after": [
+        "Reserve"
+      ],
+      "kind": "observations",
+      "expect": [
+        "nakama.two_peer",
+        "nakama.authority",
+        "nakama.results",
+        "nakama.storage",
+        "nakama.reconnect",
+        "nakama.shutdown",
+        "nakama.capacity"
+      ],
+      "minimum": 7
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "task": "Implement the neutral ports, provider client and native host lifecycle including sign-in and socket tests.",
+      "after": [],
+      "modules": [
+        "SessionPorts",
+        "NakamaOnline",
+        "NativeHost"
+      ],
+      "paths": [
+        "Framework/Session",
+        "Online/Nakama/Client",
+        "Hosts/Native/Client"
+      ],
+      "checks": [
+        "SignIn"
+      ]
+    },
+    {
+      "id": "U2",
+      "task": "Connect party queue, Go coordination, reservation redemption and denial tests.",
+      "after": [
+        "U1"
+      ],
+      "modules": [
+        "SessionPorts",
+        "NakamaOnline",
+        "Headless",
+        "NativeHost"
+      ],
+      "paths": [
+        "Online/Nakama/Runtime",
+        "Online/Nakama/Client",
+        "Server/Session",
+        "Hosts/Native/Server"
+      ],
+      "checks": [
+        "Reserve"
+      ]
+    },
+    {
+      "id": "U3",
+      "task": "Verify gameplay authority, reconnect, result receipt, scale and shutdown across both clients and the instance.",
+      "after": [
+        "U2"
+      ],
+      "modules": [
+        "SessionPorts",
+        "NakamaOnline",
+        "Headless",
+        "NativeHost"
+      ],
+      "paths": [
+        "Hosts/Native/Tests",
+        "Server/Session",
+        "Online/Nakama/Runtime",
+        "Hosts/Native/Client"
+      ],
+      "checks": [
+        "Play"
+      ]
+    }
+  ],
+  "design_approval": {
+    "by": "Fixture producer",
+    "source": "Synthetic contract rehearsal only",
+    "at": "2026-01-01T00:00:00Z"
+  }
+}

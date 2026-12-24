@@ -1,5 +1,6 @@
 """Placement, capability discovery, dependency and milestone closure rules."""
 import re
+from nakama_contract import validate_nakama
 from datetime import datetime
 from common import (BH, DOC, ROOT, PROFILES, VERSION, contract, digest, intersect,
                     read, relative, require, safe, save, under)
@@ -152,6 +153,7 @@ def validate(m, cfg):
         done.add(key)
     require(writers == {n for n, a in actions.items() if a not in ("reuse", "configure")}, "unused writable placement")
     require(tested == checks.keys(), "unassigned check")
+    validate_nakama(m, checks, actions)
     return m
 
 

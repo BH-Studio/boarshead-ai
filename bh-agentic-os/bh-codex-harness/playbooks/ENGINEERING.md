@@ -53,3 +53,7 @@ For arena, start from the same commit in two disposable, separately authorized w
 ## Mentorship review
 
 Record the baseline before increasing autonomy. Track approved units, model invocations, verified closures, first-pass rate, intervention count, elapsed time, repeated failures, escaped defects, evidence gaps, rejected ownership suggestions and real second-consumer reuse. Compare tasks of similar scope. Discuss one success, one preventable failure and one measured improvement per retrospective. Never convert model confidence into a quality metric.
+
+## Nakama feature or regression
+
+Route from the approved [design record](../chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md) to [client](../project-template/.agents/skills/bh-nakama-client/SKILL.md), [server](../project-template/.agents/skills/bh-nakama-server/SKILL.md) and [verification](../project-template/.agents/skills/bh-nakama-verify/SKILL.md) responsibilities. Pick only the relevant skills under one authorized writer. For investigation, isolate identity, socket, discovery, admission, authority, persistence or host behavior before modifying any code.

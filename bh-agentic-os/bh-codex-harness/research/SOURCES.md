@@ -24,3 +24,7 @@ The [82-entry map](PSTACK-MAP.md) records which practices inform routing, testin
 - [GitHub in ChatGPT](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) informs the separate publication path. A repository reader alone cannot be assumed to be a writer.
 
 When updating the distribution, recheck upstream behavior and licenses, diff the policy, rerun fixture and live compatibility checks, refresh provenance and publish a new reviewed version. Never auto-install upstream changes during a game run.
+
+## Nakama multiplayer
+
+The [Nakama source review](NAKAMA.md) records official documentation, SDK and server snapshots and their use in the 1.1.0 extension.

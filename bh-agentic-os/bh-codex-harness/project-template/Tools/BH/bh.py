@@ -6,7 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from common import (BH, PROFILES, RUN, VERSION, clean, contract, digest, git, head, lock,
+from common import (BH, DISTRIBUTION, PROFILES, RUN, VERSION, clean, contract, digest, git, head, lock,
                     project, read, require, safe, snapshot)
 from handoff import adopt, export, inspect_return, publish, reconcile
 from rules import ROLE, catalog, classify, graph, index, ingest, validate
@@ -16,7 +16,7 @@ from workflow import ACTIVE, Session, prepare
 
 def parser():
     root = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    root.add_argument("--version", action="version", version=VERSION)
+    root.add_argument("--version", action="version", version=DISTRIBUTION)
     sub = root.add_subparsers(dest="command", required=True)
     for name in ("preflight", "inventory", "begin", "status", "pause", "repair", "return", "check"):
         sub.add_parser(name)
@@ -80,7 +80,7 @@ def main(argv):
             graph(index(catalog()))
             for item in bindings().values():
                 pinned(item)
-            print(cfg["project"], VERSION, "synthetic" if cfg["synthetic"] else "game", cfg["targets"])
+            print(cfg["project"], DISTRIBUTION, "contract", VERSION, "synthetic" if cfg["synthetic"] else "game", cfg["targets"])
             print("Git", head(), "visible files", len(snapshot()), "runners", list(bindings()))
             print("Active task", ACTIVE.exists(), "working tree clean", not bool(git("status", "--porcelain")))
         elif cmd == "bind":

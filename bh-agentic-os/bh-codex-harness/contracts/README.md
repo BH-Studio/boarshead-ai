@@ -17,7 +17,7 @@
 
 ## Identity and version
 
-Version 1.0.0 belongs to this distribution. The strict field set, game project ID and synthetic flag distinguish it from other tools. Unknown keys and different versions stop processing. Do not reuse Unity runtime files. Migrate deliberately in a disposable copy, compare all fields and archive the old checkpoint. Contract changes require synchronized updates to the installed schema, K13 subset, agent schemas, examples and negative tests.
+The 1.1.0 distribution retains the 1.0.0 record format. The strict field set, game project ID and synthetic flag distinguish it from other tools. Unknown keys and different versions stop processing. Do not reuse Unity runtime files. Migrate deliberately in a disposable copy, compare all fields and archive the old checkpoint. Contract changes require synchronized updates to the installed schema, K13 subset, agent schemas, examples and negative tests.
 
 The session plan covers the immutable package, exact base commit, named branch, Git-visible baseline, game configuration, binding digest and version. A candidate covers file paths, file bytes and executable modes in the working inventory. Generated returns are separately tracked. Local state, ignored build products and external services are outside this identity. Preserve the same local checkout, line endings and tool pins for execution. Explicit reconciliation permits one directly descended return commit with the same candidate and managed output bytes.
 
@@ -44,3 +44,7 @@ A profile-only run never advances. All required checks run again over the final 
 ## What must remain local
 
 Never commit .bh/local.json, .bh/runtime, .bh/install or .bh/scratch. The active state and log folders can contain paths, process output and sensitive details. A return contains selected expected/observed tokens, evidence hashes, worker summaries, review text, decision references and proposals. Inspect it for accidental disclosure before publication. The State pointer inventories the latest return. Older snapshots remain in Git history.
+
+## Nakama design extension
+
+When the Architecture area includes a page named NakamaIntegration, the installed [validator](../project-template/Tools/BH/nakama_contract.py) parses its text as the strict nakama/1 object defined by [K14](../chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md). This opt-in check runs on validate, import and plan. The outer K13 record, package digest, approval and evidence mechanics are unchanged. Other knowledge pages do not activate it. An integration claim requires additional positive, negative, human and live environment review beyond the structural gate.

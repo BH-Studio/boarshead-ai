@@ -1,8 +1,14 @@
 # BH Codex Game Development Harness
 
-A studio distribution for designing games in a ChatGPT Project and implementing approved milestones with Codex in each game's GitHub repository. Version 1.0.0. Python 3.12+, Git and optional PowerShell 7. The harness contains no game, server, engine, C++ scaffolding or live service.
+A studio distribution for designing games in a ChatGPT Project and implementing approved milestones with Codex in each game's GitHub repository. Version 1.1.0. Existing game records use the 1.0.0 contract. Python 3.12+, Git and optional PowerShell 7. The harness contains no game, server, engine, C++ scaffolding or live service.
 
 **Start with [QUICKSTART.md](QUICKSTART.md)**. Use the [verification record](review/VERIFICATION.md) to see what has actually run. The [disposable exercise](examples/lab/README.md) works without a model account.
+
+## Nakama multiplayer
+
+Start with the [integration guide](project-template/Docs/Harness/NAKAMA.md), [K14 design protocol](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md) and [synthetic milestone](examples/nakama/README.md). See the [Heroic Labs source review](research/NAKAMA.md) for API provenance. The new client, server and verification skills apply only to selected Nakama work. They support building actual integrations in the approved game repository. This release includes no game-specific runtime, private infrastructure or running Nakama instance.
+
+The [original manual](BH-Codex-Harness-Manual.pdf) describes the 1.0.0 baseline. Use the integration guide and [change record](CHANGELOG.md) for this release's additional design and engineering requirements.
 
 ## Daily workflow
 
@@ -21,8 +27,8 @@ A game starts with engine-free C++ as its implementation direction. The platform
 
 | Location | Purpose |
 | --- | --- |
-| [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 13 knowledge sources, routing and return review |
-| [project-template](project-template/AGENTS.md) | Game overlay, 10 local skills, 10 role definitions, CLI and operating guide |
+| [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
+| [project-template](project-template/AGENTS.md) | Game overlay, 13 local skills, 10 role definitions, CLI and operating guide |
 | [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
 | [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
 | [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |

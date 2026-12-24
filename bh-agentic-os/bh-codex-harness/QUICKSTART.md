@@ -13,7 +13,7 @@ Read [the lab](examples/lab/README.md) before authorizing unattended execution. 
 
 ## 2. Create a design Project for one game
 
-Paste [INSTRUCTIONS.md](chatgpt-project/INSTRUCTIONS.md) into the ChatGPT Project instructions and add all K01 through K13 files from [Knowledge](chatgpt-project/Knowledge). Use [STARTERS.md](chatgpt-project/STARTERS.md). Give the Project the current game repo locator and specific accepted decisions. Keep its active revision and external files current across devices. No global GPT or Codex settings need to change.
+Paste [INSTRUCTIONS.md](chatgpt-project/INSTRUCTIONS.md) into the ChatGPT Project instructions and add all K01 through K14 files from [Knowledge](chatgpt-project/Knowledge). Use [STARTERS.md](chatgpt-project/STARTERS.md). Give the Project the current game repo locator and specific accepted decisions. Keep its active revision and external files current across devices. No global GPT or Codex settings need to change.
 
 ## 3. Preview a game installation
 
@@ -36,6 +36,12 @@ python -B install.py apply @options --confirm $preview.token
 PowerShell users can also invoke Install-BH.ps1 with the same arguments. Set BH_PYTHON to the full executable path when python is unavailable. A fresh preview is required after drift. Existing project configuration and module seeds are preserved on reinstall. A preview collision needs a deliberate merge or migration in a separate clean checkout. No automatic takeover of existing instructions.
 
 Review .bh/project.json, .bh/modules.json, AGENTS.md, local agents and skills. Set protected paths and attainable budgets. Review line endings and ignored local data with Git. Commit the overlay once. Start a fresh Codex session at the game root so it discovers the game instructions. The direct operator handbook is [OPERATIONS.md](project-template/Docs/Harness/OPERATIONS.md).
+
+## Nakama setup for new or existing games
+
+For an existing installation, finish or archive active work first. Preview and apply the current overlay with the original game ID and synthetic setting. Review the diff, preserve project and catalog seeds, commit approved tooling and open a fresh Codex session. Refresh the Project instructions, K12 and starter prompts, and add K14. Keep K13 and existing package versions at 1.0.0. Confirm the CLI reports 1.1.0.
+
+Read [NAKAMA.md](project-template/Docs/Harness/NAKAMA.md) for install checks, the three Codex workflows, design contract and optional disposable service probe. Review the [example](examples/nakama/README.md) before compiling the first real Nakama package. Other games use their existing handoff unchanged.
 
 ## 4. Exchange one approved milestone
 

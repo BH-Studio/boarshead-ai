@@ -25,3 +25,7 @@ Read Docs/BH/State/ID/rN/PLAN/latest.json at the confirmed game commit. Match pr
 ## Context recovery
 
 Close a long session with the confirmed locator, last approved decisions, pending questions, current milestone, candidate, known gaps and next action. A new web, desktop or mobile chat starts from that locator. Old chat descriptions remain supplementary. Avoid overwriting the active revision and never depend on cross-client memory.
+
+## Nakama supplement
+
+For an approved Nakama milestone use K14 to add the Architecture/NakamaIntegration entry within knowledge. Preserve K13's existing fields. Put the detailed sequence, ownership and protocol in sibling pages. Reject unsupported runtime choices and withhold a full-integration claim when only partial evidence is available. For unrelated projects leave the extension absent.
