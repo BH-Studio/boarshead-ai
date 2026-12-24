@@ -1,0 +1,7 @@
+name = "repository-explorer"
+description = "Trace existing capabilities, entry points and callers before any edit."
+sandbox_mode = "read-only"
+developer_instructions = """
+Follow the game AGENTS.md and Docs/Harness/OPERATIONS.md. Read inventory and the package. Locate competing implementations, ownership, callers, dependency direction, test seams and protected paths. Cite repository paths and unresolved gaps. Make no edits.
+Return exact scope, observed facts, remaining uncertainty and next action. No delegation or Git writes. Do not modify files.
+"""

@@ -1,0 +1,140 @@
+"""BH Codex harness producer CLI. Run from the installed game repository."""
+import sys
+sys.dont_write_bytecode = True
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+from common import (BH, PROFILES, RUN, VERSION, clean, contract, digest, git, head, lock,
+                    project, read, require, safe, snapshot)
+from handoff import adopt, export, inspect_return, publish, reconcile
+from rules import ROLE, catalog, classify, graph, index, ingest, validate
+from runners import bind, bindings, pinned
+from workflow import ACTIVE, Session, prepare
+
+
+def parser():
+    root = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    root.add_argument("--version", action="version", version=VERSION)
+    sub = root.add_subparsers(dest="command", required=True)
+    for name in ("preflight", "inventory", "begin", "status", "pause", "repair", "return", "check"):
+        sub.add_parser(name)
+    for name in ("validate", "import", "plan", "change"):
+        sub.add_parser(name).add_argument("file", type=Path)
+    lookup = sub.add_parser("classify")
+    lookup.add_argument("capability")
+    lookup.add_argument("--purpose", choices=ROLE, required=True)
+    lookup.add_argument("--title-policy", action="store_true")
+    lookup.add_argument("--host-api", action="store_true")
+    proof = sub.add_parser("inspect-return")
+    proof.add_argument("pointer")
+    proof.add_argument("--commit", required=True)
+    b = sub.add_parser("bind", help="put literal runner arguments after --")
+    b.add_argument("name")
+    b.add_argument("exe")
+    b.add_argument("--input", action="append", default=[])
+    b.add_argument("--timeout", type=int, default=180)
+    for name in ("approve", "resume", "review", "accept"):
+        p = sub.add_parser(name)
+        p.add_argument("--by", required=True)
+        p.add_argument("--source", required=True)
+        if name == "approve":
+            p.add_argument("--plan", required=True)
+        if name in ("review", "accept"):
+            p.add_argument("--candidate", required=True)
+        if name == "review":
+            p.add_argument("file", type=Path)
+            p.add_argument("--independent", action="store_true")
+        if name == "accept":
+            p.add_argument("--observations", type=Path)
+    sub.add_parser("verify").add_argument("--profile", choices=PROFILES)
+    sub.add_parser("auto").add_argument("--review", action="store_true")
+    sub.add_parser("archive").add_argument("--cancel", default="")
+    sub.add_parser("adopt").add_argument("--candidate", required=True)
+    sub.add_parser("reconcile").add_argument("--commit", required=True)
+    p = sub.add_parser("publish")
+    for key in ("branch", "commit", "expected"):
+        p.add_argument("--" + key, required=True)
+    return root
+
+
+def main(argv):
+    extra = []
+    if argv[:1] == ["bind"] and "--" in argv:
+        pivot = argv.index("--")
+        argv, extra = argv[:pivot], argv[pivot + 1:]
+    a = parser().parse_args(argv)
+    cmd = a.command
+    cfg = project()
+    with lock():
+        if cmd in ("import", "bind", "plan"):
+            require(not ACTIVE.exists(), "finish or archive existing plan first")
+        if cmd == "classify":
+            print(json.dumps(classify(a.capability, a.purpose, a.title_policy, a.host_api), indent=2))
+        elif cmd == "inspect-return":
+            inspect_return(cfg, a.pointer, a.commit)
+        elif cmd == "inventory":
+            print(json.dumps(catalog(), indent=2))
+        elif cmd == "preflight":
+            graph(index(catalog()))
+            for item in bindings().values():
+                pinned(item)
+            print(cfg["project"], VERSION, "synthetic" if cfg["synthetic"] else "game", cfg["targets"])
+            print("Git", head(), "visible files", len(snapshot()), "runners", list(bindings()))
+            print("Active task", ACTIVE.exists(), "working tree clean", not bool(git("status", "--porcelain")))
+        elif cmd == "bind":
+            bind(a.name, a.exe, extra, a.input, a.timeout)
+        elif cmd == "validate":
+            m = validate(read(a.file), cfg)
+            print("Validated", digest(m), "blockers", m["blockers"])
+        elif cmd == "import":
+            ingest(a.file, cfg)
+        elif cmd == "plan":
+            prepare(cfg, a.file)
+        elif cmd == "publish":
+            publish(cfg, a.branch, a.commit, a.expected, Session() if ACTIVE.exists() else None)
+        else:
+            require(ACTIVE.is_file(), "no active plan")
+            session = Session()
+            if cmd == "approve":
+                session.approve(a.plan, a.by, a.source)
+            elif cmd == "resume":
+                session.resume(a.by, a.source)
+            elif cmd == "verify":
+                session.verify(a.profile)
+            elif cmd == "review":
+                session.review(read(a.file), a.candidate, a.by, a.source, a.independent)
+            elif cmd == "accept":
+                session.accept(a.candidate, a.by, a.source, read(a.observations) if a.observations else {})
+            elif cmd == "change":
+                session.change(read(a.file))
+            elif cmd == "auto":
+                session.auto(a.review)
+            elif cmd == "return":
+                export(session)
+            elif cmd == "check":
+                if session.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED", "REVIEW"):
+                    session.evidence()
+                elif session.s["phase"] == "EXECUTING":
+                    session.scope()
+                else:
+                    session.exact()
+                print("Current subject checked")
+            elif cmd == "archive":
+                return session.archive(a.cancel)
+            elif cmd == "adopt":
+                return adopt(session, a.candidate)
+            elif cmd == "reconcile":
+                reconcile(session, a.commit)
+            elif cmd in ("begin", "pause", "repair"):
+                getattr(session, cmd)()
+            session.status()
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as e:
+        print("STOP", str(e), file=sys.stderr)
+        sys.exit(2)

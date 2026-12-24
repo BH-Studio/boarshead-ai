@@ -1,0 +1,76 @@
+"""Check distribution consistency without changing a game or requiring model access."""
+import ast
+import hashlib
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TEMPLATE = ROOT / "project-template"
+
+
+def check(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def read(name):
+    return json.loads((ROOT / name).read_bytes())
+
+
+def verify():
+    files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts
+             and "__pycache__" not in p.parts]
+    names = [p.relative_to(ROOT).as_posix() for p in files]
+    check(len(names) == len(set(s.casefold() for s in names)), "ambiguous file names")
+    manifest = read("release.json")
+    found = {}
+    for p in files:
+        raw = p.read_bytes()
+        check(not p.is_symlink() and p.resolve().is_relative_to(ROOT), "unexpected link " + str(p))
+        check(p.suffix.lower() not in {".cpp", ".cc", ".cxx", ".h", ".hpp", ".exe", ".dll", ".so"},
+              "unexpected game or native file " + str(p))
+        if p.is_relative_to(TEMPLATE):
+            found[p.relative_to(TEMPLATE).as_posix()] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        source = raw.decode("utf-8-sig")
+        if p.suffix == ".py":
+            ast.parse(source, filename=str(p))
+        if p.suffix == ".toml":
+            role = tomllib.loads(source)
+            check(role["name"] == p.stem and role["developer_instructions"], "bad role " + str(p))
+        if p.suffix == ".json":
+            json.loads(source)
+        if p.suffix == ".md":
+            for link in re.findall(r"\]\(([^)\n]+)\)", source):
+                if not link.startswith(("http:", "https:", "#", "mailto:")):
+                    target = (p.parent / link.split("#")[0]).resolve()
+                    check(target.is_relative_to(ROOT) and target.exists(), "broken local link " + str(p) + " " + link)
+    check(found == manifest["payload"], "payload differs from release.json")
+    schema = read("contracts/bh.schema.json")
+    check(schema == read("project-template/.bh/bh.schema.json"), "schema mismatch")
+    for kind in ("verdict", "worker"):
+        check(schema["$defs"][kind] == read(f"project-template/.bh/{kind}.schema.json"), kind)
+    k13 = read("chatgpt-project/Knowledge/K13_MILESTONE.schema.json")
+    for name, row in k13["$defs"].items():
+        check(schema["$defs"][name] == row, "knowledge mismatch " + name)
+    for doc in (schema, k13):
+        for ref in re.findall(r'"\$ref": "#/\$defs/([^"]+)"', json.dumps(doc)):
+            check(ref in doc["$defs"], "unknown schema reference " + ref)
+    for i in range(1, 14):
+        check(len(list((ROOT / "chatgpt-project/Knowledge").glob(f"K{i:02}_*"))) == 1, "knowledge " + str(i))
+    check(len(list(TEMPLATE.glob(".agents/skills/*/SKILL.md"))) == 10, "skill count")
+    check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
+    check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()
+               if s.startswith("| ")]) == 84, "Pstack mapping count")
+    print(f"BH {manifest['version']} / {len(files)} distribution files, {len(found)} install payload files")
+    print("Inventory, syntax, role metadata, local Markdown links and contract consistency passed.")
+
+
+if __name__ == "__main__":
+    try:
+        verify()
+    except (OSError, ValueError, KeyError, SyntaxError) as exc:
+        print("STOP", exc, file=sys.stderr)
+        sys.exit(2)

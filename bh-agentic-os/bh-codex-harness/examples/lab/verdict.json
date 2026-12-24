@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "findings": [],
+  "criteria": [
+    "Neutral",
+    "Specific",
+    "Inspect"
+  ],
+  "evidence": [
+    "Fixture only. Reviewed both marker paths and two named checks."
+  ]
+}

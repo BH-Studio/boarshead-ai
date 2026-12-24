@@ -1,0 +1,46 @@
+# Data contracts and invariants
+
+[bh.schema.json](bh.schema.json) is a Draft 2020-12 collection of named definitions. Select the relevant entry under $defs when using a general validator. The installed dispatcher validates strict required fields and disallows unknown properties with a standard-library subset. The ChatGPT K13 file selects milestone and carries the same transitive definitions. The two agent output schemas are isolated for structured CLI replies.
+
+| Record | Owner and use |
+| --- | --- |
+| project | Producer sets project identity, synthetic status, remote name, protection, targets, budgets and review floor |
+| module, catalog | Accepted inventory, layer, roots, version, capability keys, public contract, consumers and demonstrated targets |
+| placement | Proposed action, responsibility, evidence, portability and policy split |
+| milestone | Complete approved inbound record including knowledge, criteria, checks, units and design approval |
+| local, binding | Ignored machine-local reviewed executable path, digest, arguments, timeout and pinned inputs |
+| state, decision | Phase and event trail, exact subject and cited human authorization |
+| result, receipt | Fresh run, check outcomes, expected and observed tokens, exit, duration and artifact digests |
+| worker, verdict | Structured implementation response and separate assessment |
+| change | Proposed design change with no authority to edit the original revision |
+| report | Portable implementation facts, criterion status, evidence references, limitations and next action |
+
+## Identity and version
+
+Version 1.0.0 belongs to this distribution. The strict field set, game project ID and synthetic flag distinguish it from other tools. Unknown keys and different versions stop processing. Do not reuse Unity runtime files. Migrate deliberately in a disposable copy, compare all fields and archive the old checkpoint. Contract changes require synchronized updates to the installed schema, K13 subset, agent schemas, examples and negative tests.
+
+The session plan covers the immutable package, exact base commit, named branch, Git-visible baseline, game configuration, binding digest and version. A candidate covers file paths, file bytes and executable modes in the working inventory. Generated returns are separately tracked. Local state, ignored build products and external services are outside this identity. Preserve the same local checkout, line endings and tool pins for execution. Explicit reconciliation permits one directly descended return commit with the same candidate and managed output bytes.
+
+The verification receipt carries subject, profile, results and local artifact hashes. The review links the candidate and final receipt. Human acceptance links the candidate, assessment and actual human observations. Digests use SHA-256. Canonical JSON hashing uses sorted keys, compact separators, UTF-8, no BOM and unescaped Unicode. Raw file hashes cover bytes. Release payload digests normalize CRLF to LF. Git object IDs are distinct from all three.
+
+## Progress and recovery
+
+| Phase | Permitted next work |
+| --- | --- |
+| PLANNED | Inspect the frozen scope and approve the exact digest or cancel |
+| APPROVED | Begin, run auto, pause or return a conflict |
+| EXECUTING | Check current scope, verify a unit, diagnose, pause or propose a change |
+| VERIFYING | Wait for a result, or resume after inspecting an interruption |
+| FAILED | Return evidence or attempt a bounded repair |
+| BLOCKED | Return evidence, archive and resolve in ChatGPT |
+| PAUSED | Inspect the checkpoint, return it or resume with a cited decision |
+| REVIEW | Inspect the final run and request an assessment |
+| READY_FOR_HUMAN_REVIEW | Publish the return and obtain producer disposition |
+| ACCEPTED | Export acceptance, reconcile, adopt the catalog or archive |
+| CANCELLED | Archive without deleting user work |
+
+A profile-only run never advances. All required checks run again over the final candidate. A repeated failure fingerprint or exhausted repair allowance blocks progression. The wall clock includes idle time between commands. Pausing and resuming requires a recorded source and renews the clock without restoring spent repair attempts. Missing human observations block acceptance. Advisory and independent review are deliberately separate claims.
+
+## What must remain local
+
+Never commit .bh/local.json, .bh/runtime, .bh/install or .bh/scratch. The active state and log folders can contain paths, process output and sensitive details. A return contains selected expected/observed tokens, evidence hashes, worker summaries, review text, decision references and proposals. Inspect it for accidental disclosure before publication. The State pointer inventories the latest return. Older snapshots remain in Git history.

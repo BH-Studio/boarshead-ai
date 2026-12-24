@@ -1,0 +1,26 @@
+# Provenance and engineering decisions
+
+## Studio sources
+
+The review baseline is [BH-Studio/boarshead-ai at d3abe95](https://github.com/BH-Studio/boarshead-ai/tree/d3abe9556c348a91d725d55a6572a5dd38c08208). References are pinned for repeatable review.
+
+- [BH Game Design Director](https://github.com/BH-Studio/boarshead-ai/tree/d3abe9556c348a91d725d55a6572a5dd38c08208/BH-Game-Design-Director) supplies the routing lenses, K01–K10 methods and 33 baseline acceptance probes. The relevant production knowledge was carried forward, with line ending normalization. This distribution supplies its own Project instructions and compiler.
+- [BH Unity Harness](https://github.com/BH-Studio/boarshead-ai/tree/d3abe9556c348a91d725d55a6572a5dd38c08208/BH-Unity-Harness) informs installation discipline, delivery, operator recovery, scoped writes and independent validation. K11 carries forward generalized delivery lessons. No Unity runtime, editor bridge, project-specific assets or old state formats are installed.
+- [BH Agentic OS](https://github.com/BH-Studio/boarshead-ai/tree/d3abe9556c348a91d725d55a6572a5dd38c08208/bh-agentic-os) informs role routing, context continuity, mentorship feedback and the workflow division between design, delivery and acceptance. Existing material stays in place.
+- The BH Standard Harness Repository Build Prompt v1.1 informed the producer experience, manifest, installation, rollback, rejection tests, evidence record and limitations. The Unified Procedural Gameplay Framework informed the independent [reuse exercise](../examples/CLASSIFICATION.md). Platform decisions informed the [host and server boundaries](../architecture/BOUNDARIES.md). Private conversations, original project material and game-specific names are excluded from the distribution.
+
+## Pstack
+
+Lauren Tan's [upstream Pstack](https://github.com/cursor/plugins/tree/2fe20ae5594afb9531310e2757d2b9b07d931124/pstack) was reviewed at version 0.15.51, subtree defc4895e1ba72b7192d051a9560ee9d0c6ad363. The [studio Codex research snapshot](https://github.com/BH-Studio/boarshead-ai/tree/d3abe9556c348a91d725d55a6572a5dd38c08208/bh-agentic-os/Research/pstack-codex-main) references the upstream pin 69cc6836c79e0fe9ec02748f638d76b2caf0f554. The same source subtree is represented in the reviewed material. Keep the [MIT license](../licenses/PSTACK-LICENSE.txt) and [notice](../licenses/PSTACK-NOTICE.txt).
+
+The [82-entry map](PSTACK-MAP.md) records which practices inform routing, testing, evidence, review, pause, recovery and improvement. The implementation uses a local coordinator and studio-specific roles. It avoids upstream global setup, model pins, unsupported editor conveniences and open-ended approval bypasses. No performance equivalence with another developer's results is implied.
+
+## Public technical references
+
+- [OpenAI harness engineering](https://openai.com/index/harness-engineering/) informed short local instructions, repository context, mechanical verification and feedback loops.
+- [Evaluating skills](https://developers.openai.com/blog/eval-skills/) informed task-level fixtures, negative controls, assertions and separating observed behavior from plausible output.
+- [Codex skills](https://developers.openai.com/codex/skills/) and [subagents](https://developers.openai.com/codex/subagents/) inform .agents/skills and .codex/agents. Host support is a deployment check.
+- [Codex non-interactive operation](https://developers.openai.com/codex/noninteractive/) informs the optional CLI transport and structured final outputs. Check installed flags, authentication and sandbox before use.
+- [GitHub in ChatGPT](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) informs the separate publication path. A repository reader alone cannot be assumed to be a writer.
+
+When updating the distribution, recheck upstream behavior and licenses, diff the policy, rerun fixture and live compatibility checks, refresh provenance and publish a new reviewed version. Never auto-install upstream changes during a game run.
