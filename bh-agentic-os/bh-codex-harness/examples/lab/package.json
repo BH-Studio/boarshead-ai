@@ -1,0 +1,193 @@
+{
+  "version": "1.0.0",
+  "project": "Lab",
+  "synthetic": true,
+  "id": "M01",
+  "revision": 1,
+  "objective": "Prove the handoff and evidence cycle with two owned text artifacts in a disposable Git project.",
+  "non_goals": [
+    "No gameplay implementation, build or live service."
+  ],
+  "decisions": [
+    "Keep the mechanism separate from the title policy."
+  ],
+  "invariants": [
+    "Use two separate files and never change approved knowledge."
+  ],
+  "blockers": [],
+  "risks": [
+    "Synthetic results cannot establish playability."
+  ],
+  "scale": "Two local files and one reviewer.",
+  "persistence": "Only the two marker files survive outside the harness records.",
+  "protected": [
+    "ThirdParty"
+  ],
+  "targets": [
+    "native"
+  ],
+  "profile": "milestone",
+  "review": "advisory",
+  "knowledge": [
+    {
+      "area": "Project",
+      "name": "Brief",
+      "text": "An isolated rehearsal of the design to execution round trip."
+    },
+    {
+      "area": "Design",
+      "name": "Brief",
+      "text": "Use a neutral marker and a separate title-specific policy marker."
+    },
+    {
+      "area": "Architecture",
+      "name": "Brief",
+      "text": "The title consumes a portable action capability. The capability never imports the title."
+    },
+    {
+      "area": "Decisions",
+      "name": "Brief",
+      "text": "The producer authorized two markers only. Human inspection is mandatory."
+    }
+  ],
+  "placements": [
+    {
+      "module": {
+        "id": "Actions",
+        "version": "0.1.0",
+        "layer": "module",
+        "roots": [
+          "Modules/Actions"
+        ],
+        "depends": [],
+        "capabilities": [
+          "Lifecycle"
+        ],
+        "public_contract": "One neutral lifecycle marker",
+        "consumers": [
+          "Lab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "capability",
+      "action": "create",
+      "portable": true,
+      "title_policy": false,
+      "reason": "A lifecycle can serve more than one title and has no host calls.",
+      "consumer_check": ""
+    },
+    {
+      "module": {
+        "id": "Policy",
+        "version": "0.1.0",
+        "layer": "game",
+        "roots": [
+          "Game/Policy"
+        ],
+        "depends": [
+          "Actions"
+        ],
+        "capabilities": [
+          "LabPolicy"
+        ],
+        "public_contract": "One title-owned policy marker",
+        "consumers": [
+          "Lab"
+        ],
+        "verified_targets": []
+      },
+      "purpose": "rules",
+      "action": "create",
+      "portable": false,
+      "title_policy": true,
+      "reason": "Which rule is active is a title decision.",
+      "consumer_check": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "Neutral",
+      "requirement": "Mechanism marker is neutral",
+      "expected": "Marker contains exactly lifecycle after trimming",
+      "kind": "automated"
+    },
+    {
+      "id": "Specific",
+      "requirement": "Policy marker is isolated",
+      "expected": "PolicyMarker executed and passed",
+      "kind": "automated"
+    },
+    {
+      "id": "Inspect",
+      "requirement": "Producer checks the two paths",
+      "expected": "Separate ownership confirmed by a human",
+      "kind": "human"
+    }
+  ],
+  "checks": [
+    {
+      "id": "First",
+      "criterion": "Neutral",
+      "runner": "ReadMarker",
+      "profile": "fast",
+      "after": [],
+      "kind": "observations",
+      "expect": [
+        "lifecycle"
+      ],
+      "minimum": 1
+    },
+    {
+      "id": "Second",
+      "criterion": "Specific",
+      "runner": "ReadPolicy",
+      "profile": "milestone",
+      "after": [
+        "First"
+      ],
+      "kind": "junit",
+      "expect": [
+        "PolicyMarker"
+      ],
+      "minimum": 1
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "task": "Write the single word lifecycle to Modules/Actions/marker.txt",
+      "after": [],
+      "modules": [
+        "Actions"
+      ],
+      "paths": [
+        "Modules/Actions/marker.txt"
+      ],
+      "checks": [
+        "First"
+      ]
+    },
+    {
+      "id": "U2",
+      "task": "Write the single word title to Game/Policy/marker.txt",
+      "after": [
+        "U1"
+      ],
+      "modules": [
+        "Policy",
+        "Actions"
+      ],
+      "paths": [
+        "Game/Policy/marker.txt"
+      ],
+      "checks": [
+        "Second"
+      ]
+    }
+  ],
+  "design_approval": {
+    "by": "Fixture producer",
+    "source": "Disposable synthetic exercise only",
+    "at": "2026-01-01T00:00:00Z"
+  }
+}

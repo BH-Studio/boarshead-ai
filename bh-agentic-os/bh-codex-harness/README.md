@@ -1,0 +1,62 @@
+# BH Codex Game Development Harness
+
+**Version 1.2.0 · Efficiency and instrumentation**
+
+Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
+
+Design a game in a ChatGPT Project, approve a milestone and implement it in the game's Git repository. The harness keeps implementation, measured verification, review and producer acceptance separate. It ships without a game, engine, server or running service.
+
+[Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
+
+## What's new in 1.2
+
+- Choose Economy, Standard, Enhanced or Release when planning. Review the effective mode, model choices and limits before approving the plan. Higher-risk work can raise the review floor.
+- Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
+- Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
+
+The installer preserves existing project and module seeds on upgrade. Finish or archive active work before installing. Reopen Codex after the update and refresh the game's ChatGPT Project sources.
+
+## Nakama multiplayer
+
+Start with the [integration guide](project-template/Docs/Harness/NAKAMA.md), [K14 design protocol](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md) and [synthetic milestone](examples/nakama/README.md). See the [Heroic Labs source review](research/NAKAMA.md) for API provenance. The client, server and verification skills apply only to selected Nakama work. They support building actual integrations in the approved game repository. This release includes no game-specific runtime, private infrastructure or running Nakama instance.
+
+## Daily workflow
+
+| Owner | Record | Outcome |
+| --- | --- | --- |
+| Producer in ChatGPT web, desktop or mobile | Approved design, decisions and K13 milestone | Immutable incoming revision |
+| Producer or authorized publisher | Exact game repo, branch, commit and package path | Verifiable transfer between clients |
+| Codex coordinator | Inventory, capability classification, bounded plan and approval | One writer with scoped, ordered units |
+| Pinned local runners | Measured outputs, JUnit or observations and artifact digests | Fresh verification for the entire candidate |
+| Reviewer | Advisory verdict or separately attested review where required | Ready for human review, or a specific blocker |
+| ChatGPT and producer | Returned knowledge, diff, open decisions and actual human observations | Accept, revise, defer or reject |
+
+A game starts with engine-free C++ as its implementation direction. The platform model keeps portable code independent of Unity, Unreal, browsers and providers. Title policy stays with the game. A separate project can consume the same approved capabilities. No engine install is required to use the harness.
+
+## Distribution map
+
+| Location | Purpose |
+| --- | --- |
+| [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
+| [project-template](project-template/AGENTS.md) | Game overlay, 13 local skills, 10 role definitions, CLI and operating guide |
+| [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
+| [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
+| [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |
+| [playbooks](playbooks/ENGINEERING.md) | Pstack-derived practices, escalation and recovery |
+| [profiles](profiles/VERIFICATION.md) | Test levels, runner setup and platform evidence |
+| [github](github/EXCHANGE.md) | Bidirectional transfer, publication and read-back |
+| [templates](templates/PRODUCER.md) | Approval, locator, proposal and retrospective forms |
+| [examples](examples/CLASSIFICATION.md) | Classification exercise and synthetic two-unit round trip |
+| [evaluations](evaluations/ACCEPTANCE.md) | Behavioral evaluation and rollout criteria |
+| [tests](tests/test_harness.py) | Offline integration and negative tests |
+| [research](research/SOURCES.md) | Source ledger, decisions and Pstack disposition |
+| [review](review/VERIFICATION.md) | Release assurance and known limitations |
+| [licenses](licenses/BH-LICENSE.txt) | Studio license, upstream MIT license and notice |
+
+Install only the project overlay through the installer. Keep distribution research, examples, simulation helpers and ChatGPT authoring material outside game repositories. Do not mix the Unity-specific .bh runtime with this overlay. A previous harness, AGENTS.md or conflicting role file requires an explicit reviewed migration.
+
+## Limits of automation
+
+The local controller enforces schema, inventory, scope, dependency, progression and evidence rules on its normal path. Authorization references are recorded attestations. A process with unrestricted write access can change its environment. Use OS and GitHub controls, trusted tool paths, isolated checkouts and independent human review for actual authority. Git-visible files form the candidate. Ignored files, external dependencies, network state and writable toolchains need separate controls. No always-on orchestration, global plugin install, silent cloud calls, standing GitHub write access or automatic release.
+
+See [CHANGELOG.md](CHANGELOG.md) and [upstream attribution](licenses/PSTACK-LICENSE.txt).

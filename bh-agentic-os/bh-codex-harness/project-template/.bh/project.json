@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "project": "Unconfigured",
+  "synthetic": false,
+  "remote": "origin",
+  "protected": [
+    "Vendor",
+    "ThirdParty",
+    "Secrets"
+  ],
+  "targets": [
+    "native"
+  ],
+  "limits": {
+    "repairs": 2,
+    "max_minutes": 90,
+    "agent_seconds": 1200
+  },
+  "review": "advisory"
+}
