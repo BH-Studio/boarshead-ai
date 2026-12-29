@@ -1,5 +1,9 @@
 # Backlog and evolution
-v0.1 is manual; no runtime service or game work. All implementation items proposed, not started.
+
+This backlog covers the manual Studio OS v0.1 pilot. It has no runtime service or game implementation. The implementation items below remain proposals.
+
+For the versioned game development toolchain, see the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md). It tracks the Raven baseline, the Three.js playtest pilot, evidence integrity and expansion to native C++, Unity, Unreal and Nakama.
+
 | Priority | Outcome | Done when |
 |---|---|---|
 | P0 | OS docs, skill/role sources, templates | scoped repository folder/versioned base |
