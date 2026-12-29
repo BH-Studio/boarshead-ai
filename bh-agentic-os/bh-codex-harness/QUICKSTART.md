@@ -1,10 +1,12 @@
-# Quick start · BH Codex Harness 1.2.1
+# Quick start · BH Codex Harness 1.3.0
 
 Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
 
-**Upgrading from 1.0, 1.1 or 1.2.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0, 1.1 or 1.2.x?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
-**Running the Raven baseline?** Use the [Raven procedure](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). The benchmark installs a disposable 1.2.1 checkout once and reuses that CLI selection for the frozen 1.2.0 workload. You can skip installing into a real game. See manual pages 57–59.
+**New in 1.3.0** — Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md) and [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See manual pages 60–62 for the coverage map, review and [optional browser pilot](examples/playtest/README.md). The pilot runs outside production games. It needs no Codex login or model calls. Skip browser setup for ordinary work.
+
+**Raven token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.3.0.
 
 ## 1. Check the release
 
@@ -63,7 +65,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.2.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.3.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -82,6 +84,16 @@ Review line endings, protected paths and managed changes before committing. Open
 ## 4. Choose a plan and budget
 
 Run `python -B Tools/BH/bh.py preflight` and `python -B Tools/BH/bh.py inventory` for local repository and runner integrity. Have the producer approve one K13 milestone. Follow the [GitHub exchange](github/EXCHANGE.md) to validate, import, commit and publish the incoming package. Bind every required [verification runner](profiles/VERIFICATION.md) before planning.
+
+**Optional coverage check** — Use an incoming package before import or the imported path below. The command validates K13 and shows the default review route, direct checks, indirect prerequisites and outstanding human observations. It does not create a plan or run tests. Inspect the listed blockers before proceeding.
+
+~~~powershell
+$package = 'Docs/BH/Milestones/M01/r1/package.json'
+python -B Tools/BH/bh.py test-plan $package
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the K13 validation failure' }
+~~~
+
+Add `--json` for structured output. A missing tick label is a question for the reviewer. Inspect the assertion before declaring missing coverage. See the [quality guide](project-template/Docs/Harness/QUALITY.md) for a worked example.
 
 For an ordinary two-unit feature, the following example gives each unit one initial worker call and leaves one call for a retry or optional review. The sample token limit is illustrative. Use the actual approved package path.
 
@@ -117,6 +129,8 @@ Choose one execution path from the game root.
 python -B Tools/BH/bh.py status
 python -B Tools/BH/bh.py usage
 ~~~
+
+At review, record separate conclusions for the approved behavior and the quality of the implementation in the existing verdict evidence. Name the check or counterexample that changed the decision. Keep pending human criteria explicit. Do not use unlisted screenshots as acceptance evidence.
 
 Follow [Operations](project-template/Docs/Harness/OPERATIONS.md) for review, return, reconciliation and producer acceptance. Every mode requires fresh evidence and a review. Execution never publishes or accepts automatically.
 

@@ -1,21 +1,23 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.2.1](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.3.0](CHANGELOG.md) · Updated December 29, 2026**
 
-**Next decision** — Complete the [Raven baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) before starting 1.3. The last reported live attempt produced **0 of 9 comparable trials**. Usage was unknown. The nine simulated trials tested the driver only.
+**Current status** — [Engineering quality and browser playtesting](review/VERIFICATION.md) shipped in 1.3.0. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
+
+**Next proposed release** — 1.4 focuses on security and complete evidence validation. Keep the browser pilot diagnostic until required captures are checked through normal coordinator review, return and acceptance.
 
 | Stage | Scope | Evidence needed to advance |
 | --- | --- | --- |
-| 1.2.1 · Released | Installation preflight and usage metering | Three comparable live runs per workload before 1.3 development |
-| 1.3 · Proposed | Engineering quality and a Three.js playtest pilot | Catch missed defects, pass clean controls and measure the added cost |
+| 1.2.1 · Released | Installation preflight and usage metering | Live token study deferred. Frozen kit retained. |
+| 1.3.0 · Released | Engineering quality and a Three.js playtest pilot | Synthetic controls passed. Real-game validation and comparative costs remain open. |
 | 1.4 · Proposed | Security assurance and trustworthy playtest evidence | Reject missing or altered evidence and demonstrate safe cleanup before visual sign-off |
 | 1.5 · Proposed | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
 
-These are proposed scopes. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
+Versions 1.4 and 1.5 are proposed scopes. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
 
 ## What the Genex review changed
 
-Move the first browser experiment forward from 1.5 to 1.3. Keep BH responsible for planning, verification, independent review and human acceptance. Borrow Genex's approach to driving a running game and recording the results. Keep its desktop UI, agent loop, providers and room service outside the harness.
+The first browser experiment moved from 1.5 to 1.3. Keep BH responsible for planning, verification, independent review and human acceptance. Borrow Genex's approach to driving a running game and recording the results. Keep its desktop UI, agent loop, providers and room service outside the harness.
 
 The December 29 review, *Automated playtesting for BH*, compared [Genex Desktop 0.2.18](https://github.com/genex-games/genex-desktop/tree/6ea8aef128eb229c178b625b153f3914f67e0484) with [BH 1.2.1](https://github.com/BH-Studio/boarshead-ai/tree/cbbf0cad3995c5a06b00db05c300f58072670293/bh-agentic-os/bh-codex-harness). The browser experiment and evidence checks on pages 6–7 inform the delivery plan on page 15.
 
@@ -27,24 +29,23 @@ The December 29 review, *Automated playtesting for BH*, compared [Genex Desktop 
 
 The lab used a synthetic scene. Native protocol tests used a fake game. Unity and Unreal checks used simulations. No production build, live editor, Nakama service or hardware performance result was established.
 
-## Baseline before expanding the harness
+## Deferred measurement · Raven
 
-Use 1.2.1 setup with the **frozen 1.2.0 workload**. Preserve the kit, model, effort, order, verification rules and original failure record. Complete three cooldown, three two-module pricing and three multiplayer scoring trials. Keep any authorized installation probe separate. Do not add playtesting to these nine trials.
+The last reported live attempt yielded 0 of 9 comparable trials and unknown usage. Simulated trials exercised the driver. No budget carries forward. If the producer resumes the study, obtain a fresh budget and use 1.2.1 setup with the **frozen 1.2.0 workload**. Preserve the kit, model, effort, order, verification rules and original failure record. Complete three cooldown, three two-module pricing and three multiplayer scoring trials. Keep any authorized installation probe separate. Do not add playtesting to these nine trials.
 
 Report per-workload medians and ranges, worker and advisory usage, failed attempts, repairs, elapsed time and review outcomes. Count input plus output once. Retain unknowns. The benchmark ends before human acceptance. Report tokens per accepted unit only for separately accepted work. Keep local execution time and provider charges separate from raw tokens.
 
-For each later pilot, run a separate comparison on isolated checkouts. Hold task, model, effort, checks and scoring fixed except for the change being evaluated. Blind the reviewer to seeded defects. Include a clean control, repeat close calls and record inconclusive results. Compare confirmed defects, escapes, false alarms, interventions, time and [token usage](project-template/Docs/Harness/USAGE.md). Agree on a budget and minimum useful improvement before each trial.
+For a future cost comparison, run a separate series on isolated checkouts. Hold task, model, effort, checks and scoring fixed except for the change being evaluated. Blind the reviewer to seeded defects. Include a clean control, repeat close calls and record inconclusive results. Compare confirmed defects, escapes, false alarms, interventions, time and [token usage](project-template/Docs/Harness/USAGE.md). Agree on a budget and minimum useful improvement before each trial.
 
-## 1.3 · Engineering quality and Three.js pilot
+## 1.3.0 · Engineering quality and Three.js pilot
 
-**Goal** — Catch defects that survive a green test run. Keep the existing review and extend [bh-verify](project-template/.agents/skills/bh-verify/SKILL.md) before adding a role.
+**Delivered**
 
-1. Use selected Pstack Interrogate questions. Separate specification compliance from implementation quality as in Superpowers. Apply BMAD risk-based test planning and requirement tracing. Load the detailed rubric only for affected units. Drop questions that cost tokens without changing decisions.
-2. Keep an optional disposable fixture in the distribution examples. Reproduce the cooldown boundary where ticks 9 and 11 miss a one-tick delay. Verify rejection at tick 9 and acceptance at tick 10. Check movement, input release and an independent frame change. Repeat the clean run and retain the delayed, frozen and stuck-input controls.
-3. With producer approval, try **one actual Three.js/WebAssembly scenario** on known-bad and corrected builds. Pin the Playwright runner, browser, dependencies, scenario, expected results and build identity before implementation. Use an ordinary K13 observations check after the build prerequisite. Keep the result small in `BH_RESULT` and the ordered trace and selected frames under `BH_RUN`. Reject contradictory results.
-4. Add a regression for replacing or deleting a saved frame after final verification. Record today's behavior and the expected refusal. A separate audit can diagnose this gap while the coordinator still lacks full coverage.
+1. [Read-only test planning](project-template/Docs/Harness/QUALITY.md) maps K13 criteria to units, prerequisites and required measurements. It raises risk and boundary questions locally. No new role or model session is required.
+2. [Verification](project-template/.agents/skills/bh-verify/SKILL.md) and [review](project-template/.agents/skills/bh-review/SKILL.md) now separate specification compliance and implementation quality. The existing reviewer seeks the smallest wrong outcome that could survive the tests.
+3. The [optional Three.js and WebAssembly pilot](examples/playtest/README.md) reproduces the cooldown error missed by ticks 9 and 11, catches a frozen frame and stuck movement, repeats clean controls and completes a separate synthetic run through REVIEW. A standalone auditor rejects replaced and deleted frames. It has no production approval authority.
 
-**Promotion test** — A reviewer can reproduce the failure, explain which check the old suite missed and verify the fix without a blocking false alarm on clean controls. Report time and incremental tokens. Keep the pilot diagnostic until a reviewer can detect substituted evidence through the normal BH workflow.
+**Field validation still open** — Reproduce one approved game-specific scenario on a known-bad and corrected build. Pin the scenario, expected results, browser, dependencies and executable. Measure false alarms and elapsed time. Have a reviewer independently reproduce the outcome. Evidence for real builds and comparative model quality cannot be inferred from this lab.
 
 ## 1.4 · Security assurance and evidence integrity
 
@@ -76,7 +77,7 @@ Each adapter must identify the build, claim a fresh session and declare which in
 
 **Performance and recovery** — Run load and network impairment separately. Record build, hardware, actual renderer, quality, seed, workload, warm-up, latency, frame and tick percentiles, memory, divergence and recovery. Inject controlled delay, jitter or loss and repeat clean. A deliberately exceeded limit must fail on named hardware. Software rendering cannot establish GPU performance.
 
-**Promotion test** — A known behavior change and performance violation stop their respective checks. Corrected controls pass. Keep unavailable targets visible. Pilot mutation testing on critical logic and evaluate agents separately with versioned tasks, fixed outcomes and a tool such as Promptfoo where useful. Compare quality and cost with 1.2.
+**Promotion test** — A known behavior change and performance violation stop their respective checks. Corrected controls pass. Keep unavailable targets visible. Pilot mutation testing on critical logic and evaluate agents separately with versioned tasks, fixed outcomes and a tool such as Promptfoo where useful. Compare quality with 1.2. Add a token comparison only after the separate study resumes.
 
 ## What runs when
 

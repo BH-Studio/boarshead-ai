@@ -23,6 +23,10 @@ def parser():
         sub.add_parser(name)
     for name in ("validate", "import", "change"):
         sub.add_parser(name).add_argument("file", type=Path)
+    trace = sub.add_parser("test-plan", allow_abbrev=False,
+                           help="validate a K13 package and inspect test coverage without executing it")
+    trace.add_argument("file", type=Path)
+    trace.add_argument("--json", action="store_true")
     plan = sub.add_parser("plan", allow_abbrev=False,
                           help="freeze scope, routing and optional per-plan caps")
     plan.add_argument("file", type=Path)
@@ -82,6 +86,10 @@ def main(argv):
     a = parser().parse_args(argv)
     cmd = a.command
     cfg = project()
+    if cmd == "test-plan":
+        # This advisory view uses no active state. Avoid even creating the lock directory.
+        from testplan import show
+        return show(validate(read(a.file), cfg), a.json)
     with lock():
         if cmd in ("import", "bind", "plan"):
             require(not ACTIVE.exists(), "finish or archive existing plan first")

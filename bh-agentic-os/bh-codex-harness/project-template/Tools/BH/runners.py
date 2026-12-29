@@ -196,8 +196,9 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
             "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false",
             "--sandbox", "read-only" if role == "verdict" else "workspace-write",
             "--output-schema", str(BH / (role + ".schema.json")), "--output-last-message", str(output), "-"]
-    mission = ("Follow bh-review. Review conformance and regressions in a fresh read-only session. Inspect actual files, diff and "
-               "evidence. Report all criterion IDs including pending human checks. No self-certification."
+    mission = ("Follow bh-review. Inspect the diff, new files and receipt. In evidence separate specification compliance "
+               "from implementation quality. Which wrong behavior could still pass? Cite the decisive test or gap. "
+               "Report all criterion IDs including pending human checks. No self-certification."
                if role == "verdict" else
                "Execute only the current approved unit. Follow bh-implement. Inspect existing capabilities, "
                "write only inside unit paths. Do not change design. Return DESIGN_CONFLICT if it is incomplete.")

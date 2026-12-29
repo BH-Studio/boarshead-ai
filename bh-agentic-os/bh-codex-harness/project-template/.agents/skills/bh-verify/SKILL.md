@@ -7,6 +7,8 @@ description: Map a game criterion to real measured evidence and run verification
 
 Follow AGENTS.md. Nested sessions use Docs/Harness/WORKER.md. Coordinators use Docs/Harness/OPERATIONS.md.
 
-Inspect criteria and pinned runner identities. Check prerequisite order, reproducible fixtures, negative cases, actual test counts and target identity. Coordinator only, use verify --profile fast for a diagnostic then verify for a unit and again for final closure. Inspect observations, exits and artifact hashes. An exit alone cannot prove behavior. Record unavailable targets honestly. A missing or stale result requires a new run. Never claim release or human acceptance from a check.
+Coordinator only, use `test-plan FILE` when designing checks. Map each criterion to its units, prerequisites, target and decisive observation. Exercise a known failure and clean control. Sample before, at and after a boundary. For gameplay, distinguish input consumption, state change and visible output. See Docs/Harness/QUALITY.md for targeted investigations.
 
-For Nakama use bh-nakama-verify. Map the selected topology, services and targets to actual check results. Separate a transport probe and simulated peer traffic from a real game integration.
+Inspect pinned runner identities, fixture, case counts, observations, exits and artifact hashes. Coordinator only, use `verify --profile fast` for a diagnostic, then `verify` for each unit and again for final closure. A missing or stale result requires a new run. Report unavailable targets. Exit status alone cannot establish behavior. Unlisted frames are diagnostic only. Never claim release or human acceptance from a check.
+
+For Nakama use bh-nakama-verify. Match topology, services and targets to real results. Separate a transport probe and simulated peer traffic from game integration.

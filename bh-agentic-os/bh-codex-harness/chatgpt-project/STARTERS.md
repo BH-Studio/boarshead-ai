@@ -24,6 +24,10 @@ Continue on another device
 
 > Review the committed return against the approved NakamaIntegration record. Separate transport success from game-level evidence. Trace one cancellation, reconnect, unauthorized input and duplicate result. Identify which targets were actually exercised, list missing proof and recommend disposition.
 
-## Prepare an economical 1.2 execution plan
+## Review the test design in 1.3
+
+> Use the approved package and local test-plan report. Trace each automated requirement to a measured assertion. Identify the most consequential wrong result that could pass. For interactive checks distinguish input, state and visible output. Identify the control case, missing evidence and human observations. Separate spec compliance and implementation quality. Flag any required design change for my decision before revising K13.
+
+## Prepare an economical execution plan
 
 > Review the proposed units for repeated context and avoidable handoffs. Keep each outcome independently testable. Identify the minimum safe mode and explain the risk. Estimate first-pass worker sessions, optional review and repair reserve separately. Keep limits and model settings out of the K13 JSON. Show me which checks and approvals remain mandatory.

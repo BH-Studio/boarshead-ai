@@ -51,6 +51,13 @@ def verify():
                     target = (p.parent / link.split("#")[0]).resolve()
                     check(target.is_relative_to(ROOT) and target.exists(), "broken local link " + str(p) + " " + link)
     check(found == manifest["payload"], "payload differs from release.json")
+    check({"Tools/BH/testplan.py", "Docs/Harness/QUALITY.md", ".agents/skills/bh-review/SKILL.md",
+           ".agents/skills/bh-verify/SKILL.md"} <= set(found), "missing quality components")
+    pilot = {"examples/playtest/" + name for name in ("probe.py", "scene.js", "audit.py", "run_pilot.py", "README.md")}
+    check(pilot <= set(names) and {"tests/test_quality.py", "tests/test_playtest.py"} <= set(names),
+          "missing pilot or regression checks")
+    check(not any(Path(name).name in {"three.min.js", "run_pilot.py", "scene.js"} for name in found),
+          "browser lab cannot be installed as a game dependency")
     check({"Tools/BH/efficiency.py", "Tools/BH/meter.py", "Docs/Harness/USAGE.md",
            "Docs/Harness/WORKER.md"} <= set(found), "missing efficiency components")
     check({"codex_install.py", "BH-Codex-Harness-Manual.pdf", "QUICKSTART.md", "ROADMAP.md"} <= set(names),
@@ -76,7 +83,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.2.1" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.3.0" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

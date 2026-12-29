@@ -1,5 +1,36 @@
 # Release assurance
 
+## 1.3.0 · Engineering quality and browser playtesting
+
+**December 29, 2026** — Linux x86-64, Python 3.12.16 and Git 2.56.1. The harness suite recorded **72 passed, 5 skipped and 0 failed** out of 77. PowerShell 7 was unavailable for the wrapper and four Nakama relay tests. The release verifier checked 116 distribution files and 50 installable files. The browser pilot and optional dependencies stay outside the installed overlay.
+
+| Check | Result |
+| --- | --- |
+| [Test planning and review](../tests/test_quality.py) | Six tests passed. The installed command produced a repeatable map, expanded transitive prerequisites, kept blockers and human checks visible, and rejected invalid packages. The explicit tick 10 gap was flagged. The read-only command left the checkout unchanged. The advisory request carried the two review questions. Worker instructions and routing remained unchanged. |
+| [Fixture controls](../tests/test_playtest.py) | Five offline tests passed without a browser. Verified synthetic scope, distinct state and pixel failures, altered files, substituted or missing frames, stale IDs and invalid receipt membership. |
+| [Browser pilot](../examples/playtest/README.md) | The separate browser run used Chromium 143.0.7499.0 with SwiftShader, Playwright 1.62.0, Pillow 13.0.0 and Three.js r160. Two disposable K13 plans ran through the CLI in 30.513 seconds combined on this host. The plans made zero model calls. Elapsed time includes setup and verification. |
+| Upgrade and rollback | Upgraded 1.2.1 to 1.3.0 in an isolated checkout. Ten managed files changed. Custom project policy, catalog and a user binary survived. The original lab package validated and a second preview reported no changes. Rollback restored all 49 original files outside Git and private state byte for byte. |
+| [Manual](../BH-Codex-Harness-Manual.pdf) | Rendered 62 pages and checked 294 internal links and 71 repository targets. Pages 60–62 cover the new workflow. |
+
+### Browser results
+
+The negative plan correctly entered `FAILED`. The clean and delayed implementations both produced one shot by tick 9 and two by tick 11. A reset followed by the tick 10 observation exposed the delay.
+
+| Synthetic check | BH result | Decisive observation |
+| --- | --- | --- |
+| WebClean | PASS | Position advanced from −4 to 0.5, the frame center moved 90 pixels, release stopped motion and the tick 10 shot succeeded. |
+| WebLate | FAIL | The second shot was still denied at tick 10. |
+| WebFrozen | FAIL | Position changed while the pixel center remained at 119.5. |
+| WebStuck | FAIL | Neither the expected state change nor the pixel movement occurred. |
+| RequiresLate | BLOCKED | No browser process was launched for the dependent check. |
+| CleanRepeat | PASS | The complete trace matched WebClean byte for byte. |
+
+The separate clean plan reran the browser at final closure, exported locally and stopped at `REVIEW`. The **standalone fixture audit** rejected replacement and deletion of the final image on copies. The coordinator does not yet enforce complete capture membership. Stored frames remain diagnostic pending 1.4.
+
+**Scope of proof** — These are synthetic software-rendered controls. No production game, hardware performance, live Unity or Unreal build, multiplayer service, reviewer accuracy or producer acceptance was established. The live Raven token study is deferred. No efficiency or subscription balance is inferred.
+
+---
+
 ## 1.2.1 · Installation preflight
 
 The Linux run used Python 3.12.16 and Git 2.56.1. **61 harness tests passed, 5 skipped and 0 failed** out of 66. PowerShell 7 was unavailable for the wrapper and four Nakama relay tests. The release verifier checked 107 distribution files and 48 installable files. The compatibility module remains outside the game. The 1.2.0 game instructions, worker brief and K13 contract are unchanged.

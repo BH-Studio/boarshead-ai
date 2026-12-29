@@ -36,3 +36,9 @@ The release uses [noninteractive JSON events](https://learn.chatgpt.com/docs/non
 ## 1.2.1 installer compatibility
 
 The [Codex release notes](https://learn.chatgpt.com/docs/changelog) identify CLI 0.171.0 as the release that added GPT-6.2 Sol to the local catalog. BH chose that release as its minimum. The installer also verifies the [model ID](https://learn.chatgpt.com/docs/models), reasoning support and login on the actual executable. A bundled catalog cannot confirm service access. The optional probe checks a medium-effort request and its [completion event](https://learn.chatgpt.com/docs/non-interactive-mode). It does not verify every effort level remotely.
+
+## 1.3.0 engineering quality and playtesting
+
+The studio's December 29 review of [Genex Desktop 0.2.18](https://github.com/genex-games/genex-desktop/tree/6ea8aef128eb229c178b625b153f3914f67e0484) and [BH 1.2.1](https://github.com/BH-Studio/boarshead-ai/tree/cbbf0cad3995c5a06b00db05c300f58072670293/bh-agentic-os/bh-codex-harness) informed the input, state and frame comparisons. The [browser fixture](../examples/playtest/README.md) adapts the studio's synthetic playtest kit with an embedded WASM step and fire module, independently reset cooldown controls, approved synthetic K13 plans and a separate audit. It uses no Genex runtime. The [pinned Three.js distribution](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0) retains its upstream MIT notice.
+
+The review question about a surviving error follows the Pstack Interrogate approach. Distinguishing specification from implementation quality follows the Superpowers review pattern. The requirement map and risk prompts adapt the BMAD Test Architecture approach. These are locally authored prompts and code. There is no new skill installation, agent framework or provider dependency.

@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.2.1 · Installation preflight**
+**Version 1.3.0 · Engineering quality and browser playtesting**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -8,7 +8,14 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 [Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
-## What's new in 1.2.1
+## What's new in 1.3.0
+
+- [Plan tests](project-template/Docs/Harness/QUALITY.md) with `python -B Tools/BH/bh.py test-plan FILE`. Inspect requirements, dependencies and missing boundary labels locally. Use `--json` for a reusable map. The command never executes a check or starts Codex.
+- The existing reviewer examines specification compliance and implementation quality separately. It looks for a concrete failure that could survive the current tests. The worker brief, model routing and approval rules are unchanged.
+- [Try the Three.js and WebAssembly pilot](examples/playtest/README.md) on a disposable fixture. It tests keyboard input, simulation, pixels and an exact cooldown boundary. The separate image audit is diagnostic. No browser dependency is installed with a game.
+- Live Raven token measurements are deferred. Keep the [original benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) unchanged. This release makes no comparative token claim.
+
+## Installation checks retained from 1.2.1
 
 The [installer](install.py) checks native CLI selection, version, ChatGPT sign-in, the bundled model and its reasoning levels when setting up automation. If multiple installations are detected, select the reviewed full path. The optional `--probe` flag authorizes one live compatibility request on confirmed apply. Manual installs and the offline lab remain available.
 
@@ -20,7 +27,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. The 1.2.0 ChatGPT Project sources remain current.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. Refresh the ChatGPT Project instructions and K12 handoff guide for 1.3.0. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 

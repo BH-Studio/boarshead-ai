@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.2.1
+# Operating a BH game checkout · 1.3.0
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -15,6 +15,8 @@ Invoke-BHGame inventory
 ~~~
 
 ## Prepare and approve the work
+
+Use [the quality guide](QUALITY.md) to map approved criteria to checks, units and human observations before freezing the plan. Run `python -B Tools/BH/bh.py test-plan FILE` against an incoming or imported package. This step is local and optional.
 
 1. Inspect `.bh/project.json` for the game identity, targets, protected paths, limits, review policy, remote and synthetic flag. Compare `.bh/modules.json` with real ownership before the first milestone. Use `bh classify CAPABILITY --purpose capability` with `--title-policy` or `--host-api` where applicable. This produces a shortlist for design review.
 2. In the game's ChatGPT Project, obtain approval for the system and its K13 milestone. Transfer the JSON outside the checkout. Run `bh validate FILE` and `bh import FILE`. Inspect the immutable package under `Docs/BH/Milestones/ID/rN/package.json` and the Project, Design, Architecture and Decisions pages. Send conflicts to ChatGPT for a new revision.

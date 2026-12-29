@@ -1,0 +1,98 @@
+"""Read-only test design for validated K13 milestones. No access to the active plan or runners."""
+import json
+import re
+
+from common import digest
+from efficiency import select
+from rules import task
+
+# Hints are derived solely from explicit tick references, never hidden fixture outcomes.
+TICK = re.compile(r"\btick[\s:=_-]*(\d{1,9})\b|\b(\d{1,9})[ -]ticks?\b", re.I)
+LABEL = re.compile(r"(?<![a-z0-9])t(?:ick)?[ :=_-]*(\d{1,9})(?![a-z0-9])", re.I)
+
+
+def boundary_hints(criterion, checks):
+    numbers = {int(left or right) for text in (criterion["requirement"], criterion["expected"])
+               for left, right in TICK.findall(text)}
+    labels = {int(n) for check in checks for label in check["expect"] for n in LABEL.findall(label)}
+    rows = []
+    for tick in sorted(numbers):
+        samples = list(range(max(0, tick - 1), tick + 2))
+        rows.append(dict(tick=tick, samples=samples, unlabeled=[n for n in samples if n not in labels]))
+    return rows
+
+
+def build(m):
+    policy = select(m)
+    focus = ["Which plausible incorrect behavior would pass these checks? Compare a failing case with a clean control."]
+    if policy["mode"] in ("enhanced", "release"):
+        focus.append("Trace ownership and recovery. Test denial, duplicate delivery and interrupted work where relevant.")
+    if policy["mode"] == "release" or len(m["targets"]) > 1:
+        focus.append("Identify the tested build and evidence for each target. Check migration and rollback.")
+    if any(len(u["modules"]) > 1 for u in m["units"]):
+        focus.append("Exercise the receiving module with a changed upstream result and an unchanged control.")
+
+    # Validation guarantees check order. Retain original execution order in each closure.
+    dependencies = {}
+    for check in m["checks"]:
+        required = set(check["after"])
+        for parent in check["after"]:
+            required.update(dependencies[parent])
+        dependencies[check["id"]] = required
+    units = []
+    for u in m["units"]:
+        selected = set(u["checks"])
+        for name in u["checks"]:
+            selected.update(dependencies[name])
+        effective = [name for name in dependencies if name in selected]
+        units.append(dict(id=u["id"], after=u["after"], modules=u["modules"],
+                          assigned=u["checks"], effective=effective))
+
+    criteria = []
+    for criterion in m["criteria"]:
+        checks = [c for c in m["checks"] if c["criterion"] == criterion["id"]]
+        selected = {c["id"] for c in checks}
+        owners = [u["id"] for u in units if selected.intersection(u["assigned"])]
+        criteria.append(dict(criterion, units=owners, checks=checks,
+                             boundaries=boundary_hints(criterion, checks) if checks else []))
+
+    return dict(task=task(m), project=m["project"], synthetic=m["synthetic"], package_sha256=digest(m),
+                authority="Design guidance only. No execution, verification or approval.",
+                targets=m["targets"], profile=m["profile"], blockers=m["blockers"], risks=m["risks"],
+                defaults={key: policy[key] for key in ("mode", "review", "reasons")},
+                focus=focus, criteria=criteria, units=units, final_checks=list(dependencies))
+
+
+def show(m, as_json):
+    report = build(m)
+    if as_json:
+        print(json.dumps(report, indent=2))
+        return
+    defaults = report["defaults"]
+    print(report["project"], report["task"], report["package_sha256"])
+    print(report["authority"])
+    print("Default route", defaults["mode"], "| review", defaults["review"],
+          "| reasons", ", ".join(defaults["reasons"]) or "ordinary")
+    print("Targets", json.dumps(report["targets"]), "| profile", report["profile"])
+    for key in ("blockers", "risks"):
+        for item in report[key]:
+            print(key.upper(), json.dumps(item))
+    for question in report["focus"]:
+        print("-", question)
+    for c in report["criteria"]:
+        print(c["id"], c["kind"], json.dumps(c["requirement"]), "=>", json.dumps(c["expected"]))
+        if c["kind"] == "human":
+            print("  Producer observation required at acceptance")
+            continue
+        print("  Assigned units", ", ".join(c["units"]))
+        for check in c["checks"]:
+            print(" ", check["id"], check["profile"], check["runner"], check["kind"],
+                  "| after", ", ".join(check["after"]) or "-", "| minimum", check["minimum"],
+                  "| expect", json.dumps(check["expect"]))
+        for hint in c["boundaries"]:
+            print("  Inspect ticks", hint["samples"], "| missing explicit labels", hint["unlabeled"],
+                  "| confirm in runner code")
+    for u in report["units"]:
+        print(u["id"], "| after", ", ".join(u["after"]) or "-", "| assigned", ", ".join(u["assigned"]),
+              "| with prerequisites", ", ".join(u["effective"]))
+    print("Final verification", ", ".join(report["final_checks"]))

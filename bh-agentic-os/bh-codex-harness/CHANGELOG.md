@@ -1,5 +1,13 @@
 # Changes
 
+## 1.3.0 · Engineering quality and browser playtesting
+
+- Added the read-only [test planning command](project-template/Docs/Harness/QUALITY.md) with human-readable and JSON views. It traces the existing K13 contract to units, checks and prerequisites and highlights risk and exact-tick questions.
+- Extended the existing review and verification skills. One advisory request can cover specification and quality. No extra reviewer, change to model routing or new session preflight.
+- Added a separate [Three.js and WebAssembly pilot](examples/playtest/README.md) with negative controls, repeat playback, independent pixel observations and a standalone frame audit. Core visual evidence enforcement remains planned for 1.4.
+- Revised the [quick start](QUICKSTART.md), [manual](BH-Codex-Harness-Manual.pdf), Project instructions, K12 and test guidance. Preserved the 1.0.0 record formats and installation-only CLI checks.
+- Deferred the live Raven token study. The frozen benchmark and earlier failure record remain separate from these tests.
+
 ## 1.2.1 · Installation preflight
 
 - Added installer-only CLI discovery and explicit selection, a 0.171.0 version floor, ChatGPT login check and bundled model and reasoning checks. Preview binds the selected binary and the decision to request a live probe.

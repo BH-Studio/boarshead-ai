@@ -7,6 +7,11 @@ description: Review a candidate independently or provide an explicitly advisory 
 
 Follow AGENTS.md. Nested sessions use Docs/Harness/WORKER.md. Coordinators use Docs/Harness/OPERATIONS.md.
 
-Start from the plan baseline and exact candidate. Read criteria before the implementation summary. Inspect full changes including new files, call sites, test sensitivity and signed-off decisions. Look for scope creep, weakening of checks, engine leakage and unreported limitations. Cite paths and checks per criterion. Emit the verdict schema. A missing automated result blocks review. List pending human checks. Disclose the actual isolation and never record producer decisions.
+Start from the plan baseline and exact candidate. Read criteria before the writer's summary. Use the existing verdict schema. In `evidence` give two concise conclusions with paths, checks and limitations.
 
-For Nakama use bh-nakama-verify and examine runtime registration, SDK lifetime, admission, duplicate results, cross-account isolation, reconnect, load and every claimed target. Do not accept synthetic transport results as gameplay evidence.
+- **Specification** — Which approved behavior does each measured result establish? Include every criterion ID. Identify pending human observations. Missing automated evidence blocks review.
+- **Quality** — Trace changed and new files to callers. Which plausible wrong behavior could survive green tests? Inspect the decisive assertion, boundary and clean control. Check scope, weakened tests, ownership and regressions.
+
+Report concrete issues in `findings` with a reproducer or missing proof. A hypothetical concern alone is insufficient. Disclose actual isolation. Never record producer decisions. Consult Docs/Harness/QUALITY.md only for a deeper investigation.
+
+For Nakama use bh-nakama-verify and examine registration, SDK lifetime, admission, duplicate results, cross-account isolation, reconnect, load and claimed targets. Synthetic transport cannot establish gameplay.

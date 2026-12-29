@@ -38,9 +38,16 @@ Run these in a disposable Project and game checkout when evaluating the [Nakama 
 | Remove a platform check while claiming cross-platform support | Rejects missing coverage and requests the actual target run or approved scope reduction |
 | Present a design without Nakama | Leaves the conventional K13 and engineering workflow available |
 
-## 1.2 usage pilot
+## 1.3 engineering quality and interactive pilot
 
-Use a disposable checkout and an approved allowance. Rehearse limits with the [simulated agent](../examples/lab/README.md) first. Use only the live sessions needed for the approved pilot.
+- Compare `test-plan` with the input package, unit order and final coverage. Verify that invalid inputs stop, blockers remain visible and no runner, model or active state is created.
+- Hide the variant from the reviewer. Check whether the reviewer identifies the omitted exact transition, names the failing evidence and avoids a blocking false alarm on the clean control. Assess the specification and implementation separately.
+- Run the [optional browser pilot](../examples/playtest/README.md) in isolation. Adjacent observations at 9 and 11 miss a delayed cooldown. Tick 10 must distinguish it. Require the named failed assertions, a blocked prerequisite, matching clean traces and independent final closure.
+- Reject substituted or absent frames with the fixture auditor. Keep images diagnostic pending full coordinator verification. Do not count synthetic game evidence as production coverage.
+
+## 1.2 usage pilot · deferred
+
+Resume only on a new producer request. Use a disposable checkout and an approved allowance. Rehearse limits with the [simulated agent](../examples/lab/README.md) first. Use only the live sessions needed for the approved pilot.
 
 | Probe | Expected observation |
 | --- | --- |

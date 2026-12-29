@@ -13,7 +13,15 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 5. Units are ordered verifiable changes. Reference earlier dependencies, approved module IDs, nonoverlapping or deliberately serialized writable paths, and test IDs. No inferred globs. Every check is assigned. Protect tools, decisions, credentials, third-party content and unrelated work. Include exact design_approval with by, source and at as a zoned ISO timestamp. Design approval never grants execution permission.
 6. Validate and import from outside the game checkout. The publisher reviews the generated diff then commits the handoff. Check repository, branch, commit, package path, project ID and revision. Transfer this locator into the next chat. Retire a bad revision by supersession, keeping history.
 
-## Sizing an execution plan for harness 1.2
+## Test design in 1.3
+
+Before freezing a plan, inspect the local `test-plan FILE` map if needed. Trace each approved criterion to a unit, measured check, prerequisites and target. Record pending human observations separately. Compare a clean control with an independently reset case at the exact boundary. A missing label prompts inspection. Only the runner and measured evidence establish behavior. Protect assertions and fixtures from implementation edits.
+
+For an interactive change, specify which input path, simulation state, tick and visible outcome matter. Keep title-specific runners in the consuming game. The synthetic browser pilot cannot satisfy an actual game requirement. Unlisted traces and screenshots are diagnostic only. Keep detailed captures local.
+
+At review, ask for separate specification and quality conclusions in the existing evidence field. Require a concrete reproducer or missing proof for a finding. Never treat advisory review as the independently attested decision or a human playtest.
+
+## Sizing an execution plan
 
 Keep scope and test obligations fixed. Combine edits with one owner and a single testable outcome. Split changes with distinct authority, dependency or rollback needs. Give the producer a separate estimate of automatic sessions equal to the number of units plus optional review and any retry reserve. Avoid guessing token counts or a remaining account balance. Reuse measured history from comparable work if available.
 
