@@ -1,12 +1,15 @@
 """One active milestone per worktree. Decisions and evidence bind exact subjects."""
 import time
 import subprocess
+import uuid
+import efficiency
+import meter
 from datetime import datetime
 from pathlib import Path
 from common import (DOC, PROFILES, ROOT, RUN, VERSION, Stop, changed, clean, contract, digest,
                     git, head, now, read, relative, require, safe, save, sha, snapshot, under)
 from rules import audit, index, location, projections, task, validate
-from runners import agent, bindings, execute, pinned
+from runners import agent, bindings, compact_context, execute, pinned
 
 ACTIVE = RUN / "active.json"
 
@@ -22,9 +25,10 @@ def remote_head(cfg, branch):
     return output.split()[0] if output else ""
 
 
-def prepare(cfg, package):
+def prepare(cfg, package, **options):
     require(not ACTIVE.exists(), "archive the current task first")
     m = validate(read(package), cfg)
+    policy = efficiency.select(m, **options)
     require(not m["blockers"], "resolve design blockers in ChatGPT")
     require(package.resolve() == location(m).resolve(), "import the exact canonical package first")
     for path, body in projections(m).items():
@@ -41,16 +45,20 @@ def prepare(cfg, package):
     for name in {c["runner"] for c in m["checks"]}:
         require(name in local, "bind required runner " + name)
         pinned(local[name])
-    plan = dict(package=m, base=base, branch=branch, baseline=files,
+    plan = dict(package=m, base=base, branch=branch, baseline=files, execution=policy,
                 local=digest(local), config=cfg, version=VERSION)
     state = dict(version=VERSION, project=m["project"], task=task(m), phase="PLANNED",
                  plan=digest(plan), unit=0, fingerprint="", failures=0, candidate=digest(files),
                  receipt="", review="", approval="", acceptance="", next="Review execution plan", history=[])
     data = dict(plan=plan, state=state, checkpoint=files, managed={}, decisions=[], evidence=[],
-                attempts=[], incidents=[], changes=[], reviews=[], notes=[], started="", prior="")
+                attempts=[], incidents=[], changes=[], reviews=[], notes=[], started="", prior="",
+                calls=[], repairing=False)
     run = Session(data)
     run.transition("PLANNED", "Package and bindings frozen", "Approve exact plan " + state["plan"])
-    print(m["objective"], "base", base, "review", m["review"])
+    print(m["objective"], "base", base, "package review", m["review"])
+    print("Targets", m["targets"], "verification profile", m["profile"])
+    efficiency.describe(policy)
+    print("Automatic execution needs", len(m["units"]), "worker calls before repairs or optional review")
     for u in m["units"]:
         print(u["id"], u["task"], "paths", u["paths"], "checks", u["checks"])
     for c in m["checks"]:
@@ -75,17 +83,28 @@ class Session:
         self.m = self.plan["package"]
         self.units = self.m["units"]
         self.limits = self.cfg["limits"]
+        self.policy = self.plan["execution"]
+
+    def totals(self):
+        return meter.summary(self.data["calls"], self.policy["budget_tokens"])
+
+    def persist(self):
+        self.seal = digest(self.data)
+        save(ACTIVE, dict(data=self.data, sha256=self.seal))
 
     def transition(self, phase, event, next_step):
         self.s.update(phase=phase, next=next_step)
         self.s["history"].append(dict(at=now(), event=event, phase=phase))
         contract("state", self.s)
-        self.seal = digest(self.data)
-        save(ACTIVE, dict(data=self.data, sha256=self.seal))
+        self.persist()
 
     def status(self):
         print(self.s["task"], self.s["phase"], "unit", self.s["unit"], "of", len(self.units))
         print("plan", self.s["plan"], "candidate", self.s["candidate"])
+        totals = self.totals()
+        print(efficiency.brief(self.policy, totals))
+        if reason := efficiency.blocked(self.policy, totals):
+            print("Automatic calls stopped /", reason, "| manual work and verification remain available")
         print("next", self.s["next"])
 
     def phase(self, *allowed):
@@ -178,6 +197,7 @@ class Session:
         if self.s["unit"] == len(self.units):
             self.s["unit"] = 0
             self.data["checkpoint"] = self.view()
+        self.data["repairing"] = True
         self.transition("EXECUTING", "Bounded repair", self.units[self.s["unit"]]["id"])
 
     def verify(self, profile=None):
@@ -213,6 +233,7 @@ class Session:
             self.transition("REVIEW", "Full closure passed", "Review candidate " + self.s["candidate"])
         else:
             self.data["checkpoint"] = start
+            self.data["repairing"] = False
             self.s["unit"] += 1
             next_step = self.units[self.s["unit"]]["id"] if self.s["unit"] < len(self.units) else "verify final closure"
             self.transition("EXECUTING", "Unit verified", next_step)
@@ -237,7 +258,7 @@ class Session:
         require(candidate == self.s["candidate"], "wrong review subject")
         contract("verdict", verdict)
         require(set(verdict["criteria"]) == set(index(self.m["criteria"])), "incomplete review")
-        require(independent or self.m["review"] == "advisory", "separate independent assessment required")
+        require(independent or self.policy["review"] == "advisory", "separate independent assessment required")
         if independent:
             require(by.casefold() not in {"codex", "self", "worker"}, "identify separate reviewer")
         d = decision("review", candidate, by, source)
@@ -280,8 +301,9 @@ class Session:
             self.scope()
             if self.s["unit"] < len(self.units):
                 u = self.units[self.s["unit"]]
-                context = dict(base=self.plan["base"], recent=self.data["evidence"][-1:],
-                               review=self.data["reviews"][-1:])
+                context = compact_context(self.plan["base"],
+                                          self.data["evidence"][-1] if self.data["evidence"] else None,
+                                          self.data["reviews"][-1] if self.data["reviews"] else None)
                 reply = self.invoke("worker", u, context)
                 self.s["candidate"] = digest(self.scope())
                 self.data["attempts"].append(reply)
@@ -295,25 +317,52 @@ class Session:
                 self.repair()
         if review and self.s["phase"] == "REVIEW":
             r = self.evidence()
-            verdict = self.invoke("verdict", {}, dict(base=self.plan["base"], receipt=r))
+            verdict = self.invoke("verdict", {}, compact_context(self.plan["base"], r))
             self.evidence()
             self.data["notes"].append(verdict)
-            if self.m["review"] == "independent":
+            if self.policy["review"] == "independent":
                 self.transition("REVIEW", "Advisory read-only verdict recorded", "Obtain independent assessment")
                 print(verdict)
             else:
                 self.review(verdict, self.s["candidate"], "Codex", "separate read-only exec")
 
     def invoke(self, kind, unit, context):
+        before = self.totals()
+        reason = efficiency.blocked(self.policy, before)
+        require(not reason, reason + ". No call launched. Inspect usage and status, then continue manually or replan.")
+        require("codex" in bindings(), "bind codex before planning automatic work, or continue manually")
+        seconds = min(self.remaining(), self.limits["agent_seconds"])
+        route = self.policy[kind]
+        entry = dict(id=uuid.uuid4().hex, at=now(), role=kind, unit=unit.get("id", "@review"),
+                     model=route["model"], effort=route["effort"], repair=self.data["repairing"],
+                     status="pending", duration_ms=0, usage=None)
+        folder = safe(RUN / "agents" / entry["id"])
+        self.data["calls"].append(entry)
+        self.persist()  # Reserve the slot before launching. Interruptions never restore a spent slot.
+        failure = "interrupted"
+        start = time.monotonic()
         try:
-            response = agent(kind, self.m, unit, context, min(self.remaining(), self.limits["agent_seconds"]))
+            response = agent(kind, self.m, unit, context, seconds, policy=self.policy, folder=folder)
+        except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt) as exc:
+            failure = type(exc).__name__
+        else:
+            failure = None
+        finally:
             sealed = read(safe(ACTIVE))
             require(sealed["sha256"] == self.seal == digest(sealed["data"]), "control state changed during agent execution")
-            return response
-        except (OSError, ValueError, subprocess.TimeoutExpired) as e:
-            if kind == "worker":
-                self.s["candidate"] = digest(self.scope())
-            self.fail([kind, type(e).__name__], "Agent stopped " + type(e).__name__, True)
+            entry["duration_ms"] = int((time.monotonic() - start) * 1000)
+            entry["usage"] = meter.parse_events(safe(folder / "stdout"))
+            entry["status"] = "failed" if failure else "completed"
+            self.persist()
+            efficiency.notices(before, self.totals(), self.policy)
+        if failure:
+            if kind == "verdict":
+                self.evidence()
+                self.transition("REVIEW", "Advisory session failed / " + failure, "Supply a separate verdict")
+                raise Stop("Advisory session failed. Verification retained. Inspect usage and submit a review.")
+            self.s["candidate"] = digest(self.scope())
+            self.fail([kind, failure], "Agent stopped " + failure, True)
+        return response
 
     def archive(self, cancel_reason):
         if cancel_reason:

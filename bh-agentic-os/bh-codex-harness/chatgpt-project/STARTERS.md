@@ -23,3 +23,7 @@ Continue on another device
 > Using the approved design and runner inventory, compile K13 with the nakama/1 profile. Check every target, service, proof topic and dependency. Show me which requirements a slice leaves open. Withhold the package if required versions, evidence or authorization are missing.
 
 > Review the committed return against the approved NakamaIntegration record. Separate transport success from game-level evidence. Trace one cancellation, reconnect, unauthorized input and duplicate result. Identify which targets were actually exercised, list missing proof and recommend disposition.
+
+## Prepare an economical 1.2 execution plan
+
+> Review the proposed units for repeated context and avoidable handoffs. Keep each outcome independently testable. Identify the minimum safe mode and explain the risk. Estimate first-pass worker sessions, optional review and repair reserve separately. Keep limits and model settings out of the K13 JSON. Show me which checks and approvals remain mandatory.

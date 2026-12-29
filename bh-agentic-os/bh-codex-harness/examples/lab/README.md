@@ -71,3 +71,19 @@ Invoke-LabHarness check
 ~~~
 
 Read the pointer under Docs/BH/State and both versioned returns. For a negative test change the first marker after closure. The next check must reject the stale candidate. Synthetic publishing through the harness is disabled.
+
+## Optional metered rehearsal
+
+Use a second clean synthetic checkout. Follow the setup above through the Git commit and stop before planning. Bind the supplied simulator only for this offline exercise. It emits fictional counters and has no model or network dependency.
+
+~~~powershell
+$sim = Join-Path $dist 'tests/simulated_agent.py'
+Invoke-LabHarness bind codex $py '--' -B $sim
+Invoke-LabHarness plan Docs/BH/Milestones/M01/r1/package.json --mode standard --max-calls 3 --budget-tokens 310
+$plan = Read-Host 'Reviewed fixture plan digest'
+Invoke-LabHarness approve --plan $plan --by LabOperator --source rehearsal
+Invoke-LabHarness auto --review
+Invoke-LabHarness usage --json
+~~~
+
+Expect three invocations, 240 input tokens including 150 cached, 60 output tokens including 24 reasoning, and 300 total raw tokens. The third call crosses all three warning thresholds. The phase is READY_FOR_HUMAN_REVIEW. For a stop exercise, start fresh with a two-call cap. The optional verdict will stop after successful final verification. Inspect the REVIEW phase and use the manual fixture verdict above.

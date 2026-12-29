@@ -48,3 +48,9 @@ Never commit .bh/local.json, .bh/runtime, .bh/install or .bh/scratch. The active
 ## Nakama design extension
 
 When the Architecture area includes a page named NakamaIntegration, the installed [validator](../project-template/Tools/BH/nakama_contract.py) parses its text as the strict nakama/1 object defined by [K14](../chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md). This opt-in check runs on validate, import and plan. The outer K13 record, package digest, approval and evidence mechanics are unchanged. Other knowledge pages do not activate it. An integration claim requires additional positive, negative, human and live environment review beyond the structural gate.
+
+## Execution policy and telemetry in 1.2
+
+The approved local plan digest includes the resolved execution policy. The game, K13, knowledge, receipt and report schemas remain at 1.0.0. Complete or archive an active run before upgrading. Local usage records are separate from acceptance evidence. The Markdown return records mode and effective review policy. The machine-readable report and all required test and approval gates retain their existing contract. Keep event streams and the local usage ledger private.
+
+A call reserves a slot before the process starts. Each record links an ID, role, unit, requested model, effort, start, duration, status and available event counters. A pending record blocks another launch. Changes to budgets or model requests require a new plan. See the [usage guide](../project-template/Docs/Harness/USAGE.md).

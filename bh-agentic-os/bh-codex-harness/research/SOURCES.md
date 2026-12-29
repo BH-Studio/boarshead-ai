@@ -28,3 +28,7 @@ When updating the distribution, recheck upstream behavior and licenses, diff the
 ## Nakama multiplayer
 
 The [Nakama source review](NAKAMA.md) records official documentation, SDK and server snapshots and their use in the 1.1.0 extension.
+
+## 1.2 execution controls
+
+The release uses [noninteractive JSON events](https://learn.chatgpt.com/docs/non-interactive-mode) for local turn accounting and keeps the structured reply separate. Check the [model catalog](https://learn.chatgpt.com/docs/models) and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) against the operator's actual CLI. Read instructions selectively using [skill discovery](https://learn.chatgpt.com/docs/build-skills). Compare local counts with the [account dashboard](https://chatgpt.com/codex/settings/usage) when planning. No pricing or account limits are hard-coded. The [roadmap](../ROADMAP.md) lists proposed research and integration work.

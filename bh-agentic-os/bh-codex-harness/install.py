@@ -66,7 +66,7 @@ def current(p):
 
 def payload(project, targets, synthetic, review):
     release = load(HERE / "release.json")
-    check(release.get("version") == "1.1.0" and release.get("contract_version") == "1.0.0",
+    check(release.get("version") == "1.2.0" and release.get("contract_version") == "1.0.0",
           "missing or incompatible release")
     manifest = release["payload"]
     check({p.relative_to(PAYLOAD).as_posix() for p in PAYLOAD.rglob("*") if p.is_file()} == set(manifest),

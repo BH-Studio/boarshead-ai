@@ -5,7 +5,7 @@ description: Implement approved Nakama server integration, including headless C+
 
 # Implement Nakama server responsibilities
 
-Read AGENTS.md, Docs/Harness/NAKAMA.md, the approved Architecture/NakamaIntegration and its sibling design, topology, data and protocol records. Use [the server guide](references/SERVER.md) for the chosen branch. Use bh-placement and bh-implement. Carry out real code changes and regression tests inside the assigned game paths. Respect the worker schema and the producer's authority.
+Read AGENTS.md, relevant sections of Docs/Harness/NAKAMA.md, the approved Architecture/NakamaIntegration and its sibling design, topology, data and protocol records. Use [the server guide](references/SERVER.md) for the chosen branch. Use bh-placement and bh-implement. Carry out real code changes and regression tests inside the assigned game paths. Respect the worker schema and the producer's authority.
 
 ## Route by the approved topology
 

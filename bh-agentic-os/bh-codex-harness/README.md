@@ -1,14 +1,24 @@
 # BH Codex Game Development Harness
 
-A studio distribution for designing games in a ChatGPT Project and implementing approved milestones with Codex in each game's GitHub repository. Version 1.1.0. Existing game records use the 1.0.0 contract. Python 3.12+, Git and optional PowerShell 7. The harness contains no game, server, engine, C++ scaffolding or live service.
+**Version 1.2.0 · Efficiency and instrumentation**
 
-**Start with [QUICKSTART.md](QUICKSTART.md)**. Use the [verification record](review/VERIFICATION.md) to see what has actually run. The [disposable exercise](examples/lab/README.md) works without a model account.
+Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
+
+Design a game in a ChatGPT Project, approve a milestone and implement it in the game's Git repository. The harness keeps implementation, measured verification, review and producer acceptance separate. It ships without a game, engine, server or running service.
+
+[Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
+
+## What's new in 1.2
+
+- Choose Economy, Standard, Enhanced or Release when planning. Review the effective mode, model choices and limits before approving the plan. Higher-risk work can raise the review floor.
+- Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
+- Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
+
+The installer preserves existing project and module seeds on upgrade. Finish or archive active work before installing. Reopen Codex after the update and refresh the game's ChatGPT Project sources.
 
 ## Nakama multiplayer
 
-Start with the [integration guide](project-template/Docs/Harness/NAKAMA.md), [K14 design protocol](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md) and [synthetic milestone](examples/nakama/README.md). See the [Heroic Labs source review](research/NAKAMA.md) for API provenance. The new client, server and verification skills apply only to selected Nakama work. They support building actual integrations in the approved game repository. This release includes no game-specific runtime, private infrastructure or running Nakama instance.
-
-The [original manual](BH-Codex-Harness-Manual.pdf) describes the 1.0.0 baseline. Use the integration guide and [change record](CHANGELOG.md) for this release's additional design and engineering requirements.
+Start with the [integration guide](project-template/Docs/Harness/NAKAMA.md), [K14 design protocol](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md) and [synthetic milestone](examples/nakama/README.md). See the [Heroic Labs source review](research/NAKAMA.md) for API provenance. The client, server and verification skills apply only to selected Nakama work. They support building actual integrations in the approved game repository. This release includes no game-specific runtime, private infrastructure or running Nakama instance.
 
 ## Daily workflow
 
@@ -18,7 +28,7 @@ The [original manual](BH-Codex-Harness-Manual.pdf) describes the 1.0.0 baseline.
 | Producer or authorized publisher | Exact game repo, branch, commit and package path | Verifiable transfer between clients |
 | Codex coordinator | Inventory, capability classification, bounded plan and approval | One writer with scoped, ordered units |
 | Pinned local runners | Measured outputs, JUnit or observations and artifact digests | Fresh verification for the entire candidate |
-| Reviewer | Advisory or independently attested verdict | Ready for human review, or a specific blocker |
+| Reviewer | Advisory verdict or separately attested review where required | Ready for human review, or a specific blocker |
 | ChatGPT and producer | Returned knowledge, diff, open decisions and actual human observations | Accept, revise, defer or reject |
 
 A game starts with engine-free C++ as its implementation direction. The platform model keeps portable code independent of Unity, Unreal, browsers and providers. Title policy stays with the game. A separate project can consume the same approved capabilities. No engine install is required to use the harness.

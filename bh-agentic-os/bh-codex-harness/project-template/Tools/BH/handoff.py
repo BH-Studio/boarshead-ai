@@ -54,6 +54,9 @@ def export(run):
     body = [f"# {s['project']} / {s['task']} / {s['phase']}", "", run.m["objective"], "",
             "Candidate " + s["candidate"], "", "Next action — " + s["next"], "", "## Criteria", ""]
     body += [f"- **{c['id']} {c['status']}** {c['expected']} — {c['detail']}" for c in report["criteria"]]
+    body += ["", "## Execution policy", "",
+             f"Mode {run.policy['mode']}. Required review {run.policy['review']}. "
+             "Usage and raw event logs stay local."]
     body += ["", "## Changed files", ""] + ["- " + p for p in report["changed"]]
     body += ["", "## Evidence limits", ""] + ["- " + p for p in report["limitations"]]
     body += ["", "Review the linked package, verification receipts, proposals and decisions before responding.", ""]

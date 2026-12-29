@@ -158,7 +158,7 @@ class Nakama(unittest.TestCase):
             token = json.loads(call(*install, "preview", *options))["token"]
             call(*install, "apply", *options, "--confirm", token)
             cli = [*python, "Tools/BH/bh.py"]
-            self.assertEqual(call(*cli, "--version").strip(), "1.1.0")
+            self.assertEqual(call(*cli, "--version").strip(), common.read(DIST / "release.json")["version"])
             for name in ("client", "server", "verify"):
                 self.assertTrue((root / f".agents/skills/bh-nakama-{name}/SKILL.md").is_file())
             call(*cli, "validate", EXAMPLE)

@@ -34,6 +34,9 @@ def verify():
               "unexpected game or native file " + str(p))
         if p.is_relative_to(TEMPLATE):
             found[p.relative_to(TEMPLATE).as_posix()] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        if p == ROOT / "BH-Codex-Harness-Manual.pdf":
+            check(raw.startswith(b"%PDF-") and raw.rstrip().endswith(b"%%EOF"), "incomplete manual")
+            continue
         source = raw.decode("utf-8-sig")
         if p.suffix == ".py":
             ast.parse(source, filename=str(p))
@@ -48,6 +51,12 @@ def verify():
                     target = (p.parent / link.split("#")[0]).resolve()
                     check(target.is_relative_to(ROOT) and target.exists(), "broken local link " + str(p) + " " + link)
     check(found == manifest["payload"], "payload differs from release.json")
+    check({"Tools/BH/efficiency.py", "Tools/BH/meter.py", "Docs/Harness/USAGE.md",
+           "Docs/Harness/WORKER.md"} <= set(found), "missing efficiency components")
+    check({"BH-Codex-Harness-Manual.pdf", "QUICKSTART.md", "ROADMAP.md"} <= set(names),
+          "operator documentation missing")
+    check('DISTRIBUTION = "' + manifest["version"] + '"' in
+          (TEMPLATE / "Tools/BH/common.py").read_text(encoding="utf8"), "CLI version mismatch")
     schema = read("contracts/bh.schema.json")
     check(schema == read("project-template/.bh/bh.schema.json"), "schema mismatch")
     for kind in ("verdict", "worker"):
@@ -63,7 +72,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.1.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.2.0" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

@@ -5,7 +5,7 @@ description: Verify a Nakama integration or review a multiplayer return. Use for
 
 # Prove the integration
 
-Read AGENTS.md, Docs/Harness/NAKAMA.md, the approved profile, target list, protocol, criteria and checks. Map each proof topic to an executable test using [the evidence matrix](references/EVIDENCE.md). Use bh-verify, bh-review and bh-return. A reviewer remains read-only. Implement tests only inside an approved writable unit. A nested worker never runs the coordinator or a service.
+Read AGENTS.md, relevant sections of Docs/Harness/NAKAMA.md, the approved profile, target list, protocol, criteria and checks. Map each proof topic to an executable test using [the evidence matrix](references/EVIDENCE.md). Use bh-verify, bh-review and bh-return. A reviewer remains read-only. Implement tests only inside an approved writable unit. A nested worker never runs the coordinator or a service.
 
 1. Inventory the pinned server, runtime, SDK, actual target binaries, migrations, endpoint class, isolated identities, tools and environment. If the required environment is inaccessible, record BLOCKED or NOT_RUN with the precise missing evidence. Never quietly substitute a fixture.
 2. Build or inspect the real game-facing tests. Require at least two independently authenticated game processes for a full integration. They must join the same approved authority, exchange meaningful state, disconnect and rejoin or be explicitly denied, and tear down cleanly.

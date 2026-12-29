@@ -1,5 +1,26 @@
 # Release assurance
 
+## 1.2.0 · Efficiency and instrumentation
+
+The Linux run used Python 3.12.16 and Git 2.56.1. **49 tests passed, 5 skipped and 0 failed** out of 54. PowerShell 7 was unavailable for the wrapper test and four Nakama relay tests. Retest these on the intended Windows host. The release verifier checked 104 files, including 48 installable files, 14 knowledge sources, 13 skills and 10 role definitions.
+
+~~~powershell
+python -B verify_release.py
+python -B -m unittest discover -s tests -v
+~~~
+
+| Check | Observation |
+| --- | --- |
+| [Execution and recovery](../tests/test_efficiency.py) | Exercised the four modes, review escalation, requested model and effort, compact evidence, retries and advisory overhead. A cap survived pause and resume. Manual completion still required verification and review. An unavailable advisory session preserved the final test receipt. |
+| [Meter](../tests/test_meter.py) | Used simulated JSON events to check totals, subsets, threshold warnings and missing or malformed data. Missing totals stopped further token-capped launches. Prior unmetered archives remained distinguishable from measured runs. |
+| Upgrade and recovery | Installed [1.1.0](https://github.com/BH-Studio/boarshead-ai/tree/d33465c14789dfd4e31a72204d3a35a1613c49ef/bh-agentic-os/bh-codex-harness) in a disposable Git checkout. Customized project settings and catalog formatting and added a binary user file. Applying 1.2.0 changed 21 managed files and preserved all three custom files. The installed CLI validated the original lab package and returned empty usage history. A repeat preview showed zero changes. Rollback restored all 45 original files outside Git, runtime and installer metadata byte for byte. |
+| C++ boundary trial | Compiled a disposable cooldown fixture. Probes on ticks 9 and 11 let a one-tick delay reach review. Adding tick 10 exposed the defect. Corrected logic passed the unit and final checks. The [1.3 pilot](../ROADMAP.md) will test whether review reliably identifies that missing case. |
+| Operator documentation | Rendered the 56-page manual, checked navigation and inspected the updated guidance. The two routine instruction files total 3,019 bytes, down from 10,720 bytes for the previous pair. These sizes describe the instructions alone. Actual token savings remain unmeasured. |
+
+**Scope of proof.** The [offline rehearsal](../examples/lab/README.md) uses a simulated agent. No live model, account balance, Nakama instance or production game was involved. The local Codex CLI advertised the requested execution flags. A sandbox restriction prevented the offline prompt preview. Run the [adoption checks](../evaluations/ACCEPTANCE.md) on the intended workstation before relying on live usage records. A token cap stops the next launch and can be exceeded by a running session.
+
+---
+
 ## 1.1.0 · Nakama extension
 
 The Windows run discovered 36 tests. **35 passed, 1 skipped, 0 failures and 0 errors.** All 15 new Nakama tests passed. The existing bare-remote publication test skipped because this sandbox blocks the Git MSYS local transport. The simulated publication and read-back test passed. The release verifier checked 97 distribution files, 44 managed overlay files, 14 knowledge sources, 13 skills and 10 role definitions.

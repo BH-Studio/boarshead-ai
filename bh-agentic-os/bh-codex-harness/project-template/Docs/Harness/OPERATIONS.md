@@ -1,31 +1,74 @@
-# Operating a BH game checkout
+# Operating a BH game checkout · 1.2.0
 
-Use Python 3.12+ and Git. From the game root, bh below means python -B Tools/BH/bh.py or pwsh -File Tools/BH/Invoke-BH.ps1. Run bh --help or bh COMMAND --help for exact arguments. Keep the distribution outside the game. The producer controls the coordinator. Use a clean dedicated branch and worktree. Treat an untrusted repository as executable code. Inspect it before running anything.
+This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
-## Inbound
+Run from the game root on a dedicated named branch with Python 3.12+ and Git. In the examples, `bh` means `python -B Tools/BH/bh.py` or `pwsh -File Tools/BH/Invoke-BH.ps1`. The following optional PowerShell helper stops on a failed coordinator command. It changes only the current shell.
 
-1. Run bh preflight after installing and committing. Check project identity, synthetic flag, protected roots, supported platforms, review requirement and budget in .bh/project.json. Review .bh/modules.json against actual code. Use bh inventory. Run bh classify CAPABILITY --purpose capability --title-policy --host-api to expose a mixed request. Omit inapplicable flags and select the real purpose. This is a shortlist for ChatGPT, not an authorization. Configure each existing capability before the first milestone.
-2. In ChatGPT finalize the approved milestone JSON using the design project. A producer or authorized publisher runs bh validate FILE then bh import FILE. Keep the incoming file outside the worktree. Import creates the immutable package at Docs/BH/Milestones/ID/rN/package.json plus Project, Design, Architecture and Decisions pages. Resolve blockers in ChatGPT. Never edit the approved revision in place.
-3. Bind each runner locally. Use bh bind NAME EXE --input relative/script.py --timeout 180 '--' -B relative/script.py. Bind native tools directly when possible. Supply repeated --input for each trusted helper. Options after -- are literal. Quote the separator when invoking through a PowerShell function or script. A packet names a binding and cannot supply its executable. Rebinding requires a new plan. Protect local config and runtime. Inspect the real executable, toolchain, hooks and scripts first.
-4. Commit inspected inputs in the game repository. Publish the exact branch and verify on GitHub. For an existing branch use bh publish --branch BRANCH --commit FULL_SHA --expected REMOTE_SHA. For a new remote branch use --expected new. This is a producer action. The command never stages or commits files. Alternatively use ordinary Git and check the remote SHA.
-5. Run bh plan Docs/BH/Milestones/ID/rN/package.json. Review the base, scope, runners, targets, obligations and budgets. Obtain actual authorization, then bh approve --plan PLAN_DIGEST --by NAME --source DECISION_REFERENCE. Identifiers in uppercase here are arguments from the live project. No model can grant this permission.
+~~~powershell
+function Invoke-BHGame {
+    & python -B Tools/BH/bh.py @args
+    if ($LASTEXITCODE -ne 0) { throw 'BH stopped. Inspect the reported reason.' }
+}
+Invoke-BHGame --version
+Invoke-BHGame preflight
+Invoke-BHGame inventory
+~~~
 
-## Work
+## Prepare and approve the work
 
-- Manual coordinator runs bh begin. Implement one approved unit, run bh check and bh verify. Repeat in order. Run bh verify once more after the last unit for fresh closure across the entire candidate. A diagnostic bh verify --profile fast does not advance. Run bh status to see unit count, phase, candidate and next action.
-- Optional automated mode requires a reviewed native Codex CLI bound before planning with bh bind codex PATH_TO_EXECUTABLE --timeout 1200. Use bh auto --review after approval. Each ordered unit gets its own ephemeral workspace-write session. A second read-only invocation can give advisory review. No auto-accept, publishing or new design. An independent policy still requires a separately attested review. Use manual mode when the CLI, schema output, sandbox or account is unavailable.
-- For each test the runner gets a unique empty BH_RUN folder and BH_RESULT path. JSON observations use the single field observations containing a list of exact strings. JUnit requires named executed cases with no skips, errors or failures. Output mode requires exact, distinct whole lines. Use {result} and {run} in bound arguments. Build outside tracked source. Pin helpers and make tests compute results from actual behavior. Label target and configuration in expected observations. Protect tests against vacuous success.
-- Portable framework code depends only on framework. Portable gameplay modules may depend on framework and other modules. Game rules consume portable behavior. Headless server consumes approved rules and portable layers. Online providers implement framework interfaces. Host adapters compose dependencies. Keep interfaces in lower layers. Cycles and shared roots fail. Scan actual toolchain dependencies separately. Reuse and configure placements are read-only. Configuration changes live in a separate writable owner.
-- A legitimate failure allows bh repair and scoped rework. A repeated failure or exhausted budget stops. An interrupted run may require bh pause then bh resume --by NAME --source REF. For stale locks first verify there is no live writer, copy the runtime and diffs privately, then have the producer remove only the stale lock. Never discard changes to make a check pass.
+1. Inspect `.bh/project.json` for the game identity, targets, protected paths, limits, review policy, remote and synthetic flag. Compare `.bh/modules.json` with real ownership before the first milestone. Use `bh classify CAPABILITY --purpose capability` with `--title-policy` or `--host-api` where applicable. This produces a shortlist for design review.
+2. In the game's ChatGPT Project, obtain approval for the system and its K13 milestone. Transfer the JSON outside the checkout. Run `bh validate FILE` and `bh import FILE`. Inspect the immutable package under `Docs/BH/Milestones/ID/rN/package.json` and the Project, Design, Architecture and Decisions pages. Send conflicts to ChatGPT for a new revision.
+3. Inspect every executable, script, hook and dependency before running it. Bind each test by the package's runner ID. The coordinator pins the executable and each declared `--input`. For example, `bh bind Probe python --input Tools/Tests/observe.py --timeout 180 '--' -B Tools/Tests/observe.py` requires that reviewed helper in the game. Quote the separator through a PowerShell function. Keep build products in ignored scratch storage.
+4. For automatic work, also bind a trusted native Codex executable that supports ephemeral execution, JSON events, model and effort selection, sandboxing and structured replies. Use a supported account and clean environment. Keep the production binding free of preset arguments. Manual work needs no Codex binding.
 
-## Outbound
+~~~powershell
+$codexExe = Read-Host 'Full path to the reviewed native Codex executable'
+Invoke-BHGame bind codex $codexExe --timeout 1200
+~~~
 
-- At REVIEW inspect baseline, all changed and new paths, verification evidence, decision scope and verdict. Store the reviewer JSON outside the checkout. Use bh review FILE --candidate DIGEST --by NAME --source REF. Add --independent only with genuine separation and a review reference. Verdict fields are verdict, findings, criteria and evidence. Include all criterion IDs. Passing findings must be empty.
-- For missing design use bh change FILE with the change contract and exact plan. Then bh return. A proposal has no authority. For a blocked, failed, paused, reviewed or accepted task use bh return. Inspect the generated Docs/BH/State/ID/rN/PLAN/latest.json and all entries. Never publish secrets, raw logs or unreviewed output.
-- To commit the return, inspect and stage the candidate and generated files together, create one ordinary commit atop the recorded head, run bh reconcile --commit FULL_SHA then publish as above. Keep the same checkout for acceptance. Send the repository, branch, SHA and pointer to your ChatGPT Project. Use bh inspect-return POINTER --commit FULL_SHA in a trusted checkout with the commit available. Supply the relative pointer path using forward slashes. It checks committed file hashes, package identity and final coverage. Have ChatGPT read the diff and assess evidence quality. If changes are required, preserve the old run and issue a new approved revision.
-- After the producer approves the exact candidate use bh accept --candidate DIGEST --by NAME --source REF. Include --observations FILE when human criteria exist. This JSON object maps each human criterion ID to its actual observed result. Run bh return again and commit, reconcile and publish the acceptance. Use bh adopt --candidate DIGEST to archive locally and update the accepted module catalog. Review and commit catalog changes separately. Verified target additions require a separate evidence-backed change.
-- Use bh archive for a blocked or accepted plan when no catalog promotion is needed. To cancel, use bh archive --cancel REASON. Archive preserves the worktree, decisions, logs and evidence. Keep records outside Git in protected backups. A different machine can review Git returns. Resume execution only with the intact trusted local runtime, matching executable pins, candidate bytes and checkout, otherwise replan from a clean revision.
+5. Inspect and commit the game inputs. Publish the exact branch and verify it on GitHub. For an existing branch use `bh publish --branch BRANCH --commit FULL_SHA --expected REMOTE_SHA` or ordinary Git with an independent read-back. Use `--expected new` only for a new remote branch. Synthetic rehearsals cannot publish. Never commit local runtime, installer state, scratch output, credentials or local bindings.
+6. Choose [execution settings](USAGE.md) before planning. The following example allows up to four automatic calls. Replace the path and limits with the actual scope. A game plan requires a clean checkout matching the named remote branch.
 
-## Optional Nakama integration
+~~~powershell
+$package = 'Docs/BH/Milestones/M01/r1/package.json'
+Invoke-BHGame plan $package --budget-tokens 100000 --max-calls 4
+~~~
 
-Read [NAKAMA.md](NAKAMA.md) for project setup, the nakama/1 extension, approved implementation paths, positive and negative controls and the optional two-peer relay probe. The CLI version is 1.1.0. Project, catalog, milestone and state records retain format 1.0.0. The previous manual covers the baseline workflow.
+Review the displayed base, effective mode, models, budgets, targets, paths, evidence and review obligations. Only after explicit authorization, run `bh approve --plan PLAN_DIGEST --by NAME --source DECISION_REFERENCE`. Replace all placeholders with the actual values. A change to frozen settings or runner bindings needs a new approved plan.
+
+## Implement and verify
+
+- **Manual.** Run `bh begin`. Implement the current unit within its declared paths. Run `bh check` and `bh verify` for each consecutive unit. Run `bh verify` once more after the final unit for complete verification. A diagnostic `bh verify --profile fast` never advances a unit.
+- **Automatic.** Run `bh auto` after approval. Each unit attempt uses a fresh workspace-write Codex session. The controller checks its scope and runs the approved tests. `bh auto --review` explicitly requests an additional read-only advisory session at review. A required independent assessment remains a separate step.
+- **Progress.** Use `bh status` for the phase and current subject and `bh usage` for the spend breakdown. See [budget recovery](USAGE.md#when-automation-stops) if the coordinator refuses another call.
+
+Each check gets an empty `BH_RUN` directory and a fresh `BH_RESULT` path. Use `{run}` and `{result}` in bound arguments. JSON observations contain one `observations` array of measured strings. JUnit needs named executed cases with no skips, errors or failures. Output mode compares whole trimmed lines. Compute results from behavior, label the target and prove tests detect a failing control. Inspect raw logs privately when results conflict.
+
+Keep portable framework code independent of game and platform code. Portable modules may use the framework and permitted modules. Title rules consume portable behavior. Headless authority consumes approved rules and portable layers. Providers implement framework interfaces. Host adapters compose dependencies. Reuse and configuration placements are read-only. Put writable configuration in a separately declared owner. Check resolved toolchain dependencies in addition to the built-in include checks.
+
+For Nakama work use [NAKAMA.md](NAKAMA.md) for the `nakama/1` profile, architecture, review obligations and optional disposable relay probe. A transport probe cannot establish full gameplay integration.
+
+## Review and return
+
+At `REVIEW`, inspect the baseline, all changed and new paths, measured evidence and remaining human criteria. Use a separate reviewer when required. Keep the verdict JSON outside the game. The fields are `verdict`, `findings`, `criteria` and `evidence`. Include every criterion ID. A passing verdict requires an empty findings list.
+
+Run `bh review FILE --candidate DIGEST --by NAME --source REF`. Add `--independent` only for an actual separate assessment with a verifiable reference. If an advisory verdict has already advanced to `READY_FOR_HUMAN_REVIEW`, proceed to the producer return.
+
+1. Run `bh return` and inspect `Docs/BH/State/ID/rN/PLAN/latest.json` and all referenced files. Review output for secrets or private data. A blocked, failed, paused or pending return must identify the remaining work.
+2. Stage the candidate and generated records together. Create one ordinary commit atop the recorded head. Run `bh reconcile --commit FULL_SHA` and `bh inspect-return POINTER --commit FULL_SHA` using the relative pointer path with forward slashes. Publish separately and confirm the commit. Supply repository, branch, commit and pointer to ChatGPT. Keep the same trusted checkout for acceptance.
+3. After the producer accepts the exact candidate, run `bh accept --candidate DIGEST --by NAME --source REF`. Add `--observations FILE` for human criteria. Supply a JSON object with each human criterion ID and its observed result. Run `bh return` again, then commit, reconcile, inspect and publish acceptance.
+4. To update the accepted catalog, run `bh adopt --candidate DIGEST`. Review and commit the changed catalog separately. If catalog adoption is unnecessary, use `bh archive` after acceptance.
+
+## Recovery
+
+| Situation | Next step |
+| --- | --- |
+| Failed test | Inspect the evidence. In `FAILED`, use `bh repair` and retry the scoped work within the limits. Repeated failures or exhausted repairs can block the run. |
+| Missing design decision | Use `bh change FILE` for a proposal tied to the current plan and criteria. Return it to ChatGPT. Wait for an approved revision. |
+| Planned interruption | Use `bh pause` at a supported boundary and `bh resume --by NAME --source REF` after checking the checkpoint. A resume preserves spent calls and tokens. |
+| Advisory session could not run | When the original verification still matches, the phase stays at `REVIEW`. Inspect `usage`, then supply a separate verdict. A failed launch still consumes its call slot. |
+| Interrupted Codex session | A pending invocation reserves one slot and stops further launches. Confirm the child has exited, preserve evidence and check the current scope. Continue manually if safe or replan. |
+| Stale lock | Verify that no writer or child is running. Preserve runtime and diffs privately. Have the producer remove only the stale lock. Check the subject before resuming. |
+| Blocked or cancelled plan | Preserve evidence and user changes. Run `bh archive` for a blocked plan or `bh archive --cancel REASON` to cancel unfinished work. Restore a clean, reviewed baseline before replanning. |
+
+Use a separate machine to review a committed return if helpful. Continue execution only with the original trusted runtime, pins and candidate bytes. Keep local backups private.

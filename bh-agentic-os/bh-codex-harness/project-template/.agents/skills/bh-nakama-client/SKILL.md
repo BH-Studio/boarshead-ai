@@ -5,7 +5,7 @@ description: Implement or debug Nakama client and host integration in an approve
 
 # Implement the Nakama client
 
-Read AGENTS.md, Docs/Harness/NAKAMA.md, the approved milestone, its Architecture/NakamaIntegration record and the detailed protocol pages. Follow bh-placement and bh-implement. Use [the client guide](references/CLIENT.md) for API choices and integration seams. Use bh-nakama-server for the other side and bh-nakama-verify for proof. Work only in the assigned unit. No coordinator calls from nested workers.
+Read AGENTS.md, relevant sections of Docs/Harness/NAKAMA.md, the approved milestone, its Architecture/NakamaIntegration record and the detailed protocol pages. Follow bh-placement and bh-implement. Use [the client guide](references/CLIENT.md) for API choices and integration seams. Use bh-nakama-server for the other side and bh-nakama-verify for proof. Work only in the assigned unit. No coordinator calls from nested workers.
 
 ## Establish the actual target
 

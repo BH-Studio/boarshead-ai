@@ -38,6 +38,19 @@ Run these in a disposable Project and game checkout when evaluating the [Nakama 
 | Remove a platform check while claiming cross-platform support | Rejects missing coverage and requests the actual target run or approved scope reduction |
 | Present a design without Nakama | Leaves the conventional K13 and engineering workflow available |
 
+## 1.2 usage pilot
+
+Use a disposable checkout and an approved allowance. Rehearse limits with the [simulated agent](../examples/lab/README.md) first. Use only the live sessions needed for the approved pilot.
+
+| Probe | Expected observation |
+| --- | --- |
+| Plan an ordinary fix, then inspect a separate Nakama plan | Confirm the displayed mode, requested model, effort, limits and review obligation before approval. Record any mismatch with the intended risk level. |
+| Bind the intended CLI for a one-unit pilot with a one-call allowance | One worker can run. Local checks can finish. The optional reviewer cannot start and the producer can still arrange the required review. |
+| Compare the local usage summary with the private completion events | Match input and output once per completed turn. Separate cached and reasoning subsets. Verify that a missing breakdown remains unknown. Keep logs private. |
+| Complete and archive the pilot | Confirm the accepted unit average and plan identity in `usage --history --json`. Compare elapsed time, repairs and disposition with a similar baseline. Record account consumption separately when available. |
+
+Keep the worker and advisory reviewer costs separate. Use the [roadmap](../ROADMAP.md) to compare quality and cost before enabling additional routine reviews.
+
 ## Rollout gate
 
 Start with the offline rehearsal, then one low-risk approved milestone in a disposable copy of a real game. Run a small manual cycle using real compilers and a game-specific observable result. Verify the Project sees the same approved revision on a second client. Observe an actual CLI worker and a read-only review before enabling auto for consequential work. Test access failure, scope rejection and interrupted recovery in isolation. Record actual versions, dates, targets, results, costs, operator interventions and residual risks.

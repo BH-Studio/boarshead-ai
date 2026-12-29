@@ -13,6 +13,12 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 5. Units are ordered verifiable changes. Reference earlier dependencies, approved module IDs, nonoverlapping or deliberately serialized writable paths, and test IDs. No inferred globs. Every check is assigned. Protect tools, decisions, credentials, third-party content and unrelated work. Include exact design_approval with by, source and at as a zoned ISO timestamp. Design approval never grants execution permission.
 6. Validate and import from outside the game checkout. The publisher reviews the generated diff then commits the handoff. Check repository, branch, commit, package path, project ID and revision. Transfer this locator into the next chat. Retire a bad revision by supersession, keeping history.
 
+## Sizing an execution plan for harness 1.2
+
+Keep scope and test obligations fixed. Combine edits with one owner and a single testable outcome. Split changes with distinct authority, dependency or rollback needs. Give the producer a separate estimate of automatic sessions equal to the number of units plus optional review and any retry reserve. Avoid guessing token counts or a remaining account balance. Reuse measured history from comparable work if available.
+
+Suggest Economy for a small isolated change, Standard for ordinary work, Enhanced for trust boundaries or shared infrastructure and Release for a release verification profile. The local planner may raise the minimum. Flag risks even when filenames are generic. Enhanced and Release require independently attested review. Keep model choice, limits, effort and mode outside the JSON. An implementation budget cannot alter evidence requirements.
+
 ## Receiving the engineering return
 
 Read Docs/BH/State/ID/rN/PLAN/latest.json at the confirmed game commit. Match project, synthetic status, base, package identity, plan, phase and candidate. Read only the referenced Implementation and Verification records, diff from base and relevant source. Request any missing evidence. A model without byte-level tooling must state that it compared IDs and content only. Never claim to have recomputed hashes without a verifier.

@@ -12,6 +12,7 @@ from handoff import adopt, export, inspect_return, publish, reconcile
 from rules import ROLE, catalog, classify, graph, index, ingest, validate
 from runners import bind, bindings, pinned
 from workflow import ACTIVE, Session, prepare
+import efficiency
 
 
 def parser():
@@ -20,8 +21,21 @@ def parser():
     sub = root.add_subparsers(dest="command", required=True)
     for name in ("preflight", "inventory", "begin", "status", "pause", "repair", "return", "check"):
         sub.add_parser(name)
-    for name in ("validate", "import", "plan", "change"):
+    for name in ("validate", "import", "change"):
         sub.add_parser(name).add_argument("file", type=Path)
+    plan = sub.add_parser("plan", allow_abbrev=False,
+                          help="freeze scope, routing and optional per-plan caps")
+    plan.add_argument("file", type=Path)
+    plan.add_argument("--mode", choices=efficiency.MODES, help="default standard with risk escalation")
+    plan.add_argument("--budget-tokens", type=int, help="stop before the next exec when input + output reach N")
+    plan.add_argument("--max-calls", type=int, help="maximum automatic Codex sessions including repairs and review")
+    plan.add_argument("--model", default=efficiency.DEFAULT_MODEL)
+    plan.add_argument("--review-model", help="default to worker model")
+    plan.add_argument("--effort", choices=efficiency.EFFORTS)
+    plan.add_argument("--review-effort", choices=efficiency.EFFORTS)
+    stats = sub.add_parser("usage", help="show local Codex usage for this checkout")
+    stats.add_argument("--json", action="store_true")
+    stats.add_argument("--history", action="store_true", help="include archived plans")
     lookup = sub.add_parser("classify")
     lookup.add_argument("capability")
     lookup.add_argument("--purpose", choices=ROLE, required=True)
@@ -49,7 +63,8 @@ def parser():
         if name == "accept":
             p.add_argument("--observations", type=Path)
     sub.add_parser("verify").add_argument("--profile", choices=PROFILES)
-    sub.add_parser("auto").add_argument("--review", action="store_true")
+    sub.add_parser("auto").add_argument("--review", action="store_true",
+                                        help="request one extra read-only advisory session after closure")
     sub.add_parser("archive").add_argument("--cancel", default="")
     sub.add_parser("adopt").add_argument("--candidate", required=True)
     sub.add_parser("reconcile").add_argument("--commit", required=True)
@@ -91,7 +106,11 @@ def main(argv):
         elif cmd == "import":
             ingest(a.file, cfg)
         elif cmd == "plan":
-            prepare(cfg, a.file)
+            prepare(cfg, a.file, mode=a.mode, budget_tokens=a.budget_tokens, max_calls=a.max_calls,
+                    model=a.model, review_model=a.review_model, effort=a.effort,
+                    review_effort=a.review_effort)
+        elif cmd == "usage":
+            efficiency.usage(Session().data if ACTIVE.exists() else None, a.history, a.json)
         elif cmd == "publish":
             publish(cfg, a.branch, a.commit, a.expected, Session() if ACTIVE.exists() else None)
         else:
