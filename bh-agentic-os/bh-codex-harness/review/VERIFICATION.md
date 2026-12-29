@@ -1,5 +1,43 @@
 # Release assurance
 
+## 1.4.0 · Security and evidence integrity
+
+**December 29, 2026** — The [validation plan](../evaluations/SECURITY-1.4.md) passed its Linux controls. The [full suite](../tests) recorded **108 passed, 5 skipped, 0 failed** across 113 tests in 134.403 seconds. The five skips were the PowerShell wrapper and four optional Nakama relay tests. This host lacked PowerShell 7. The Windows Job Object path was not exercised. Run the suite on Raven before relying on Windows-specific behavior.
+
+**Environment** — Linux x86-64, Python 3.12.16, Git 2.56.1. Tests used temporary Git checkouts and synthetic inputs. No live model calls, hosted scans, account keys, production games or running game services were used for these tests. The live Raven token study remains paused. No token savings or comparative AI review quality can be inferred.
+
+| Plan | Observed result |
+| --- | --- |
+| S1 · [Routing](../tests/test_security.py) | The read-only report selected five risks and two required checks in the lab. Approval, protection, tracked inputs, policy pins, expected assertions and routes were enforced. Actual changed paths were checked for additional risks. No policy was needed for the original lab. |
+| S2 · [Authority](../examples/security/authority.py) | Alice's attempt to grant Bob's reward was denied with an empty ledger. One grant of 10 to Alice survived three retries through fresh SQLite connections. A deliberately incorrect implementation failed the control. |
+| S3 · [Policy and retest](../tests/test_security_flow.py) | Local checks exercised Python syntax and assertions, literal credentials, dependency pins and container declarations. The installed negative run returned `DEP-PIN` and `SECRET-LITERAL` without the sentinel value in the output, receipt or portable return. A fresh plan and candidate passed the repaired control and full closure. Review and human acceptance were simulated in the disposable lab only. |
+| E1–E2 · [Evidence](../tests/test_integrity.py) | Fresh declared proof passed. Substitution, missing files, a shortened manifest, an added entry and a late edit prevented the affected review, export, acceptance or reconciliation. The collector rejected ambiguous names, stale identity, wrong builds and targets, links, special files and size violations. A later runner changing a sibling's output invalidated the measurements before progression. The portable receipt retained ordered hashes and omitted private capture names, contents and log text. |
+| E3 · [Classification](../tests/test_evidence.py) | Named JUnit failures produced `FAIL`. Skipped, missing or errored cases could not pass. Missing capability produced `BLOCKED`. Malformed proof and timeouts produced `ERROR`. The installed coordinator refused repair after an infrastructure stop. |
+| R1 · [Process control](../tests/test_process_guard.py) | All ten controls passed. Temporary profiles excluded fake credentials and proxy settings. A runner name alone could not obtain the test key. Cancellation released a simulated held input and restored the original setting. A stale cleanup acknowledgement prevented success. Interrupt, startup timeout, remaining wall time and unwanted descendants were exercised. A separate timeout control left an unrelated sleeping process alive. |
+| U1 · Upgrade | Installed 1.3.0, customized the project, catalog and a binary file, then applied 1.4.0. Sixteen managed files changed. The old package validated, local data survived and the second preview was clean. Rollback restored all 51 original files outside Git and private state byte for byte. |
+| D1 · Distribution | Verified 134 files, including 56 installable files. Checked payload hashes, syntax, schema copies, role inventory and local documentation links. The 67-page [manual](../BH-Codex-Harness-Manual.pdf) rendered throughout. All 319 internal links and 76 repository targets resolved. The guide's new workflows are on pages 63–67. |
+
+### B1 · Browser run
+
+The separate [browser pilot](../examples/playtest/README.md) took 36.949 seconds for both plans on this host using Chromium 143.0.7499.0 with software WebGL, Three.js r160, Playwright 1.62.0 and Pillow 13.0.0. The selected executable had SHA-256 `52bfc7e573cc3d0f1647ef4c10e646c47ae7bf5f9a7e8c0f7832abd961fb5c0c`. Timings are observations from one run. They include setup, simulated work and deliberate rejection tests.
+
+| Check | Observed outcome |
+| --- | --- |
+| Clean and repeat | Both passed and produced identical trace bytes. |
+| One-tick delay | Failed `accept-t10` on web. The coarser ticks 9 and 11 missed the defect. |
+| Frozen rendering | Failed `frame-motion` despite the simulation changing. |
+| Stuck input | Failed `motion-release` and `frame-motion`. |
+| Dependent case | Blocked before launch after the failed prerequisite. The negative plan correctly ended in `FAILED`. |
+| Fresh clean closure | Reached `REVIEW` with 14 final artifacts, six from the marker checks and eight from the web check. Substituting the final PNG prevented return. Deleting it prevented the coordinator check. Restoring the original bytes allowed both commands. No game approval was issued. |
+
+An earlier development run stopped when a file changed between installer checks. Its partial results were discarded. The timings and outcomes above use the final frozen payload.
+
+### Limits and next validation
+
+The built-in rules check declared local inputs. They do not determine whether a dependency has known vulnerabilities or certify container safety. The ledger does not exercise real authentication, concurrency or Nakama. The runner trusts the local OS and adapter. Network isolation requires an external boundary. The browser exercise demonstrates integrity of the approved evidence set on one synthetic target. It cannot prove honest rendering, human playability or performance on another machine.
+
+Before a production claim, repeat cleanup and relay controls on the actual Windows stack, approve the game's threat model, and independently reproduce one denied action and one corrected build with a fresh target-specific receipt. Keep the version 1.5 pilot and any broad security assessment separately scoped.
+
 ## 1.3.0 · Engineering quality and browser playtesting
 
 **December 29, 2026** — Linux x86-64, Python 3.12.16 and Git 2.56.1. The harness suite recorded **72 passed, 5 skipped and 0 failed** out of 77. PowerShell 7 was unavailable for the wrapper and four Nakama relay tests. The release verifier checked 116 distribution files and 50 installable files. The browser pilot and optional dependencies stay outside the installed overlay.

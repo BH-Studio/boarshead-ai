@@ -50,6 +50,9 @@ def audit(root, name):
     check(len(rows) == 1 and rows[0]["status"] in ("PASS", "FAIL"), "missing or incomplete check")
     direct = ("stdout", "stderr", "result")
     files = set(direct) | {"trace.json", "t0.png", "t9.png", "t10.png"}
+    if (folder / "evidence.json").exists():
+        files.add("evidence.json")
+        direct = files
     check({p.name for p in folder.iterdir()} == files, "unexpected or missing fixture file")
     data = {f: read_file(folder / f) for f in files}
     prefix = "runs/" + root.name + "/" + name + "/"
@@ -60,6 +63,12 @@ def audit(root, name):
     check(len(lines) == 2 and lines[1] == "trace-sha256 " + digest(data["trace.json"]),
           "trace digest mismatch")
     trace = parse(data["trace.json"])
+    if "evidence.json" in files:
+        manifest = dict(version=1, run=root.name, check=name, plan=receipt["plan"],
+                        candidate=receipt["candidate"], target="web", build_sha256=trace["scene_sha256"],
+                        files=[dict(name=f, sha256=digest(data[f]))
+                               for f in sorted(("trace.json", "t0.png", "t9.png", "t10.png"))])
+        check(parse(data["evidence.json"]) == manifest, "manifest mismatch")
     samples = trace["samples"]
     check([s["frame"] for s in samples] == ["t0", "t9", "t10"], "unexpected frame list")
     for label, sample in zip(("t0", "t9", "t10"), samples):

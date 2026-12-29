@@ -1,22 +1,26 @@
-# Quick start · BH Codex Harness 1.3.0
+# Quick start · BH Codex Harness 1.4.0
 
 Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
 
-**Upgrading from 1.0, 1.1 or 1.2.x?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.3?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
-**New in 1.3.0** — Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md) and [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See manual pages 60–62 for the coverage map, review and [optional browser pilot](examples/playtest/README.md). The pilot runs outside production games. It needs no Codex login or model calls. Skip browser setup for ordinary work.
+**New in 1.4.0** — Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md) and [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [manual pages 63–67](BH-Codex-Harness-Manual.pdf) for the security policy, runner controls and evidence checks. Ordinary chats incur no additional checks or model calls.
 
-**Raven token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.3.0.
+**Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
+
+**Raven token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.4.0.
 
 ## 1. Check the release
 
 ~~~powershell
 $dist = (Get-Location).Path
 python -B verify_release.py
+if ($LASTEXITCODE) { throw 'Inspect the distribution' }
 python -B -m unittest discover -s tests -v
+if ($LASTEXITCODE) { throw 'Inspect the test report' }
 ~~~
 
-Resolve failures before installation. Check skips against the [verification record](review/VERIFICATION.md). On Windows use a short checkout path and enable Git long-path support where needed.
+Resolve failures before installation. Check skips against the [verification record](review/VERIFICATION.md). For a shorter offline rehearsal run `python -B -m unittest discover -s tests -p test_security_flow.py -v` from the distribution. It exercises a denial, a duplicate reward, a failed policy and the corrected candidate. See the [test plan](evaluations/SECURITY-1.4.md). On Windows use a short checkout path and enable Git long-path support where needed.
 
 ## 2. Prepare the design Project
 
@@ -65,7 +69,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.3.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.4.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -94,6 +98,33 @@ if ($LASTEXITCODE -ne 0) { throw 'Inspect the K13 validation failure' }
 ~~~
 
 Add `--json` for structured output. A missing tick label is a question for the reviewer. Inspect the assertion before declaring missing coverage. See the [quality guide](project-template/Docs/Harness/QUALITY.md) for a worked example.
+
+### Choose the checks for this milestone
+
+Run this read-only command from the game root with the same package path. It reports applicable risks, required check IDs and whether the **package** covers the policy. No target files are scanned.
+
+~~~powershell
+python -B Tools/BH/bh.py security $package
+if ($LASTEXITCODE) { throw 'Inspect policy and package' }
+~~~
+
+| Situation | Before planning |
+| --- | --- |
+| No game policy | An inactive report is advisory. Proceed with ordinary checks or agree on the risks and add a policy first. |
+| Game security in scope | Review the [security example](examples/security/README.md). Commit the game's approved threat model, assertions and file list at `Tools/Tests/Security/policy.json`. Protect that path in K13, map required checks and bind the [security runner](project-template/Docs/Harness/SECURITY.md). Resolve any inactive or incomplete coverage. |
+| Required image, trace or engine report | Follow the [evidence guide](project-template/Docs/Harness/EVIDENCE.md). Pin the target and build with `bind --evidence` and declare every required sidecar. Use the [browser pilot](examples/playtest/README.md) for a separate rehearsal. |
+| Interactive client or engine | Use an isolated copy. Follow the [runner guide](project-template/Docs/Harness/RUNNERS.md) to pin startup, simulation, endpoint and cancellation rules. Verify safe cleanup before accepting results. |
+
+For an enabled policy, bind the built-in check and each project-specific prerequisite before planning. Use the same Python interpreter as the harness. Never use fixture approvals in a game.
+
+~~~powershell
+$py = python -c "import sys; print(sys.executable)"
+$gate = 'Tools/BH/security.py'
+& $py -B Tools/BH/bh.py bind SecurityPolicy $py --input $gate --input Tools/Tests/Security/policy.json '--' -B $gate
+if ($LASTEXITCODE) { throw 'Inspect protected runner inputs' }
+~~~
+
+### Freeze the plan
 
 For an ordinary two-unit feature, the following example gives each unit one initial worker call and leaves one call for a retry or optional review. The sample token limit is illustrative. Use the actual approved package path.
 
@@ -130,7 +161,9 @@ python -B Tools/BH/bh.py status
 python -B Tools/BH/bh.py usage
 ~~~
 
-At review, record separate conclusions for the approved behavior and the quality of the implementation in the existing verdict evidence. Name the check or counterexample that changed the decision. Keep pending human criteria explicit. Do not use unlisted screenshots as acceptance evidence.
+After verification, inspect the named target and failed assertion. A measured `FAIL` may be repaired within the approved scope and budget. Stop on an unavailable capability (`BLOCKED`) or invalid evidence, timeout or unsafe cleanup (`ERROR`). Correct the environment and obtain fresh evidence. Never change a receipt to pass the check.
+
+At review, record separate conclusions for the approved behavior and the quality of the implementation in the existing verdict evidence. Name the check or counterexample that changed the decision. Keep pending human criteria explicit. Run `python -B Tools/BH/bh.py check` on the final candidate. The coordinator rechecks the declared evidence at review, export and acceptance. Keep the original files locally and inspect redacted references before committing.
 
 Follow [Operations](project-template/Docs/Harness/OPERATIONS.md) for review, return, reconciliation and producer acceptance. Every mode requires fresh evidence and a review. Execution never publishes or accepts automatically.
 

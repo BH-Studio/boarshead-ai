@@ -1,6 +1,8 @@
 """Portable summaries and publication with explicit commit and branch selection."""
 from common import (BH, DOC, ROOT, RUN, VERSION, changed, clean, contract, digest, git,
                     head, read, require, safe, save, sha, snapshot)
+import evidence
+from runners import bindings
 from rules import proposed
 from workflow import remote_head
 
@@ -17,7 +19,7 @@ def build_report(run):
     criteria = []
     for c in run.m["criteria"]:
         checks = [e for e in results if e["criterion"] == c["id"]]
-        detail = ", ".join(e["id"] + " " + e["status"] for e in checks)
+        detail = ", ".join(e["id"] + " " + e["status"] + " (" + e["detail"] + ")" for e in checks)
         if c["kind"] == "human":
             detail = data.get("observations", {}).get(c["id"], "")
             status = "PASS" if detail else "HUMAN_PENDING"
@@ -67,8 +69,11 @@ def export(run):
              impl / "work.json": dict(units=run.m["units"], agents=data["attempts"],
                                       placements=run.m["placements"], history=s["history"]),
              proof / "reviews.json": dict(reviews=data["reviews"], advisory=data["notes"])}
+    local = bindings()
     for r in data["evidence"]:
-        files[proof / (r["run"] + ".json")] = r
+        if r["artifacts"]:
+            evidence.verify(r, run.m["checks"], local)
+        files[proof / (r["run"] + ".json")] = evidence.portable(r)
     manifest = {}
     pointer = state / "latest.json"
 
@@ -100,6 +105,8 @@ def reconcile(run, commit):
     require(run.data["managed"], "export the return package first")
     run.data["published_head"] = commit
     run.exact()
+    if run.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED", "REVIEW"):
+        run.evidence()
     pointer = DOC / "State" / run.s["task"] / run.s["plan"] / "latest.json"
     require(read(pointer)["phase"] == run.s["phase"], "export current phase before publication")
     run.transition(run.s["phase"], "Return commit recorded " + commit, run.s["next"])
@@ -112,6 +119,8 @@ def publish(cfg, branch, commit, expected, run=None):
     if run:
         require(run.data.get("published_head") == commit, "reconcile local return commit first")
         run.exact()
+        if run.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED", "REVIEW"):
+            run.evidence()
     else:
         snapshot()
     remote = cfg["remote"]

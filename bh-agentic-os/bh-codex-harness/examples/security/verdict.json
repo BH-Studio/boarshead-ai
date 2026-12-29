@@ -1,0 +1,6 @@
+{
+  "verdict": "PASS",
+  "findings": [],
+  "criteria": ["Neutral", "Specific", "Inspect", "Ownership", "Hygiene"],
+  "evidence": ["Synthetic exercise only. Verified both markers, denial, durable retry and policy observations."]
+}

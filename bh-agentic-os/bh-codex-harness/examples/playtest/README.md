@@ -1,4 +1,4 @@
-# Optional browser pilot · BH 1.3.0
+# Optional browser pilot · BH 1.4.0
 
 Exercise **input → WebAssembly state → rendered pixels** in Chromium. The fixture runs two synthetic K13 plans in separate temporary Git repositories. It never opens an existing game, contacts Codex, calls a model or grants acceptance. Normal harness installation and tests work without the browser dependencies.
 
@@ -58,6 +58,6 @@ The [scene](scene.js) instantiates a small import-free WASM module with integer 
 ## Evidence and limits
 
 - `environment.json` identifies the fixture, executable and package versions. Each plan keeps its approved synthetic package, planning map and fresh receipts under `matrix/` or `closure/`. `summary.json` is written only after a successful exercise.
-- The [auditor](audit.py) checks the trusted receipt's direct files, the trace digest in stdout and the three frame digests. The driver tests replacement and deletion on copies only. It never edits the retained captures. Use the original run directory name when auditing a copy.
-- The harness still checks only files listed in its receipt. The separate audit checks consistency within the fixture. It cannot authenticate the host or authorize production visual acceptance. Version 1.4 is intended to enforce complete evidence membership in the coordinator.
+- The [auditor](audit.py) checks the trusted receipt's direct files, the trace digest in stdout and the three frame digests. The driver tests replacement and deletion on copies and inside the disposable game. It restores the original bytes before retaining evidence. Use the original run directory name when auditing a copy.
+- The [coordinator](../../project-template/Docs/Harness/EVIDENCE.md) requires the three direct files, the manifest, the trace and all three PNGs for each completed browser check. The driver verifies that a replaced frame prevents return and a deleted frame prevents the final check. It repeats both commands after restoring the original. Old three-file receipts support only the separate diagnostic audit. The lab cannot authenticate the host or authorize a game release.
 - Keep this legacy browser dependency confined to the experiment. For a real game, prepare a separately approved build-specific runner and clean and failing controls. Protect runner code and expectations from ordinary implementation edits, keep the app and scenarios offline unless an approved endpoint is required, and budget any independent or AI review separately.

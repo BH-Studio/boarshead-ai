@@ -98,9 +98,12 @@ def configure(game, work, matrix, browser, browser_sha, three):
     for source in [HERE / "probe.py", HERE / "scene.js", three]:
         shutil.copyfile(source, folder / ("three.min.js" if source == three else source.name))
     inputs = ["Tools/Tests/Play/" + name for name in ("probe.py", "scene.js", "three.min.js")]
+    spec = "Tools/Tests/Play/web.evidence.json"
+    save(game / spec, dict(version=1, target="web", build=inputs[1],
+                           files=["trace.json", "t0.png", "t9.png", "t10.png"]))
     pins = [arg for name in inputs for arg in ("--input", name)]
     for name in CASES if matrix else ["WebClean"]:
-        bh("bind", name, sys.executable, *pins, "--timeout", "60", "--", "-B", inputs[0],
+        bh("bind", name, sys.executable, *pins, "--evidence", spec, "--timeout", "60", "--", "-B", inputs[0],
            "--case", CASES[name], "--browser", browser, "--browser-sha256", browser_sha, "--three", folder / "three.min.js")
     git("add", "-f", "Tools/Tests/Play")
     git("add", "-A")
@@ -164,7 +167,7 @@ MISSES = {"WebLate": ["accept-t10"], "WebFrozen": ["frame-motion"],
 
 def exercise(work, matrix, browser, browser_sha, three):
     work.mkdir()
-    with tempfile.TemporaryDirectory(prefix="bh13-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bh14-") as tmp:
         game = Path(tmp) / "Game"
         runs = game / ".bh/runtime/runs"
         try:
@@ -176,6 +179,18 @@ def exercise(work, matrix, browser, browser_sha, three):
                 bh("verify", expected=2 if matrix and content == "title" else 0)
             if not matrix:
                 bh("verify")  # Final closure must run the browser again.
+                bh("check")
+                bh("return")
+                final = read(game / ".bh/runtime/active.json")["data"]["evidence"][-1]
+                frame = runs / final["run"] / "WebClean/t10.png"
+                original = frame.read_bytes()
+                try:
+                    frame.write_bytes((frame.parent / "t0.png").read_bytes())
+                    bh("return", expected=2)
+                    frame.unlink()
+                    bh("check", expected=2)
+                finally:
+                    frame.write_bytes(original)
                 bh("check")
                 bh("return")
         finally:
@@ -242,7 +257,7 @@ def main():
     for group in ("matrix", "closure"):
         summary[group] = exercise(out / group, group == "matrix", browser, browser_sha, three)
     summary.update(adjacent_missed_delay=True, exact_tick_detected_delay=True,
-                   frame_substitution_rejected=True, frame_deletion_rejected=True,
+                   frame_substitution_rejected=True, frame_deletion_rejected=True, coordinator_rechecked=True,
                    elapsed_seconds=round(time.monotonic() - start, 3))
     save(out / "summary.json", summary)
     print("Fixture controls passed. No game acceptance. Local evidence:", out)

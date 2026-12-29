@@ -1,19 +1,19 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.3.0](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.4.0](CHANGELOG.md) · Updated December 29, 2026**
 
-**Current status** — [Engineering quality and browser playtesting](review/VERIFICATION.md) shipped in 1.3.0. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
+**Current status** — [Security and evidence integrity](review/VERIFICATION.md) shipped in 1.4.0 with local fixture validation. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
 
-**Next proposed release** — 1.4 focuses on security and complete evidence validation. Keep the browser pilot diagnostic until required captures are checked through normal coordinator review, return and acceptance.
+**Next proposed release** — 1.5 starts with repeatable native C++ and WebAssembly comparisons, then adds target-specific playtests as builds become available. Validate Windows runner ownership on Raven before relying on it for real game tests.
 
 | Stage | Scope | Evidence needed to advance |
 | --- | --- | --- |
 | 1.2.1 · Released | Installation preflight and usage metering | Live token study deferred. Frozen kit retained. |
 | 1.3.0 · Released | Engineering quality and a Three.js playtest pilot | Synthetic controls passed. Real-game validation and comparative costs remain open. |
-| 1.4 · Proposed | Security assurance and trustworthy playtest evidence | Reject missing or altered evidence and demonstrate safe cleanup before visual sign-off |
+| 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Native Windows and real game validation remain open. |
 | 1.5 · Proposed | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
 
-Versions 1.4 and 1.5 are proposed scopes. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
+Version 1.5 is proposed. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
 
 ## What the Genex review changed
 
@@ -47,19 +47,17 @@ For a future cost comparison, run a separate series on isolated checkouts. Hold 
 
 **Field validation still open** — Reproduce one approved game-specific scenario on a known-bad and corrected build. Pin the scenario, expected results, browser, dependencies and executable. Measure false alarms and elapsed time. Have a reviewer independently reproduce the outcome. Evidence for real builds and comparative model quality cannot be inferred from this lab.
 
-## 1.4 · Security assurance and evidence integrity
+## 1.4.0 · Security assurance and evidence integrity
 
-**Goal** — Make each security and visual claim traceable to the approved candidate.
+**Delivered** — See the [validation plan](evaluations/SECURITY-1.4.md) and [results](review/VERIFICATION.md).
 
-| Area | Planned work and proof |
-| --- | --- |
-| Game security | Approve a concise policy and threat model. Route identity, authorization, persistent rewards, server authority and dependency changes to relevant checks. Demonstrate denied cross-account access, one durable reward under retries, and a failing policy check followed by a verified fix. |
-| Local analysis | Run applicable static analysis, dependency, secret and container checks locally. Retain detailed reports privately. Return redacted findings and retest evidence. Evaluate Codex Security, Trail of Bits practices or an optional local reviewer for specific risks. Keep broad scans separately authorized. |
-| [Collection](project-template/Tools/BH/runners.py) | Derive the expected files from the approved scenario and binding. Hash the manifest, trace, required images and engine reports in the fresh check directory. Bind them to the run, candidate and target using the receipt's artifact list. Reject missing, unexpected, duplicate, oversize, linked, escaping or stale files before advancing. |
-| [Review](project-template/Tools/BH/workflow.py) and [return](project-template/Tools/BH/handoff.py) | Recheck the exact required set and bytes at review, export and acceptance. Refuse a substituted image or shortened manifest. Keep raw captures local and export redacted references. Older receipts cannot establish visual integrity. Hashes detect changes but do not authenticate the host. |
-| Process control | Limit environment variables and endpoints. Use isolated copies, explicit session ownership, separate startup, simulation and wall-clock limits, and bounded cleanup. Cancel during a held input. Verify release, restoration of owned settings and shutdown of owned processes. |
-
-**Promotion test** — Valid controls pass. Wrong builds, skipped required cases, missing proof and unsafe cleanup prevent a pass. Distinguish unavailable capabilities (`BLOCKED`), infrastructure faults (`ERROR`) and measured assertion failures (`FAIL`). Identify the target and assertion in failure records. Never send infrastructure faults into automatic gameplay repair. No routine hosted scan or credential exposure.
+| Area | Available now | Remaining work |
+| --- | --- | --- |
+| [Game security](project-template/Docs/Harness/SECURITY.md) | Protected threat model and policy, risk routing and approved assertions. The SQLite exercise denies a cross-account write and preserves one grant after retries. | Independently verify the actual client, server and concurrent transactions in a disposable game environment. |
+| Local analysis | Narrow checks for Python, secret patterns, exact dependency pins and simple container declarations. Redacted rule IDs and fresh retest evidence. | Use a separately authorized specialist or scanner for broader coverage, dependency advisories or review of a release. |
+| [Collection](project-template/Docs/Harness/EVIDENCE.md) | A preapproved file list, target and build are tied to the plan, candidate and fresh run. The coordinator detects substituted or missing frames. | Verify the build loader, assertions and scenario controls independently per target. A hash cannot authenticate the host. |
+| Review and return | Recheck original files at review, export and acceptance. Keep raw captures private and export numbered references and digests. | Older receipts remain historical. Human observations and independent reproduction are still required where applicable. |
+| [Process control](project-template/Docs/Harness/RUNNERS.md) | Temporary profiles, restricted environment, process ownership, startup and run deadlines, cancellation and cleanup markers. | Repeat on Windows and each real adapter. Enforce actual network restrictions outside the process. |
 
 ## 1.5 · Advanced validation across targets
 

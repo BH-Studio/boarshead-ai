@@ -134,7 +134,7 @@ class Nakama(unittest.TestCase):
     def test_lab_key_is_scoped(self):
         with patch.dict(os.environ, BH_NAKAMA_TEST_KEY="fake"), tempfile.TemporaryDirectory() as d:
             for i, (name, prompt, want) in enumerate([("codex", "review", False), ("Build", None, False),
-                                                      ("NakamaRelayProbe", None, True)]):
+                                                      ("NakamaRelayProbe", None, False)]):
                 exe = Path(sys.executable).resolve()
                 item = dict(name=name, exe=str(exe), sha256=common.sha(exe), inputs=[], timeout=10,
                             args=["-B", "-c", "import os;print('BH_NAKAMA_TEST_KEY' in os.environ)"])

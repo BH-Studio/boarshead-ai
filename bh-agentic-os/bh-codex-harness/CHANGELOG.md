@@ -1,5 +1,13 @@
 # Changes
 
+## 1.4.0 · Security and evidence integrity
+
+- Added an opt-in per-game threat model, read-only security routing, local policy checks and a disposable SQLite denial and retry exercise. No hosted scan or credential is needed.
+- Added protected evidence declarations, identity-bound manifests, exact membership and digest checks, and portable references without private filenames. The Three.js pilot now tests the coordinator after capture substitution and deletion.
+- Limited local runner environments and added owned process cleanup with optional startup, simulation and cleanup controls. Invalid proof and unavailable prerequisites cannot trigger automatic implementation repairs.
+- Preserved K13 and game records at 1.0.0, installation-only CLI checks and existing model choices. The live token study remains deferred.
+- **Upgrade** — Finish or archive active work first. Revisit runner dependencies, exit codes and output locations. Declare required additional files and rerun visual evidence. See the [quick start](QUICKSTART.md), [manual](BH-Codex-Harness-Manual.pdf), [validation plan](evaluations/SECURITY-1.4.md) and [results](review/VERIFICATION.md).
+
 ## 1.3.0 · Engineering quality and browser playtesting
 
 - Added the read-only [test planning command](project-template/Docs/Harness/QUALITY.md) with human-readable and JSON views. It traces the existing K13 contract to units, checks and prerequisites and highlights risk and exact-tick questions.

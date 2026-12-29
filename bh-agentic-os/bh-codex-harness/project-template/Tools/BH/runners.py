@@ -1,5 +1,8 @@
 """Resolve local, pinned argument vectors. Package text is never shell input."""
 import json
+import evidence
+import process_guard
+import security
 import os
 import platform
 import shutil
@@ -25,7 +28,8 @@ def bindings():
     return {x["name"]: x for x in items}
 
 
-def bind(name, exe, args, inputs, timeout):
+def bind(name, exe, args, inputs, timeout, spec=None):
+    inputs = evidence.inputs(inputs, spec)
     file = shutil.which(exe)
     require(file, "executable not found")
     path = Path(file).resolve()
@@ -37,6 +41,9 @@ def bind(name, exe, args, inputs, timeout):
     require(name == "codex" or name.casefold() != "codex", "use lowercase codex")
     require(name == "codex" or name in items or name.casefold() not in {k.casefold() for k in items},
             "runner case collision")
+    require(name != "codex" or not spec, "Codex is not an evidence adapter")
+    evidence.declaration(item)
+    process_guard.validate(item)
     items[name] = item
     save(LOCAL, dict(version=VERSION, bindings=list(items.values())))
     print(name, path.name, digest(item))
@@ -51,17 +58,19 @@ def pinned(item):
         require(p.is_file() and sha(p) == dep["sha256"], "input drift " + dep["path"])
 
 
-def launch(item, extra, folder, seconds, prompt=None):
+def launch(item, extra, folder, seconds, prompt=None, *, context=None):
     pinned(item)
     require(seconds > 0, "wall-clock budget exhausted")
-    env = {**os.environ, "BH_RESULT": str(folder / "result"), "BH_RUN": str(folder),
-           "PYTHONDONTWRITEBYTECODE": "1", "GIT_TERMINAL_PROMPT": "0"}
-    for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "GH_TOKEN", "GITHUB_TOKEN"):
-        env.pop(key, None)
-    if prompt or item.get("name") != "NakamaRelayProbe":
-        env.pop("BH_NAKAMA_TEST_KEY", None)
-    args = [s.replace("{result}", env["BH_RESULT"]).replace("{run}", str(folder))
+    paths = {"BH_RESULT": str(folder / "result"), "BH_RUN": str(folder)}
+    args = [s.replace("{result}", paths["BH_RESULT"]).replace("{run}", str(folder))
             for s in item["args"]]
+    if prompt is None:
+        return process_guard.run(item, [item["exe"], *args, *extra], folder, seconds,
+                                 {**paths, **(context or {})})
+    # Interactive authorization remains with the selected Codex CLI, never a check runner.
+    env = {**os.environ, **paths, "PYTHONDONTWRITEBYTECODE": "1", "GIT_TERMINAL_PROMPT": "0"}
+    for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "BH_NAKAMA_TEST_KEY"):
+        env.pop(key, None)
     with (folder / "stdout").open("xb") as out, (folder / "stderr").open("xb") as err:
         with subprocess.Popen([item["exe"], *args, *extra], cwd=ROOT, stdout=out,
                               stderr=err, stdin=subprocess.PIPE if prompt else subprocess.DEVNULL,
@@ -78,7 +87,7 @@ def launch(item, extra, folder, seconds, prompt=None):
             return p.returncode
 
 
-def extract(check, folder):
+def extract(check, folder, *, measured=False, failed_cases=None):
     kind = check["kind"]
     path = safe(folder / ("stdout" if kind == "output" else "result"))
     require(path.is_file() and 0 < path.stat().st_size <= 16_777_216, "absent, empty or oversized evidence")
@@ -94,44 +103,88 @@ def extract(check, folder):
         root = ET.fromstring(text)
         require(root.tag in ("testsuite", "testsuites"), "invalid JUnit root")
         for node in root.iter():
-            require(node.tag not in ("failure", "error", "skipped", "disabled") and
-                    all(int(node.get(k, "0")) == 0 for k in ("failures", "errors", "skipped", "disabled")),
-                    "failed, disabled, skipped or errored cases")
-        found = []
+            require(node.tag not in ("error", "skipped", "disabled") and
+                    all(int(node.get(k, "0")) == 0 for k in ("errors", "skipped", "disabled")),
+                    "disabled, skipped or errored cases")
+        found, failures = [], []
         for case in root.iter("testcase"):
             require(case.get("status", "run").lower() in {"run", "pass", "passed", "completed"}
+                    and case.get("result", "completed").lower() in {"completed", "pass", "passed", "failure", "failed"}
                     and case.get("name", "").strip(), "case did not run")
-            found.append(case.get("name"))
+            name = case.get("name")
+            found.append(name)
+            if case.find("failure") is not None:
+                failures.append(name)
+            else:
+                require(case.get("result", "").lower() not in {"failure", "failed"}, "missing failure detail")
+        require(len(failures) == len(list(root.iter("failure"))), "unattributed failure")
+        for suite in root.iter():
+            if suite.tag in ("testsuite", "testsuites"):
+                for attr, tag in (("failures", "failure"), ("tests", "testcase")):
+                    if attr in suite.attrib:
+                        require(int(suite.get(attr)) == sum(1 for _ in suite.iter(tag)), "inconsistent case count")
+        if failures:
+            require(failed_cases is not None, "failed cases")
+            failed_cases.extend(failures)
     else:
         found = [s.strip() for s in text.splitlines() if s.strip()]
     require(found, "zero observations or cases")
-    require(len(set(found)) >= check["minimum"], "insufficient distinct results")
+    if kind != "output":
+        require(len(set(found)) == len(found), "duplicate results")
+    if not measured:
+        require(len(set(found)) >= check["minimum"], "insufficient distinct results")
     return found
 
 
-def check_one(c, folder, previous, seconds):
+def check_one(c, folder, previous, seconds, *, subject=None, artifacts=None, local=None):
     start = time.monotonic()
     result = dict(id=c["id"], criterion=c["criterion"], status="BLOCKED",
                   expected=c["expect"], observed=[], count=0, exit=None, duration_ms=0, detail="")
     if any(previous.get(d) != "PASS" for d in c["after"]):
         result["detail"] = "prerequisite did not pass"
     else:
+        target = ",".join(subject["targets"]) if subject else "local"
         try:
-            item = bindings().get(c["runner"])
-            require(item, "unbound runner " + c["runner"])
+            item = (local if local is not None else bindings()).get(c["runner"])
+            require(item, "unbound runner")
             folder.mkdir()
-            result["exit"] = launch(item, [], folder, seconds)
-            result["status"] = "FAIL"
-            require(result["exit"] == 0, "nonzero exit")
-            found = extract(c, folder)
-            result["count"] = len(found)
-            result["observed"] = [e for e in c["expect"] if e in found]
-            require(result["observed"] == c["expect"], "missing required observations")
-            result.update(status="PASS", detail="required observations matched")
-        except Stop as exc:
-            result["detail"] = str(exc)
-        except (OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired) as exc:
-            result.update(status="ERROR", detail=type(exc).__name__)
+            spec = evidence.declaration(item)
+            if spec:
+                target = spec["target"]
+            context = evidence.context(spec, subject, c["id"])
+            code = launch(item, [], folder, seconds, context=context)
+            result["exit"] = code
+            if code == 2:
+                result.update(status="BLOCKED", detail=target + " capability unavailable")
+            else:
+                require(code in (0, 1), "unexpected runner exit")
+                rows = evidence.collect(folder, c, spec, context) if subject else []
+                failures = []
+                found = extract(c, folder, measured=code == 1, failed_cases=failures)
+                result["count"] = len(found)
+                result["observed"] = [e for e in c["expect"] if e in found and e not in failures]
+                missing = [e for e in c["expect"] if e not in result["observed"]]
+                if c["kind"] == "junit":
+                    require(all(e in found for e in c["expect"]) and (not code or failures),
+                            "missing required JUnit case or unexplained nonzero exit")
+                if c["runner"] == security.NAME:
+                    require((code == 0 and found == [security.PASS]) or
+                            (code == 1 and found == sorted(set(found)) and set(found) <= security.FINDINGS),
+                            "invalid policy response")
+                    if code:
+                        missing = found
+                if code or missing or failures:
+                    result.update(status="FAIL", detail=target + " failed " + ", ".join(missing or [c["id"]]))
+                else:
+                    result.update(status="PASS", detail=target + " required observations matched")
+                if artifacts is not None:
+                    artifacts.extend(rows)
+        except FileNotFoundError:
+            result.update(status="BLOCKED" if result["exit"] is None else "ERROR",
+                          detail=target + (" capability unavailable" if result["exit"] is None else " missing proof"))
+        except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError,
+                ET.ParseError, subprocess.TimeoutExpired) as exc:
+            result.update(status="ERROR", detail=target + " invalid evidence or runner error " + type(exc).__name__)
     result["duration_ms"] = int((time.monotonic() - start) * 1000)
     return contract("result", result)
 
@@ -145,20 +198,27 @@ def execute(state, m, wanted, profile, deadline):
     folder = safe(RUN / "runs" / run)
     folder.mkdir(parents=True)
     results, previous, artifacts = [], {}, []
+    local = bindings()
+    subject = dict(run=run, plan=state["plan"], candidate=state["candidate"], targets=m["targets"])
     for c in m["checks"]:
         if c["id"] in selection:
             work = folder / c["id"]
-            r = check_one(c, work, previous, deadline - time.monotonic())
+            r = check_one(c, work, previous, deadline - time.monotonic(),
+                          subject=subject, artifacts=artifacts, local=local)
             results.append(r)
             previous[r["id"]] = r["status"]
-            for name in ("stdout", "stderr", "result"):
-                path = safe(work / name)
-                if path.is_file():
-                    artifacts.append(dict(path=path.relative_to(RUN).as_posix(), sha256=sha(path)))
     receipt = contract("receipt", dict(version=VERSION, project=state["project"], task=state["task"],
                        plan=state["plan"], candidate=state["candidate"], head=head(), run=run, at=now(),
                        profile=profile, environment=f"{platform.system()} {platform.machine()} Python {sys.version.split()[0]}",
                        results=results, artifacts=artifacts))
+    if all(r["status"] in ("PASS", "FAIL") or r["detail"] == "prerequisite did not pass" for r in results):
+        try:
+            evidence.verify(receipt, m["checks"], local, saved=False)
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            for row in results:
+                if row["status"] in ("PASS", "FAIL"):
+                    row.update(status="ERROR", observed=[], count=0, detail="run evidence changed during collection")
+            artifacts.clear()
     save(folder / "receipt.json", receipt, new=True)
     return receipt
 

@@ -1,0 +1,2 @@
+# Synthetic inventory only. Never install.
+ExampleLib==1.0.0

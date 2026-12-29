@@ -15,3 +15,5 @@ Start from the plan baseline and exact candidate. Read criteria before the write
 Report concrete issues in `findings` with a reproducer or missing proof. A hypothetical concern alone is insufficient. Disclose actual isolation. Never record producer decisions. Consult Docs/Harness/QUALITY.md only for a deeper investigation.
 
 For Nakama use bh-nakama-verify and examine registration, SDK lifetime, admission, duplicate results, cross-account isolation, reconnect, load and claimed targets. Synthetic transport cannot establish gameplay.
+
+For a security or capture claim, inspect the applicable policy, expected assertions, named build and target in the local receipt. See Docs/Harness/SECURITY.md and EVIDENCE.md as needed. Stop on unavailable, skipped or altered proof. Keep raw data private.

@@ -30,6 +30,12 @@ python -B Tools/BH/bh.py bind Simulation python --input Tools/Tests/observe.py -
 
 BH_RUN is an empty per-check directory. BH_RESULT is a fresh file path inside it. The literal arguments {run} and {result} are substituted without shell evaluation. Use a trusted script path, pin helpers with repeated --input options and protect them from implementation changes. Changing a binding requires a new plan. Toolchain libraries, inherited environment, transitive helper imports and external services must be managed separately.
 
+## Security and retained artifacts
+
+Check the [game policy](../project-template/Docs/Harness/SECURITY.md) and [runner environment](../project-template/Docs/Harness/RUNNERS.md) before binding. Pin a [capture declaration](../project-template/Docs/Harness/EVIDENCE.md) with `--evidence` for any required files beyond direct output. Move incidental outputs to scratch. Declare and protect any lifecycle policy. No runner inherits arbitrary application settings.
+
+Use reviewed adapters to translate native tool exits. Return 0 on complete success, 1 for a measured failure with valid proof, 2 for an unavailable capability and 3 for a tool or environment error. Direct tool exit codes may differ. JUnit failures must name a case. A missing required case, inconsistent totals, duplicate names, skips or a nonzero JUnit exit without a measured failure stop automatic repair.
+
 ## Result contracts
 
 - observations reads UTF-8 JSON with exactly one field, observations, containing nonempty strings. Match all expected tokens and a minimum distinct result count. Trust only a reviewed probe that actually measures behavior. The sample [probe](../examples/lab/probe.py) reads a marker and illustrates this protocol.

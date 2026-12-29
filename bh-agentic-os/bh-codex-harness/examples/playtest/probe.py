@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 from pathlib import Path
 
 THREE_SHA256 = "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
@@ -120,6 +121,9 @@ def main():
         stream.write(raw)
     with result.open("x", encoding="utf8") as stream:
         json.dump({"observations": [k for k, v in checks.items() if v]}, stream)
+    sys.path.insert(0, str(Path("Tools/BH").resolve()))
+    from evidence import write_manifest
+    write_manifest(SCENE)
     print(json.dumps(checks))
     print("trace-sha256", hashlib.sha256(raw).hexdigest())
     return 0 if all(checks.values()) else 1

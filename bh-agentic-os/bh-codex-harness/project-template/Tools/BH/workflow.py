@@ -3,6 +3,9 @@ import time
 import subprocess
 import uuid
 import efficiency
+import evidence
+import process_guard
+import security
 import meter
 from datetime import datetime
 from pathlib import Path
@@ -42,9 +45,12 @@ def prepare(cfg, package, **options):
     for p in [location(m), *projections(m), ROOT / ".bh/project.json", ROOT / ".bh/modules.json"]:
         require(p.relative_to(ROOT).as_posix() in files, "untracked knowledge or policy")
     local = bindings()
+    security.enforce(m, local, files)
     for name in {c["runner"] for c in m["checks"]}:
         require(name in local, "bind required runner " + name)
         pinned(local[name])
+        process_guard.validate(local[name])
+        evidence.approve(local[name], m, files, cfg["protected"] + m["protected"])
     plan = dict(package=m, base=base, branch=branch, baseline=files, execution=policy,
                 local=digest(local), config=cfg, version=VERSION)
     state = dict(version=VERSION, project=m["project"], task=task(m), phase="PLANNED",
@@ -141,7 +147,9 @@ class Session:
             require(any(under(path, r) for r in allowed), "outside current unit " + path)
             require(not any(under(path.casefold(), r.casefold()) for r in
                             self.cfg["protected"] + self.m["protected"]), "protected path " + path)
-        audit(self.m, changed(self.plan["baseline"], files))
+        paths = changed(self.plan["baseline"], files)
+        audit(self.m, paths)
+        security.check_paths(self.m, paths)
         return files
 
     def approve(self, plan, by, source):
@@ -216,9 +224,13 @@ class Session:
         selected = profile or self.m["profile"]
         deadline = time.monotonic() + self.remaining()
         self.transition("VERIFYING", "Fresh " + selected + " run", "resume if interrupted")
-        r = execute(self.s, self.m, wanted, selected, deadline)
-        self.data["evidence"].append(r)
-        self.exact()
+        try:
+            r = execute(self.s, self.m, wanted, selected, deadline)
+            self.data["evidence"].append(r)
+            self.exact()
+        except (ValueError, OSError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as exc:
+            self.fail(["verification", type(exc).__name__, self.m["targets"]],
+                      "Verification infrastructure or candidate changed. Inspect the private run", True)
         for entry in r["results"]:
             print(entry["id"], entry["status"], entry["detail"])
         bad = [e for e in r["results"] if e["status"] != "PASS"]
@@ -243,13 +255,12 @@ class Session:
         r = self.data["evidence"][-1]
         require(digest(r) == self.s["receipt"] and r["candidate"] == self.s["candidate"]
                 and r["plan"] == self.s["plan"], "stale receipt")
-        require({e["id"] for e in r["results"] if e["status"] == "PASS"} == set(index(self.m["checks"])),
-                "incomplete coverage")
+        require([e["id"] for e in r["results"]] == [c["id"] for c in self.m["checks"]]
+                and all(e["status"] == "PASS" for e in r["results"]), "incomplete coverage")
+        local = bindings()
         for c in self.m["checks"]:
-            pinned(bindings()[c["runner"]])
-        for a in r["artifacts"]:
-            require(sha(safe(RUN / relative(a["path"]))) == a["sha256"], "altered raw evidence")
-        require(read(safe(RUN / "runs" / r["run"] / "receipt.json")) == r, "receipt mismatch")
+            pinned(local[c["runner"]])
+        evidence.verify(r, self.m["checks"], local)
         return r
 
     def review(self, verdict, candidate, by, source, independent=False):

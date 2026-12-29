@@ -65,6 +65,26 @@ class Evidence(unittest.TestCase):
         check["after"] = ["Other"]
         self.assertEqual(runners.check_one(check, self.folder, {"Other": "FAIL"}, 1)["status"], "BLOCKED")
 
+    def test_junit_measurement_distinct_from_infrastructure(self):
+        check = dict(id="Unit", criterion="Test", runner="Python", expect=["Boundary"],
+                     minimum=1, kind="junit", after=[])
+        for name, body, code, status in [
+            ("Boundary", "", 0, "PASS"), ("Boundary", "<failure/>", 0, "FAIL"),
+            ("Boundary", "<failure/>", 1, "FAIL"), ("Boundary", "<skipped/>", 0, "ERROR"),
+            ("Boundary", "<error/>", 1, "ERROR"), ("Other", "", 0, "ERROR"),
+            ("Boundary", "", 1, "ERROR"), ("Boundary", "", 3, "ERROR")]:
+            raw = f'<testsuite><testcase name="{name}">{body}</testcase></testsuite>'
+            script = ("import os;open(os.environ['BH_RESULT'],'w').write(" + repr(raw) +
+                      ");raise SystemExit(" + str(code) + ")")
+            item = dict(exe=sys.executable, sha256=common.sha(Path(sys.executable)),
+                        args=["-B", "-c", script], inputs=[], timeout=5)
+            work = self.folder / common.digest(script)
+            row = runners.check_one(check, work, {}, 5, local={"Python": item})
+            self.assertEqual(row["status"], status, row)
+            if status == "FAIL":
+                self.assertEqual(row["observed"], [])
+                self.assertIn("local failed Boundary", row["detail"])
+
     def test_host_paths(self):
         for name in ["../out", "A/../B", "C:/data", "/root", "a:b", "bad.", ".git/config",
                      "COM1", "Dir/PRN.txt", "a\\b", "a//b", "a/ "]:

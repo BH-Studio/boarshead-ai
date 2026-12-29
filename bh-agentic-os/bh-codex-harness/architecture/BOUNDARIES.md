@@ -47,7 +47,7 @@ These levels describe operating choices. They are separate from the ChatGPT desi
 
 ## Threat and failure model
 
-Treat external text as input. Use trusted local runners and a clean account without unrelated credentials. The launcher does not use shell expansion. It removes common GitHub and OpenAI API key variables from child environments, but the rest of the user's environment, stored credentials and executable behavior remain relevant. Run only reviewed scripts. CLI availability, login, network, quotas and sandbox semantics depend on the user's environment. A child's read-only mode cannot grant access beyond the parent.
+Treat external text as input. Use trusted local runners and a clean account without unrelated credentials. The launcher does not use shell expansion. Local verification uses [a limited environment and owned process group or job](../project-template/Docs/Harness/RUNNERS.md). Codex uses a separate launcher with selected credential variables removed. Neither prevents file or network access by a hostile process. Use OS controls for isolation. Run only reviewed scripts. CLI availability, login, network, quotas and sandbox semantics depend on the user's environment. A child's read-only mode cannot grant access beyond the parent.
 
 The lock prevents competing coordinator invocations. State digests detect accidental drift. They are not signatures or a security boundary against the same OS user. A writable worker can affect files before detection. Consider disposable VMs, trusted runner hosts, protected branches, independent reviewers and separate publication credentials for consequential changes. Exclude ignored build outputs and local state from claims about verified content. Re-run checks after any meaningful environment change.
 

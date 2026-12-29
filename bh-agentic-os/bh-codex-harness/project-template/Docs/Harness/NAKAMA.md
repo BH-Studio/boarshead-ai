@@ -1,6 +1,6 @@
 # Integrating a game with Nakama
 
-This is the Nakama supplement for BH Codex Harness 1.3.0. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
+This is the Nakama supplement for BH Codex Harness 1.4.0. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
 
 ## 1. Prepare the two workspaces
 
@@ -14,7 +14,7 @@ python -B Tools/BH/bh.py preflight
 python -B Tools/BH/bh.py inventory
 ~~~
 
-Expect CLI 1.3.0 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
+Expect CLI 1.4.0 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
 
 ## 2. Design one authority per mode
 
@@ -87,7 +87,7 @@ The C++ client must service both callback pumps and explicitly handle token refr
 
 Use only when explicitly authorized to create disposable users. This PowerShell 7.2+ probe uses HTTP and WebSockets on 127.0.0.1, default port 7350. Require a reviewed instance allowing custom authentication, session refresh, WebSocket bearer authentication and direct relayed matches. Verify the port is the intended private instance with no forward to another environment. The probe creates two random accounts on every attempt. Logout does not delete accounts. Discard the entire lab and its test data through the approved cleanup process afterward.
 
-Provision BH_NAKAMA_TEST_KEY privately in the coordinator environment only for the authorized check. Use the test instance's socket.server_key. Never use runtime.http_key. The coordinator passes this variable only to a runner named NakamaRelayProbe. Inspect the script and bind the exact name and file from the game root before the plan.
+Provision BH_NAKAMA_TEST_KEY privately in the coordinator environment only for the authorized check. Use the test instance's socket.server_key. Never use runtime.http_key. The coordinator passes this variable only to the exact NakamaRelayProbe binding below with the pinned script, PowerShell Core and approved flags. The optional port and duration must be numeric. Inspect the script and bind the exact name and file from the game root before the plan.
 
 ~~~powershell
 python -B Tools/BH/bh.py bind NakamaRelayProbe pwsh --input Tools/BH/Test-NakamaRelay.ps1 --timeout 120 '--' -NoProfile -NonInteractive -File Tools/BH/Test-NakamaRelay.ps1 -ConfirmDisposable -Port 7350

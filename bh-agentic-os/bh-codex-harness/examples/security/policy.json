@@ -1,0 +1,36 @@
+{
+  "version": "security/1",
+  "project": "Lab",
+  "synthetic": true,
+  "approval": {
+    "by": "Fixture producer",
+    "source": "Disposable local ledger rehearsal only",
+    "at": "2026-01-01T00:00:00Z"
+  },
+  "threat_model": {
+    "assets": "Reward ledger and build inputs",
+    "boundary": "The server supplies the actor. Clients request their own reward only.",
+    "abuse": "A client names another account or retries a previously committed reward."
+  },
+  "always": ["identity", "authorization", "persistence", "authority", "dependencies"],
+  "routes": {
+    "identity": ["Authority"],
+    "authorization": ["Authority"],
+    "persistence": ["Authority"],
+    "authority": ["Authority"],
+    "dependencies": ["SecurityPolicy"]
+  },
+  "evidence": {
+    "Authority": {
+      "runner": "Authority",
+      "kind": "observations",
+      "expect": ["cross-account-denied", "durable-once"]
+    }
+  },
+  "files": {
+    "python": ["Tools/Tests/Security/authority.py"],
+    "text": [],
+    "requirements": ["Tools/Tests/Security/requirements.txt"],
+    "dockerfile": ["Tools/Tests/Security/Dockerfile"]
+  }
+}

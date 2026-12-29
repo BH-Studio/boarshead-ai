@@ -13,6 +13,7 @@ from rules import ROLE, catalog, classify, graph, index, ingest, validate
 from runners import bind, bindings, pinned
 from workflow import ACTIVE, Session, prepare
 import efficiency
+import security
 
 
 def parser():
@@ -21,7 +22,7 @@ def parser():
     sub = root.add_subparsers(dest="command", required=True)
     for name in ("preflight", "inventory", "begin", "status", "pause", "repair", "return", "check"):
         sub.add_parser(name)
-    for name in ("validate", "import", "change"):
+    for name in ("validate", "import", "change", "security"):
         sub.add_parser(name).add_argument("file", type=Path)
     trace = sub.add_parser("test-plan", allow_abbrev=False,
                            help="validate a K13 package and inspect test coverage without executing it")
@@ -52,6 +53,7 @@ def parser():
     b.add_argument("name")
     b.add_argument("exe")
     b.add_argument("--input", action="append", default=[])
+    b.add_argument("--evidence", help="pin a protected *.evidence.json contract and its build")
     b.add_argument("--timeout", type=int, default=180)
     for name in ("approve", "resume", "review", "accept"):
         p = sub.add_parser(name)
@@ -86,6 +88,8 @@ def main(argv):
     a = parser().parse_args(argv)
     cmd = a.command
     cfg = project()
+    if cmd == "security":
+        return print(json.dumps(security.report(validate(read(a.file), cfg)), indent=2))
     if cmd == "test-plan":
         # This advisory view uses no active state. Avoid even creating the lock directory.
         from testplan import show
@@ -107,7 +111,7 @@ def main(argv):
             print("Git", head(), "visible files", len(snapshot()), "runners", list(bindings()))
             print("Active task", ACTIVE.exists(), "working tree clean", not bool(git("status", "--porcelain")))
         elif cmd == "bind":
-            bind(a.name, a.exe, extra, a.input, a.timeout)
+            bind(a.name, a.exe, extra, a.input, a.timeout, a.evidence)
         elif cmd == "validate":
             m = validate(read(a.file), cfg)
             print("Validated", digest(m), "blockers", m["blockers"])
@@ -162,6 +166,6 @@ def main(argv):
 if __name__ == "__main__":
     try:
         main(sys.argv[1:])
-    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as e:
+    except (ValueError, OSError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as e:
         print("STOP", str(e), file=sys.stderr)
         sys.exit(2)

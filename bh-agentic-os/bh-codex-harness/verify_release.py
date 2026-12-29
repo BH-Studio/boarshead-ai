@@ -53,6 +53,16 @@ def verify():
     check(found == manifest["payload"], "payload differs from release.json")
     check({"Tools/BH/testplan.py", "Docs/Harness/QUALITY.md", ".agents/skills/bh-review/SKILL.md",
            ".agents/skills/bh-verify/SKILL.md"} <= set(found), "missing quality components")
+    check({"Tools/BH/evidence.py", "Tools/BH/process_guard.py", "Tools/BH/security.py",
+           "Docs/Harness/EVIDENCE.md", "Docs/Harness/RUNNERS.md", "Docs/Harness/SECURITY.md"}
+          <= set(found), "missing local security or evidence components")
+    check({"tests/test_security.py", "tests/test_integrity.py", "tests/test_security_flow.py",
+           "tests/test_process_guard.py", "evaluations/SECURITY-1.4.md", "examples/security/policy.json",
+           "examples/security/authority.py", "examples/security/requirements.txt", "examples/security/Dockerfile",
+           "examples/security/package.json", "examples/security/verdict.json", "examples/security/README.md"}
+          <= set(names), "missing security exercise or test plan")
+    check(len((ROOT / "chatgpt-project/INSTRUCTIONS.md").read_text(encoding="utf8")) <= 8000,
+          "project instructions exceed 8000 characters")
     pilot = {"examples/playtest/" + name for name in ("probe.py", "scene.js", "audit.py", "run_pilot.py", "README.md")}
     check(pilot <= set(names) and {"tests/test_quality.py", "tests/test_playtest.py"} <= set(names),
           "missing pilot or regression checks")
@@ -83,7 +93,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.3.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.4.0" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

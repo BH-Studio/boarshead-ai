@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.3.0
+# Operating a BH game checkout · 1.4.0
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -39,6 +39,8 @@ Invoke-BHGame bind codex $selection.executable --timeout 1200
 $package = 'Docs/BH/Milestones/M01/r1/package.json'
 Invoke-BHGame plan $package --budget-tokens 100000 --max-calls 4
 ~~~
+
+When the game has a [security policy](SECURITY.md), inspect `bh security FILE` before planning. Protect the policy and map actual risk checks in K13. Pin any [required evidence](EVIDENCE.md) and [runner lifecycle](RUNNERS.md) before planning. Test existing bindings with temporary profiles and no ambient credentials. Run installers and full scans separately.
 
 Review the displayed base, effective mode, models, budgets, targets, paths, evidence and review obligations. Only after explicit authorization, run `bh approve --plan PLAN_DIGEST --by NAME --source DECISION_REFERENCE`. Replace all placeholders with the actual values. A change to frozen settings or runner bindings needs a new approved plan.
 

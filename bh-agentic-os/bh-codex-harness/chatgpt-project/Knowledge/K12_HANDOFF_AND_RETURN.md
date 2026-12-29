@@ -13,13 +13,19 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 5. Units are ordered verifiable changes. Reference earlier dependencies, approved module IDs, nonoverlapping or deliberately serialized writable paths, and test IDs. No inferred globs. Every check is assigned. Protect tools, decisions, credentials, third-party content and unrelated work. Include exact design_approval with by, source and at as a zoned ISO timestamp. Design approval never grants execution permission.
 6. Validate and import from outside the game checkout. The publisher reviews the generated diff then commits the handoff. Check repository, branch, commit, package path, project ID and revision. Transfer this locator into the next chat. Retire a bad revision by supersession, keeping history.
 
-## Test design in 1.3
+## Test design in 1.4
 
 Before freezing a plan, inspect the local `test-plan FILE` map if needed. Trace each approved criterion to a unit, measured check, prerequisites and target. Record pending human observations separately. Compare a clean control with an independently reset case at the exact boundary. A missing label prompts inspection. Only the runner and measured evidence establish behavior. Protect assertions and fixtures from implementation edits.
 
 For an interactive change, specify which input path, simulation state, tick and visible outcome matter. Keep title-specific runners in the consuming game. The synthetic browser pilot cannot satisfy an actual game requirement. Unlisted traces and screenshots are diagnostic only. Keep detailed captures local.
 
 At review, ask for separate specification and quality conclusions in the existing evidence field. Require a concrete reproducer or missing proof for a finding. Never treat advisory review as the independently attested decision or a human playtest.
+
+## Security and capture commitments
+
+For an enabled game policy, record the assets, trust boundary, likely misuse and approval in the protected game policy. Map each applicable risk to the exact runner, observation or case in K13. Place the required checks before SecurityPolicy and include them in its direct prerequisites. Require the approved policy observation and independent assessment for high-risk work. Keep runner paths, credentials and machine settings outside K13. Request a redacted local security routing report if coverage is unclear.
+
+For a visual or engine claim, specify the target, intended build, timeline, assertions and required captures. The producer pins the evidence declaration before planning. Use a new run on a new build. Ask for the candidate, run, target and numbered digest references in the return. Keep raw files private. A historical or partial receipt cannot supply missing capture evidence. Distinguish measured failure from unavailable capability and infrastructure error. Never direct gameplay repair for an infrastructure error.
 
 ## Sizing an execution plan
 

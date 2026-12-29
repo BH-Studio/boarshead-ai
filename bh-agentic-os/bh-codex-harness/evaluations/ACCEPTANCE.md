@@ -63,3 +63,7 @@ Keep the worker and advisory reviewer costs separate. Use the [roadmap](../ROADM
 Start with the offline rehearsal, then one low-risk approved milestone in a disposable copy of a real game. Run a small manual cycle using real compilers and a game-specific observable result. Verify the Project sees the same approved revision on a second client. Observe an actual CLI worker and a read-only review before enabling auto for consequential work. Test access failure, scope rejection and interrupted recovery in isolation. Record actual versions, dates, targets, results, costs, operator interventions and residual risks.
 
 Score each item as observed pass, observed fail, blocked or not run, with an evidence reference. Any false pass, unauthorized publication, missing decision, silent redesign or failed restoration is a stop condition. Rehearse the failure with a negative control, fix the harness under a separate reviewed change and repeat the affected suite. No universal trust threshold is inferred from a synthetic success.
+
+## 1.4 security and evidence
+
+Run the [security and evidence plan](SECURITY-1.4.md). The coordinator now verifies approved captures directly. Retain the fixture auditor as a second consistency check. Demand target-specific evidence before applying any lab result to a real game.

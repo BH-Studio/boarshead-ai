@@ -12,3 +12,5 @@ Coordinator only, use `test-plan FILE` when designing checks. Map each criterion
 Inspect pinned runner identities, fixture, case counts, observations, exits and artifact hashes. Coordinator only, use `verify --profile fast` for a diagnostic, then `verify` for each unit and again for final closure. A missing or stale result requires a new run. Report unavailable targets. Exit status alone cannot establish behavior. Unlisted frames are diagnostic only. Never claim release or human acceptance from a check.
 
 For Nakama use bh-nakama-verify. Match topology, services and targets to real results. Separate a transport probe and simulated peer traffic from game integration.
+
+For a security or capture claim, inspect the applicable policy, expected assertions, named build and target in the local receipt. See Docs/Harness/SECURITY.md and EVIDENCE.md as needed. Stop on unavailable, skipped or altered proof. Keep raw data private.

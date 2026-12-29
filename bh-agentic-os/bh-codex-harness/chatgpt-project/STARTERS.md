@@ -24,7 +24,11 @@ Continue on another device
 
 > Review the committed return against the approved NakamaIntegration record. Separate transport success from game-level evidence. Trace one cancellation, reconnect, unauthorized input and duplicate result. Identify which targets were actually exercised, list missing proof and recommend disposition.
 
-## Review the test design in 1.3
+## Plan security and evidence in 1.4
+
+> Identify the assets, trust boundaries, denied actions and retry cases for this milestone. Compare the policy and K13 routes with my redacted security report. Show the check, expected observation, target and required captures for each claim. Flag missing approvals and unverified environments. Keep scans and optional specialist work separate and estimate any extra sessions before recommending them.
+
+## Review the test design
 
 > Use the approved package and local test-plan report. Trace each automated requirement to a measured assertion. Identify the most consequential wrong result that could pass. For interactive checks distinguish input, state and visible output. Identify the control case, missing evidence and human observations. Separate spec compliance and implementation quality. Flag any required design change for my decision before revising K13.
 
