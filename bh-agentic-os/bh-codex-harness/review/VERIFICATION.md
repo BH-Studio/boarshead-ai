@@ -1,5 +1,21 @@
 # Release assurance
 
+## 1.2.1 · Installation preflight
+
+The Linux run used Python 3.12.16 and Git 2.56.1. **61 harness tests passed, 5 skipped and 0 failed** out of 66. PowerShell 7 was unavailable for the wrapper and four Nakama relay tests. The release verifier checked 107 distribution files and 48 installable files. The compatibility module remains outside the game. The 1.2.0 game instructions, worker brief and K13 contract are unchanged.
+
+| Check | Observation |
+| --- | --- |
+| [Installer tests](../tests/test_install_preflight.py) | Covered 0.154.0 rejection, competing installations, manual and synthetic installs, ChatGPT login, catalog and effort mismatches, a changed executable, stale approval, probe failure, telemetry, redaction, repeat setup and offline rollback. A failed probe left the game untouched. |
+| Local native CLI | An installation on Linux used CLI 0.172.0-alpha.2 with ChatGPT authentication and the bundled catalog. Metadata checks completed without launching a model. |
+| Upgrade and rollback | Upgraded a disposable [1.2.0 checkout](https://github.com/BH-Studio/boarshead-ai/tree/8a96b5b32615679272110b4ed847c3a387c67345/bh-agentic-os/bh-codex-harness). Four managed files changed. Customized seeds and a user binary survived. The previous lab package validated, a second preview was clean and rollback restored all 49 original files outside Git and private state byte for byte. |
+| [Raven driver tests](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/test_raven.py) | Seven offline tests passed. A separate rehearsal used a simulated CLI and a real C++17 compiler. All nine plans ran with the same checked executable across 21 simulated worker and reviewer sessions. The single simulated installation probe was counted separately. |
+| [Manual](../BH-Codex-Harness-Manual.pdf) | Rendered all 59 pages and checked 276 internal links and 67 repository link targets. See pages 57–59 for installation and measurement. |
+
+**Remaining evidence.** Windows desktop discovery and live model access require verification on Raven. The simulated usage values are excluded from the baseline. Use the [Raven procedure](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) for the live study.
+
+---
+
 ## 1.2.0 · Efficiency and instrumentation
 
 The Linux run used Python 3.12.16 and Git 2.56.1. **49 tests passed, 5 skipped and 0 failed** out of 54. PowerShell 7 was unavailable for the wrapper test and four Nakama relay tests. Retest these on the intended Windows host. The release verifier checked 104 files, including 48 installable files, 14 knowledge sources, 13 skills and 10 role definitions.

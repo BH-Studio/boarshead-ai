@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.2.0
+# Operating a BH game checkout · 1.2.1
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -19,11 +19,15 @@ Invoke-BHGame inventory
 1. Inspect `.bh/project.json` for the game identity, targets, protected paths, limits, review policy, remote and synthetic flag. Compare `.bh/modules.json` with real ownership before the first milestone. Use `bh classify CAPABILITY --purpose capability` with `--title-policy` or `--host-api` where applicable. This produces a shortlist for design review.
 2. In the game's ChatGPT Project, obtain approval for the system and its K13 milestone. Transfer the JSON outside the checkout. Run `bh validate FILE` and `bh import FILE`. Inspect the immutable package under `Docs/BH/Milestones/ID/rN/package.json` and the Project, Design, Architecture and Decisions pages. Send conflicts to ChatGPT for a new revision.
 3. Inspect every executable, script, hook and dependency before running it. Bind each test by the package's runner ID. The coordinator pins the executable and each declared `--input`. For example, `bh bind Probe python --input Tools/Tests/observe.py --timeout 180 '--' -B Tools/Tests/observe.py` requires that reviewed helper in the game. Quote the separator through a PowerShell function. Keep build products in ignored scratch storage.
-4. For automatic work, also bind a trusted native Codex executable that supports ephemeral execution, JSON events, model and effort selection, sandboxing and structured replies. Use a supported account and clean environment. Keep the production binding free of preset arguments. Manual work needs no Codex binding.
+4. For automatic work, bind the exact CLI selected at installation, including after a change of binary. The installer preserves existing local bindings. Skip this step for manual work. The compatibility checks belong to the studio installer. A normal game preflight only checks repository and runner integrity. It never queries the CLI catalog, login or a model.
 
 ~~~powershell
-$codexExe = Read-Host 'Full path to the reviewed native Codex executable'
-Invoke-BHGame bind codex $codexExe --timeout 1200
+$selection = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight
+if ($selection.mode -ne 'codex') { throw 'Run the studio installer for automation first' }
+if ((Get-FileHash -LiteralPath $selection.executable -Algorithm SHA256).Hash -ne $selection.sha256) {
+    throw 'Codex changed. Recheck with the studio installer.'
+}
+Invoke-BHGame bind codex $selection.executable --timeout 1200
 ~~~
 
 5. Inspect and commit the game inputs. Publish the exact branch and verify it on GitHub. For an existing branch use `bh publish --branch BRANCH --commit FULL_SHA --expected REMOTE_SHA` or ordinary Git with an independent read-back. Use `--expected new` only for a new remote branch. Synthetic rehearsals cannot publish. Never commit local runtime, installer state, scratch output, credentials or local bindings.

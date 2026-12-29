@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.2.0 · Efficiency and instrumentation**
+**Version 1.2.1 · Installation preflight**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -8,13 +8,19 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 [Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
-## What's new in 1.2
+## What's new in 1.2.1
+
+The [installer](install.py) checks native CLI selection, version, ChatGPT sign-in, the bundled model and its reasoning levels when setting up automation. If multiple installations are detected, select the reviewed full path. The optional `--probe` flag authorizes one live compatibility request on confirmed apply. Manual installs and the offline lab remain available.
+
+The [compatibility code](codex_install.py) stays in the studio distribution. Normal chats and game commands never run it. The [Raven benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) uses a one-time 1.2.1 installation check with the original 1.2.0 workload. Start on pages 57–59 of the manual for an existing workstation.
+
+## Execution controls in 1.2
 
 - Choose Economy, Standard, Enhanced or Release when planning. Review the effective mode, model choices and limits before approving the plan. Higher-risk work can raise the review floor.
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds on upgrade. Finish or archive active work before installing. Reopen Codex after the update and refresh the game's ChatGPT Project sources.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. The 1.2.0 ChatGPT Project sources remain current.
 
 ## Nakama multiplayer
 

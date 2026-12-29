@@ -1,4 +1,4 @@
-# Execution modes and usage · 1.2.0
+# Execution modes and usage · 1.2.1
 
 A plan controls how much automatic Codex work the coordinator may start. Verification runners still check the approved behavior. Every mode requires all approved checks, a recorded review and producer acceptance. Use [Operations](OPERATIONS.md) for setup, approvals, manual work and publication.
 

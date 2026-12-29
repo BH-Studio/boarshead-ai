@@ -6,33 +6,45 @@ The [five-page report](BH-Harness-v1.2-Baseline.pdf) and [benchmark kit](BH-Harn
 
 ## Prompt for Codex on Raven
 
-Open a current local clone of BH-Studio/boarshead-ai. Paste the following into Codex. Supply one positive total raw-token threshold when prompted. The script does not use a model until the live step.
+The following prompt authorizes **one live installation probe**. It consumes a small, separately metered session if the provider returns usage. To check local compatibility only, omit that authorization and leave off `--probe`. A local catalog cannot establish service access.
 
 ~~~text
-Run the BH Codex Harness 1.2.0 native token baseline on Raven. Follow the instructions under “Raven procedure” in bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md. Use the supplied raven.py unchanged. Run preflight first, then ask me once for the total raw-token threshold unless I already supplied one. Never raise it or retry a stopped run. Keep results private and outside the repository. Give me the measured summary, missing data, and absolute paths to the four result files. Leave the harness and v1.3 untouched.
+On Raven, use current main from BH-Studio/boarshead-ai. Preserve local work and previous result folders. Follow the Raven procedure in bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md with the supplied raven.py unchanged. Select the signed-in desktop app's native codex.exe by verified absolute path and the working C++17 compiler. Avoid the old standalone CLI. I authorize one --probe during --check for gpt-6.2-sol. Stop on failure or unknown usage. Show the selected path, version and probe cost separately. After success ask me once for a fresh positive whole-number raw-token threshold for all nine trials. Wait for my answer. Run --live once with --checked pointing at that installation and the approved threshold. No retries, substitutions, configuration changes, publication or v1.3 work. Keep results private outside the repo. Return the requested summary and absolute file paths.
 ~~~
 
 ## Raven procedure
 
-1. Start at the repo root. Preserve all local edits. Use the native, signed-in Codex CLI, Python 3.12 or later with assertions enabled, Git and a working C++17 compiler compatible with g++ or clang++. On Windows select the actual codex.exe and compiler executables. If discovery selects a script shim, pass full paths with --codex and --cxx on both commands. Do not change account, global settings, sandbox permissions or model. Run in an isolated development environment. The test compiles and executes generated C++.
-2. Use the commands below in one PowerShell session, or preserve the actual path values across tool calls. Run the preflight separately. It checks the benchmark ZIP, all kit checksums, the pinned 104-file Git tree, the release verifier, two supplemental checks, compiler, versions and login. No inference occurs during preflight. Resolve missing prerequisites before requesting the budget. If the Git tree is unavailable, fetch the pinned release from the verified studio remote without switching branches or overwriting any files.
-3. Obtain a positive total raw-token threshold from the producer once. Substitute it directly for the Read-Host expression when running through Codex. This is a cumulative threshold for the nine plans combined. The harness checks it between launches. A single running process may overrun it. These figures exclude the coordinating Codex chat and cannot be converted into remaining subscription credits.
-4. Run the live command once with a fresh, short, private output path. Give it time to complete. Poll a running command instead of launching a second copy. Do not start additional reviewers, run the answer key as a substitute, weaken checks, accept a milestone, push results or proceed to v1.3.
+1. Start at the root of a trusted studio clone. Preserve existing work. Use a full checkout of current main, or a separate clean worktree if needed. Use Python 3.12+ with assertions enabled, Git and a native C++17 compiler compatible with clang++ or g++. Use an isolated development environment since the test compiles and runs generated C++.
+2. **Select the exact tools.** Use the actual Windows executables, including the desktop-bundled `codex.exe` if the standalone installation is outdated. Determine the installed location from the trusted app package. Do not rely on the first PATH result, a script shim or a copied model list. The [1.2.1 installer](../../../bh-codex-harness/QUICKSTART.md) checks its CLI minimum of 0.171.0, ChatGPT sign-in and local support for `gpt-6.2-sol` at low, medium and high effort. It rejects 0.154.0 before inference. A newer alpha version alone does not establish access.
+3. **Install once in a disposable checkout.** Use a fresh short private path outside the repository. Keep the values across tool calls. The driver checks the ZIP and kit checksums, the frozen 104-file 1.2.0 tree, release verifier, supplemental controls and compiler smoke test. It extracts a separate pinned 1.2.1 installer for preview and confirmed apply. If history is missing, fetch it from the verified studio remote before proceeding. No game installation is needed.
+4. **Choose whether to probe.** The default is metadata only. With express authorization, uncomment the optional line before running the command once. Only confirmed apply can send the ephemeral, read-only, medium-effort probe. It must return `MODEL_TEST_SUCCESS` and complete usage. This tests the selected account at medium effort. It does not test high effort remotely. If the command fails, retain the evidence and stop. Missing usage is unknown.
 
 ~~~powershell
 $driver = Join-Path (Get-Location) 'bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/raven.py'
 $base = Join-Path $env:TEMP ('bh12-' + [guid]::NewGuid().ToString('N').Substring(0,8))
-python -B $driver --check --out "$base-check"
-if ($LASTEXITCODE -ne 0) { throw 'Preflight failed. No live run.' }
+$check = "$base-check"
+$live = "$base-live"
+$cli = Read-Host 'Full path to the reviewed native codex.exe'
+$compiler = Read-Host 'Full path to clang++.exe or g++.exe'
+$options = @('--check', '--codex', $cli, '--cxx', $compiler, '--out', $check)
+# With explicit authorization only, enable the following line.
+# $options += '--probe'
+python -B $driver @options
+if ($LASTEXITCODE -ne 0) { throw 'Installation check failed. Stop here.' }
+Get-Content -LiteralPath (Join-Path $check 'environment.json') -Raw
 ~~~
 
-For the live step, choose a folder outside the checkout. Keep the result folder until the comparison is complete.
+5. Record the CLI path, version, SHA-256 and any probe usage separately. Preserve the entire check directory, including `installation/.bh/install/managed.json`. Obtain a fresh positive combined raw-token threshold from the producer. When using Codex, substitute the reviewed paths and approved number directly for the interactive inputs. Prior attempts with unknown usage have no calculable remaining balance. The threshold excludes the probe and coordinating chat. It applies between launches, so one process can overrun it. It does not measure remaining subscription credits.
+6. **Run once.** The driver verifies the saved receipt and binary hashes, then passes the same paths into the original workload. It rejects `--codex`, `--cxx` and `--probe` on the live command. No discovery, login check or model probe runs per trial. Keep the installation and the live output directory until the comparison is complete.
 
 ~~~powershell
-$budget = [int](Read-Host 'Combined raw-token threshold')
-python -B $driver --live --budget $budget --out "$base-live"
+$budget = [long](Read-Host 'Combined raw-token threshold for the nine trials')
+if ($budget -le 0) { throw 'A positive threshold is required.' }
+python -B $driver --live --checked $check --budget $budget --out $live
 if ($LASTEXITCODE -ne 0) { Write-Warning 'Partial run. Inspect results and stop.' }
 ~~~
+
+Poll a running process. Never restart a stopped test, substitute a model or executable, change the account or global settings, add reviewers, raise a threshold, accept a milestone or publish results. A changed binary requires a new installation check and fresh authorization for further inference. Keep the earlier failed run separate. The offline driver tests run with `python -B -m unittest -v test_raven` from this directory.
 
 ## Scope of the measurement
 
@@ -50,14 +62,14 @@ A completed trial needs successful unit and final checks, one worker invocation 
 
 ## What to return
 
-Read the four outputs below. Report how many of the nine trials were comparable, all failures and review outcomes, the measured raw total against the threshold, and per-workload medians and ranges. Separate worker and advisory costs. Count input plus output once. Cached input and reasoning are subsets. Report unavailable values explicitly. There is no accepted-unit cost without an actual acceptance.
+Read the four live outputs below and the separate installation record. Report any probe cost outside the workload total. Report how many of the nine trials were comparable, all failures and review outcomes, the measured raw total against the threshold, and per-workload medians and ranges. Separate worker and advisory costs. Count input plus output once. Cached input and reasoning are subsets. Report unavailable values explicitly. There is no accepted-unit cost without an actual acceptance.
 
 | Output | Contents |
 | --- | --- |
 | summary.md | Completion status, recorded usage, medians and ranges |
-| runs.csv | One line per measured attempt, decision, role totals and checks on comparability |
+| runs.csv | One line per measured attempt with CLI path, version, hash, decision, role totals and comparability |
 | invocations.csv | Per-session role, request and reported model, effort, duration, repairs and token breakdown |
-| environment.json | Harness Git tree, operating system and tool versions |
+| environment.json | Both Git trees, operating system, tool paths, hashes, versions, installation receipt hash and any separate probe reading |
 
 Only mark the measurement complete when all three tasks have three comparable trials. If interrupted, report the last completed trial and which files exist. Keep raw agent logs, active state, private paths and game files off GitHub. Do not use the earlier visible-text or simulated figures to fill a missing reading.
 

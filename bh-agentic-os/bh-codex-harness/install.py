@@ -7,7 +7,11 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+import codex_install
 
 HERE = Path(__file__).resolve().parent
 PAYLOAD = HERE / "project-template"
@@ -66,7 +70,7 @@ def current(p):
 
 def payload(project, targets, synthetic, review):
     release = load(HERE / "release.json")
-    check(release.get("version") == "1.2.0" and release.get("contract_version") == "1.0.0",
+    check(release.get("version") == "1.2.1" and release.get("contract_version") == "1.0.0",
           "missing or incompatible release")
     manifest = release["payload"]
     check({p.relative_to(PAYLOAD).as_posix() for p in PAYLOAD.rglob("*") if p.is_file()} == set(manifest),
@@ -116,6 +120,12 @@ def main():
     parser.add_argument("--review", choices=("advisory", "independent"), default="advisory")
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--confirm")
+    engine = parser.add_mutually_exclusive_group()
+    engine.add_argument("--codex", type=Path, help="absolute path to a reviewed native Codex binary")
+    engine.add_argument("--auto-codex", action="store_true", help="opt in to discovery even in a synthetic lab")
+    engine.add_argument("--manual", action="store_true", help="manual installation without Codex")
+    parser.add_argument("--probe", action="store_true",
+                        help="authorize one live model call on confirmed apply only")
     a = parser.parse_args()
     root = a.target.resolve(strict=True)
     check(not root.is_relative_to(HERE) and not HERE.is_relative_to(root), "use a separate game checkout")
@@ -150,13 +160,24 @@ def main():
             check(not old or managed.get(name) == old, "collision or local edits " + name)
             changes[name] = [old, new]
         result[name] = new
-    token = checksum(encoded([str(root), previous, inventory, changes, result]))
-    print(json.dumps(dict(project=a.project, token=token, changes=list(changes), preserved=len(files)-len(changes))))
+    manual = a.manual or (a.synthetic and a.codex is None and not a.auto_codex)
+    check(not (manual and a.probe), "--probe needs a Codex install. For labs supply --codex or --auto-codex")
+    receipt = dict(mode="manual") if manual else codex_install.inspect(a.codex)
+    token = checksum(encoded([str(root), previous, inventory, changes, result, receipt, a.probe]))
+    print(json.dumps(dict(project=a.project, token=token, changes=list(changes),
+                          preserved=len(files)-len(changes), preflight=receipt, probe_requested=a.probe)))
     if a.mode == "preview":
         return
     check(token == a.confirm, "stale or missing preview token")
+    if a.probe:
+        receipt["probe"] = codex_install.probe(receipt)
+        receipt["probe"]["at"] = datetime.now(timezone.utc).isoformat()
+        print("Compatibility probe passed. Raw tokens", receipt["probe"]["total_tokens"])
     if not changes:
-        print("No changes")
+        old = previous.get("preflight", {})
+        if a.probe or any(old.get(k) != v for k, v in receipt.items() if k != "probe"):
+            store(db / "managed.json", encoded(dict(previous, preflight=receipt)))
+        print("No overlay changes")
         return
     for name, (before, _) in changes.items():
         if before:
@@ -170,7 +191,7 @@ def main():
         check(current(path) == before, "changed during install, roll back")
         store(path, files[name])
         check(current(path) == after, "post-write mismatch")
-    store(db / "managed.json", encoded(dict(project=a.project, files=result)))
+    store(db / "managed.json", encoded(dict(project=a.project, files=result, preflight=receipt)))
     journal["done"] = True
     store(db / "last.json", encoded(journal))
     print("Installed", len(changes), "managed files")

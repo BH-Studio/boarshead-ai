@@ -53,10 +53,14 @@ def verify():
     check(found == manifest["payload"], "payload differs from release.json")
     check({"Tools/BH/efficiency.py", "Tools/BH/meter.py", "Docs/Harness/USAGE.md",
            "Docs/Harness/WORKER.md"} <= set(found), "missing efficiency components")
-    check({"BH-Codex-Harness-Manual.pdf", "QUICKSTART.md", "ROADMAP.md"} <= set(names),
+    check({"codex_install.py", "BH-Codex-Harness-Manual.pdf", "QUICKSTART.md", "ROADMAP.md"} <= set(names),
           "operator documentation missing")
     check('DISTRIBUTION = "' + manifest["version"] + '"' in
           (TEMPLATE / "Tools/BH/common.py").read_text(encoding="utf8"), "CLI version mismatch")
+    check(not any(Path(k).name == "codex_install.py" for k in found), "installer cannot be a game payload")
+    check('MODEL = "gpt-6.2-sol"' in (ROOT / "codex_install.py").read_text(encoding="utf8")
+          and 'DEFAULT_MODEL = "gpt-6.2-sol"' in
+          (TEMPLATE / "Tools/BH/efficiency.py").read_text(encoding="utf8"), "preflight model differs")
     schema = read("contracts/bh.schema.json")
     check(schema == read("project-template/.bh/bh.schema.json"), "schema mismatch")
     for kind in ("verdict", "worker"):
@@ -72,7 +76,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.2.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.2.1" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

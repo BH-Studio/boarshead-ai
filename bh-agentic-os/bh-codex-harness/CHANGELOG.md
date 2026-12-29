@@ -1,5 +1,12 @@
 # Changes
 
+## 1.2.1 · Installation preflight
+
+- Added installer-only CLI discovery and explicit selection, a 0.171.0 version floor, ChatGPT login check and bundled model and reasoning checks. Preview binds the selected binary and the decision to request a live probe.
+- Added an optional single medium-effort probe on confirmed apply, with separate token accounting and no automatic fallback. Local installation evidence is kept under `.bh/install`.
+- Updated the quick start, operator manual and [Raven procedure](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). The driver uses the checked CLI for the frozen 1.2.0 baseline. No compatibility checks were added to routine Codex sessions.
+- Preserved the approved plan, game and K13 record formats, model routing, verification gates and offline lab.
+
 ## 1.2.0 · Efficiency and instrumentation
 
 - Added four execution modes, risk-based review requirements and per-plan worker and reviewer model and effort selection. The approved plan binds these settings.

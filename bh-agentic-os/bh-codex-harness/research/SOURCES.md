@@ -32,3 +32,7 @@ The [Nakama source review](NAKAMA.md) records official documentation, SDK and se
 ## 1.2 execution controls
 
 The release uses [noninteractive JSON events](https://learn.chatgpt.com/docs/non-interactive-mode) for local turn accounting and keeps the structured reply separate. Check the [model catalog](https://learn.chatgpt.com/docs/models) and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) against the operator's actual CLI. Read instructions selectively using [skill discovery](https://learn.chatgpt.com/docs/build-skills). Compare local counts with the [account dashboard](https://chatgpt.com/codex/settings/usage) when planning. No pricing or account limits are hard-coded. The [roadmap](../ROADMAP.md) lists proposed research and integration work.
+
+## 1.2.1 installer compatibility
+
+The [Codex release notes](https://learn.chatgpt.com/docs/changelog) identify CLI 0.171.0 as the release that added GPT-6.2 Sol to the local catalog. BH chose that release as its minimum. The installer also verifies the [model ID](https://learn.chatgpt.com/docs/models), reasoning support and login on the actual executable. A bundled catalog cannot confirm service access. The optional probe checks a medium-effort request and its [completion event](https://learn.chatgpt.com/docs/non-interactive-mode). It does not verify every effort level remotely.

@@ -1,6 +1,8 @@
 # BH Codex Harness roadmap
 
-**Shipped baseline · 1.2.0**
+**Current release · 1.2.1**
+
+The maintenance release checks CLI compatibility during installation. Use the [frozen 1.2.0 benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) to measure the same workload as before. Record probe use separately.
 
 These are proposed releases. No dates, dependencies, hosted scans or purchases are committed. The producer decides which changes to promote after each pilot. Use the [quick start](QUICKSTART.md) for today's commands and the [usage guide](project-template/Docs/Harness/USAGE.md) for measurement.
 

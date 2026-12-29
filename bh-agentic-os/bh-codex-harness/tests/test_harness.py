@@ -257,6 +257,7 @@ class Harness(unittest.TestCase):
 
     def test_local_git_publication_and_readback(self):
         self.install.remove("--synthetic")
+        self.install.append("--manual")  # Exercise real Git transport without a Codex login.
         self.m["synthetic"] = False
         self.configure()
         remote = self.tmp / "bare.git"

@@ -1,8 +1,10 @@
-# Quick start · BH Codex Harness 1.2.0
+# Quick start · BH Codex Harness 1.2.1
 
 Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
 
-**Upgrading from 1.0 or 1.1?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0, 1.1 or 1.2.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+
+**Running the Raven baseline?** Use the [Raven procedure](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). The benchmark installs a disposable 1.2.1 checkout once and reuses that CLI selection for the frozen 1.2.0 workload. You can skip installing into a real game. See manual pages 57–59.
 
 ## 1. Check the release
 
@@ -24,14 +26,32 @@ For Nakama work, read the [integration guide](project-template/Docs/Harness/NAKA
 
 Choose a clean game checkout on a named branch. Replace the example with the actual root, project ID and targets. Repeat `--platform` for additional targets. Use `--synthetic` only for a disposable rehearsal.
 
+**Compatibility checks run during installation and upgrade only.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
+
+| Installation choice | Behavior |
+| --- | --- |
+| Automatic | The installer looks for native Codex binaries on PATH and in common Windows desktop locations. Multiple candidates require an explicit selection. Use `--codex` with a full path to avoid picking the wrong version. |
+| Manual | Use `--manual` instead of `--codex` for a manual project. No CLI or account is required. Repeat setup without `--manual` when adding automation. |
+| Synthetic | Offline by default. Add `--auto-codex` or `--codex FULL_PATH` to check a native CLI. |
+
+The BH minimum is CLI 0.171.0. The selected tool must report a ChatGPT login and list `gpt-6.2-sol` with low, medium and high effort in its bundled catalog. An older CLI such as 0.154.0 stops before installation. If the newer desktop CLI is outside PATH, supply its verified full path. Setup never updates the CLI, switches models or edits global configuration.
+
 ~~~powershell
 $game = 'D:\Games\Example'
-$options = @('--target', $game, '--project', 'Example', '--platform', 'native')
+Get-Command codex.exe -All -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+$cli = Read-Host 'Absolute path to the reviewed native codex.exe'
+$options = @('--target', $game, '--project', 'Example', '--platform', 'native', '--codex', $cli)
+# Optional. Uncomment only to authorize a single live compatibility check during apply.
+# $options += '--probe'
 $preview = python -B install.py preview @options | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Inspect the preview failure' }
+$preview.preflight
+$preview.probe_requested
 $preview.changes
 $preview.token
 ~~~
+
+The bundled catalog describes local support. **Only a live request tests service access.** If approved, add `--probe` before preview and keep the same options for apply. Only confirmed apply sends one ephemeral, read-only, medium-effort request in an empty temporary repository. It must return `MODEL_TEST_SUCCESS` and complete token counts. Failure stops setup before writing to the game. This optional request consumes account allowance separately from any plan budget.
 
 Read the file list. Preserve existing instructions or locally edited files when a collision is reported. Resolve the conflict in a reviewed migration and preview again. After approval, apply the exact preview.
 
@@ -43,11 +63,25 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.2.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. Review line endings, protected paths and managed changes before committing. Open a fresh Codex session at the game root.
+Expect `1.2.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+
+**For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
+
+~~~powershell
+$checked = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight
+if ($checked.mode -ne 'codex') { throw 'Setup did not select an automated CLI' }
+if ((Get-FileHash -LiteralPath $checked.executable -Algorithm SHA256).Hash -ne $checked.sha256) {
+    throw 'Codex changed. Preview and apply again.'
+}
+python -B Tools/BH/bh.py bind codex $checked.executable --timeout 1200
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the binding error' }
+~~~
+
+Review line endings, protected paths and managed changes before committing. Open a fresh Codex session at the game root.
 
 ## 4. Choose a plan and budget
 
-Run `python -B Tools/BH/bh.py preflight` and `python -B Tools/BH/bh.py inventory`. Have the producer approve one K13 milestone. Follow the [GitHub exchange](github/EXCHANGE.md) to validate, import, commit and publish the incoming package. Bind every required [verification runner](profiles/VERIFICATION.md) before planning. For automated execution, also bind a reviewed Codex CLI as described in [Operations](project-template/Docs/Harness/OPERATIONS.md).
+Run `python -B Tools/BH/bh.py preflight` and `python -B Tools/BH/bh.py inventory` for local repository and runner integrity. Have the producer approve one K13 milestone. Follow the [GitHub exchange](github/EXCHANGE.md) to validate, import, commit and publish the incoming package. Bind every required [verification runner](profiles/VERIFICATION.md) before planning.
 
 For an ordinary two-unit feature, the following example gives each unit one initial worker call and leaves one call for a retry or optional review. The sample token limit is illustrative. Use the actual approved package path.
 
