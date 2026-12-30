@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.5.1 · Supervised Nakama LAN validation**
+**Version 1.6.0 · Game programming patterns, portable C++ and gameplay replay**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -20,7 +20,15 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.5.1
+## What's new in 1.6.0
+
+- **Choose a pattern for a specific problem.** The [game programming guide](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) asks who owns the state, what resets it, whether a simpler design would work and which failure a test should expose. Try [prompts 26 and 27](PROMPTS.md#choose-and-test-a-pattern).
+- **Check C++ on the selected toolchain.** Run the [diagnostic exercises](examples/engineering/README.md) with clean and faulty controls. For a self-contained C++17 file, bind [compiler warnings and optional clang-tidy checks](project-template/Docs/Harness/CPP.md) to an approved plan.
+- **Prove a gameplay rule.** Run the [cooldown exercise](examples/gameplay/README.md) across native C++ and WebAssembly. The [game adapter guide](project-template/Docs/Harness/GAMEPLAY.md) covers independent expectations, counts, reset, first differences and recorded traces.
+
+Start with manual pages 78–80. See the [qualification plan](evaluations/ENGINEERING-1.6.md), [results](review/VERIFICATION.md) and [source review](research/GAME-PATTERNS.md). All exercises are optional. A game supplies its own approved rules and adapters.
+
+## Supervised Nakama validation from 1.5.1
 
 Use the [quick start](QUICKSTART.md) and [operator procedure](project-template/Docs/Harness/NAKAMA-LAN.md) to check a single approved private game endpoint. Health is read-only. A separately confirmed exercise creates two temporary accounts, verifies identity and refresh, performs a relayed exchange, reconnects a peer and checks client deduplication. Cleanup requires proof that the test accounts were removed. The [test plan](evaluations/NAKAMA-1.5.1.md) and [results](review/VERIFICATION.md) separate lab success from actual workstation and game behavior.
 
@@ -66,7 +74,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. When upgrading to 1.5, refresh the ChatGPT Project instructions, K12 and the multiplayer supplement K14. The K13 format stays at 1.0.0.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. For 1.6.0, refresh the ChatGPT Project instructions, K08, K09 and K12. Include K14 for multiplayer. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 
@@ -91,7 +99,7 @@ A game starts with engine-free C++ as its implementation direction. The platform
 | --- | --- |
 | [PROMPTS.md](PROMPTS.md) | Copyable ChatGPT and Codex prompts with examples, decision points and recovery steps |
 | [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
-| [project-template](project-template/AGENTS.md) | Game overlay, 13 local skills, 10 role definitions, CLI and operating guide |
+| [project-template](project-template/AGENTS.md) | Game overlay, 14 local skills, 10 role definitions, CLI and operating guide |
 | [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
 | [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
 | [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |

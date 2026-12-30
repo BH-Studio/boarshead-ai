@@ -15,6 +15,7 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Review code, security or test quality | [15–17 · Review](#review-the-candidate) | Read-only reviewer |
 | Playtest, decide and continue | [18–22 · Return](#return-to-chatgpt) | ChatGPT and producer |
 | Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
+| Choose a pattern and challenge the evidence | [26–27 · Engineering](#choose-and-test-a-pattern) | ChatGPT, then read-only Codex |
 
 **Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
 
@@ -393,4 +394,38 @@ title, where to run it, prerequisites, one short copyable example,
 the expected result and a clear stopping point. Use fictional inputs.
 Explain which decision belongs to the producer. Return a draft for
 review without modifying the repository.
+~~~
+
+## Choose and test a pattern
+
+### 26 · Choose a design before handoff
+
+**ChatGPT Project.** Use after defining the behavior and before freezing the milestone. Ask for a decision you can test.
+
+~~~text
+For [rule] in [milestone], identify the owner of each changing
+value, its lifetime and what happens on reset or retry. Compare
+the simplest direct implementation with one relevant game pattern.
+Explain the failure each prevents and the added complexity.
+Keep simulation decisions independent of rendering and transport.
+Give me one counterexample and expected observations for K09.
+Flag assumptions and any performance claim that needs measurement.
+Return a proposed decision for my review. Do not change the package.
+~~~
+
+### 27 · Challenge a boundary and its evidence
+
+**Codex, read-only in the game checkout.** Supply a real requirement and evidence paths. Adapt the example if your rule differs.
+
+~~~text
+Use bh-game-programming-patterns to review [unit and evidence].
+For Orbit the weapon fires at tick 0 and becomes ready at tick 10.
+Check fresh trials with a second trigger at 9, 10 and 11. Distinguish
+consumed inputs from accepted shots. Count each transition and
+compare native and Wasm results against independent expected rows.
+Which case catches a one-tick delay even if both targets agree?
+Cite the first differing tick, field and values or mark the evidence
+missing. Check C++ ownership, lifetime, reset and tool coverage.
+State which visible or multiplayer effects remain unverified.
+Return findings only. Do not edit, bind, approve or accept work.
 ~~~

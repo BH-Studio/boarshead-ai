@@ -1,5 +1,12 @@
 # Changes
 
+## 1.6.0 · Game programming patterns and replay
+
+- Added the [game programming skill](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md), C++ and gameplay references, scoped implementation guidance and candidate review prompts. Updated Project instructions, K08, K09 and K12. K13 remains 1.0.0.
+- Added a [C++17 source checker](project-template/Docs/Harness/CPP.md) with optional clang-tidy and separate [warning and sanitizer controls](examples/engineering/README.md).
+- Added [versioned gameplay scenarios](project-template/Docs/Harness/GAMEPLAY.md), measured transition counts, fresh sessions, first differences and evidence traces. The [native and WebAssembly lab](examples/gameplay/README.md) checks both correct and delayed builds.
+- Retained the previous 182 tests and added 20. Updated [verification](review/VERIFICATION.md), [upgrade guidance](QUICKSTART.md#upgrade-notes), [prompts](PROMPTS.md#choose-and-test-a-pattern) and [manual](BH-Codex-Harness-Manual.pdf) pages 78–80. No new background work or model calls.
+
 ## 1.5.1 · Supervised Nakama LAN validation
 
 - Added an explicit local profile, health-only mode and separately confirmed two-peer exercise. Restricted access to the approved game API on one literal private address or loopback. The general runner policy is unchanged.

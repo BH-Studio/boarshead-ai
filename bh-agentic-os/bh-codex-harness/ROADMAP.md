@@ -1,12 +1,12 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.5.1](CHANGELOG.md) · Updated December 30, 2026**
+**Current release · [1.6.0](CHANGELOG.md) · Updated December 30, 2026**
 
-## Now · 1.6.0 engineering and gameplay
+## Now · First game trial and 1.6.1 browser automation
 
-Resume harness development alongside the playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
+Use the [released 1.6.0 checks](evaluations/ENGINEERING-1.6.md) on the first playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
 
-| 1.6.0 work | Acceptance |
+| Delivered in 1.6.0 | Acceptance criteria |
 | --- | --- |
 | Pattern selection | Add one on-demand skill. Identify the state owner, the reason to use a pattern and a smaller alternative. Verify lifecycle edges. Avoid global match state. Require measurements before adding a pool or ECS for speed. |
 | Portable C++ | Translate the C++ Core Guidelines into focused ownership, lifetime, dependency and interface checks. Exercise clean and faulty examples with compiler diagnostics and optional static analysis. Record unsupported tools distinctly. |
@@ -19,9 +19,9 @@ Resume harness development alongside the playable prototype. Focus on the code C
 
 Use original BH guidance with selected ideas from the skills.sh review. Keep optional references local to their task. Preserve the existing Nakama split, keep simulation outside Three.js and distinguish a working harness from a qualified game.
 
-| Proposed release | Capability | How to prove it works |
+| Release | Capability | How to prove it works |
 | --- | --- | --- |
-| 1.6.0 | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
+| 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 | Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
@@ -56,6 +56,7 @@ See the [release record](review/VERIFICATION.md) for tested builds and limitatio
 | 1.4.1 · Released | CRLF-safe rollback rehearsal, local readiness and repeatable Windows validation | Recheck host capabilities after toolchain or permission changes. Keep game and live-service claims separate. |
 | 1.5.0 · Released | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
 | 1.5.1 · Released | Optional Nakama LAN validation and account cleanup | The studio reported a successful LAN relay and verified cleanup. Server-authoritative gameplay remains open. |
+| 1.6.0 · Released | Pattern selection, C++ diagnostics and native/Wasm gameplay scenarios | Confirm a real game rule with an approved adapter. Measure review effort and playtest the result. |
 
 The producer decides which pilots to promote. Reuse the completed relay evidence. Any new live test requires separate approval.
 
