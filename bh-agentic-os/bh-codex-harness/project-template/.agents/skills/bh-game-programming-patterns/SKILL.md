@@ -21,6 +21,7 @@ Follow AGENTS.md and the assigned role. Nested sessions use Docs/Harness/WORKER.
 | Several listeners need a committed result | Observer. Publish after the change. Queue only for an ordering or lifetime constraint. | Removing the HUD leaves rules unchanged. Restart cannot multiply callbacks. |
 | History determines which actions are legal | State. Keep a single deadline for simple readiness. | Illegal transitions leave the state intact. Test interruption and reset. |
 | A host displays gameplay results | Adapter at the host boundary. A Model View Presenter (MVP) design can map committed snapshots to the HUD and forward input as intent. | Compare headless, hidden and late-attached views. All must preserve simulation outcomes. |
+| A reader needs a complete tick while simulation writes the next | Start with a copied snapshot. Consider Double Buffer if copying exceeds the budget. | Stall the reader for two ticks. Verify the writer cannot overwrite a snapshot still in use. |
 | Optional behavior has its own lifecycle | Compose a component. Inject a narrow interface for platform services. | A second instance stays isolated. Check teardown and dependencies. |
 | Iteration, allocation or queries exceed budget | Profile the hot path before changing layout, pooling objects or indexing space. | Compare equivalent workloads and verify behavior on both sides. |
 

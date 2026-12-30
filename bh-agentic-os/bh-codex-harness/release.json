@@ -3,7 +3,7 @@
   "contract_version": "1.0.0",
   "payload": {
     ".agents/skills/bh-benchmark/SKILL.md": "1f86769e1a8883656a5dc96ae8e2c17774d84723d4e730f7ba31e18ce09743d4",
-    ".agents/skills/bh-game-programming-patterns/SKILL.md": "455cb6a48b230262a5cc086174a673f847877ebb076c872de24e71ffbbec56ab",
+    ".agents/skills/bh-game-programming-patterns/SKILL.md": "e79d7ec24880e8bbbc7d16a6d7e3cd61ff48f134362d609460c56912ddd0726a",
     ".agents/skills/bh-game-programming-patterns/references/CPP.md": "6abba858b617931e111edefe8fd55797b0f1959afc13a55fd48c20e7bcba6ce6",
     ".agents/skills/bh-game-programming-patterns/references/GAMEPLAY.md": "827cc18d3926fdb1c451265ec7053bc48d989b566c4ade8219d5dc7d807d11e9",
     ".agents/skills/bh-implement/SKILL.md": "d3acd2a5e9603c71b71e9a6cf5e1a8d628c0dcd954e66f4953c7082bb3f6d9f9",
@@ -38,7 +38,7 @@
     ".codex/agents/repository-explorer.toml": "d5b724bf59a5f18c5039b5e6cb93a58805336d4097b0f434afc4e8a989489266",
     ".codex/agents/test-engineer.toml": "a01d2b7799e4a7f3fffc6e5ea44e6693ddb60dc993930408778d59cd0ccf3c53",
     "AGENTS.md": "8ce9f9d04de9865b6022b139a7ff4f736f87fc079ef485881e1cddddfae72e2e",
-    "Docs/Harness/BROWSER.md": "5862259d35ae0c2813f402fdee27fb298d853b456803e73325ec00ec0e5c5b0f",
+    "Docs/Harness/BROWSER.md": "b8e56192594c712fb57edf26a0901887b99146cbef719ff685b1b41a330cf211",
     "Docs/Harness/CPP.md": "1ccd91c5c98ca51170c882adaf6f73c137a9573e3af9263ef31a2b7d16d21101",
     "Docs/Harness/EVIDENCE.md": "ac070b7e66c9b24f1dec8b18eaf9c75b2724ab28f652d41cf59a1e3ee8ac676e",
     "Docs/Harness/GAMEPLAY.md": "56393ae88eff46847a79c00acc90a45e19bd080aaf210985dae55c8d0cb1faed",

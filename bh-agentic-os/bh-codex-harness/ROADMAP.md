@@ -15,9 +15,9 @@ Use the [1.6.1 controls](evaluations/GAMEPLAY-1.6.1.md) on an approved game buil
 | Three.js game loop | Drive movement and fire through Playwright. Correlate trusted input, world and camera coordinates, target state, visible impact and HUD, then restart. Continue testing focus loss and pointer lock. Compare a clean repeat with deliberate simulation and display faults. |
 | Evidence and adoption | Recheck saved traces and PNGs after shutdown. Document how to attach a game-owned check to K13 observations. Rehearse upgrade from 1.6.0, preservation and rollback. Keep browser tooling optional and outside game startup. |
 
-## First game trial
+## Delivered · 1.6.0 portable C++ and gameplay replay
 
-Use the [released 1.6.0 checks](evaluations/ENGINEERING-1.6.md) on the first playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
+Pair the [1.6.0 replay checks](evaluations/ENGINEERING-1.6.md) with the [1.6.1 browser checks](evaluations/GAMEPLAY-1.6.1.md) on the first playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
 
 | Delivered in 1.6.0 | Acceptance criteria |
 | --- | --- |
