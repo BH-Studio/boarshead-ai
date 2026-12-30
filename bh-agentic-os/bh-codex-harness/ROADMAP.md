@@ -2,23 +2,26 @@
 
 **Current release · [1.5.1](CHANGELOG.md) · Updated December 30, 2026**
 
-## Now · Build a playable prototype with 1.5.1
+## Now · 1.6.0 engineering and gameplay
 
-**Pause new harness features.** Use the [existing harness](QUICKSTART.md) to build and play the first game prototype. Continue ordinary game testing and finish outstanding workstation checks separately. Record where the harness misses a defect, produces a false alarm or makes a frequent check difficult to repeat.
+Resume harness development alongside the playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
 
-A small first milestone could be one ship that can maneuver, fire at a target, show damage and restart the encounter. Keep the rules, controls and acceptance criteria in the game project. A second reference game, multiplayer server and new harness release are unnecessary for this milestone.
+| 1.6.0 work | Acceptance |
+| --- | --- |
+| Pattern selection | Add one on-demand skill. Identify the state owner, the reason to use a pattern and a smaller alternative. Verify lifecycle edges. Avoid global match state. Require measurements before adding a pool or ECS for speed. |
+| Portable C++ | Translate the C++ Core Guidelines into focused ownership, lifetime, dependency and interface checks. Exercise clean and faulty examples with compiler diagnostics and optional static analysis. Record unsupported tools distinctly. |
+| Gameplay verification | Run versioned, data-only cases on native and Wasm builds. Compare each result with independent expectations. Count the cases that exercise a rule. Preserve a reproducible failure and a clean control. |
+| Integration | Update K08 and K09, implementation, review and verification guidance. Keep K13 at 1.0.0. Verify the installed inventory, upgrade from 1.5.1, user data preservation and rollback. Update prompts, quick start and manual. |
 
-**When the prototype is playable**, pick one behavior worth repeating. Record the build, target, starting conditions, player inputs, expected result and observed result. Run it with 1.5.1 first. Use what the check missed or made costly to decide which harness improvement to tackle. Keep a failing example and its fix when available.
+**First game trial.** Move one ship, fire at a target, observe damage and restart. Take the approved cooldown and test the last forbidden tick, the first allowed tick and the next tick from independent initial states. On a disposable build, delay readiness by one tick. Keep the failed assertion, corrected result, review effort and first divergent tick. Check the visible result separately. Do not infer production readiness from a fixture.
 
-The following versions are recommendations. Revisit their scope and order after the first playtest.
+## 1.6 · Delivery sequence
 
-## 1.6 · Gameplay and authoritative multiplayer validation
-
-Prioritize portable C++, WebAssembly and the Three.js client. Keep reusable test infrastructure in the harness and game-specific scenarios and adapters in the game. Use a disposable copy of the prototype for deliberate defects. Extract a small standalone example only if it helps reproduce a problem across projects.
+Use original BH guidance with selected ideas from the skills.sh review. Keep optional references local to their task. Preserve the existing Nakama split, keep simulation outside Three.js and distinguish a working harness from a qualified game.
 
 | Proposed release | Capability | How to prove it works |
 | --- | --- | --- |
-| 1.6.0 | Versioned, data-only scenarios, a local runner and a game adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
+| 1.6.0 | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 | Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
@@ -31,6 +34,8 @@ Prioritize portable C++, WebAssembly and the Three.js client. Keep reusable test
 
 | Candidate | When to prioritize it |
 | --- | --- |
+| Blender and glTF delivery | A game has a representative asset. Check mesh quality, round-trip a plain export, validate the optimized file and compare named transforms in the shipping client. |
+| Profiling and data layout | A representative trace identifies an expensive loop or resource leak. Compare controls on the same hardware before adopting a new layout or reusable module. |
 | Unity Editor and Unreal Engine automation | A game targets the engine. Extend the adapter contract to Unity Play Mode and Unreal Automation, Play In Editor and Gauntlet. Qualify packaged builds separately. |
 | AI-directed exploration and gameplay discovery | Scripted scenarios repeatedly miss unexpected paths. Give the agent a bounded objective and convert reproducible discoveries into deterministic tests. |
 | Visual AI review | State checks and image comparisons leave a specific question about what the player can see. Review selected frames on demand and keep human judgment for feel and readability. |

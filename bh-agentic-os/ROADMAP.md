@@ -2,7 +2,7 @@
 
 This backlog covers the manual Studio OS v0.1 pilot. It has no runtime service or game implementation. The implementation items below remain proposals.
 
-Use the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md) for the game development toolchain. Build a playable prototype with 1.5.1 first. Use the first playtest to prioritize the proposed 1.6 gameplay checks and decide which 1.7 and later candidates the game needs.
+Use the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md) for the game development toolchain. The 1.6 series starts with a game programming skill, portable C++ quality checks and replayable gameplay scenarios. Use prototype evidence to prioritize browser automation, dedicated multiplayer and performance work. Engine adapters and asset pipelines remain candidates for 1.7 and later.
 
 | Priority | Outcome | Done when |
 |---|---|---|
