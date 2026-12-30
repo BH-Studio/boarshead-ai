@@ -37,6 +37,16 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def verified_three(path):
+    # A Windows checkout may expand LF bytes. Only the exact pinned distribution runs.
+    with path.open("rb") as source:
+        raw = source.read(1_048_577)
+    require(len(raw) <= 1_048_576, "Oversized Three.js input")
+    approved = raw.replace(b"\r\n", b"\n")
+    require(hashlib.sha256(approved).hexdigest() == THREE, "Three.js does not match the offline fixture")
+    return approved
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -95,8 +105,9 @@ def configure(game, work, matrix, browser, browser_sha, three):
         bh("bind", name, sys.executable, "--input", "marker.py", "--", "-B", "marker.py", key)
     folder = game / "Tools/Tests/Play"
     folder.mkdir(parents=True)
-    for source in [HERE / "probe.py", HERE / "scene.js", three]:
-        shutil.copyfile(source, folder / ("three.min.js" if source == three else source.name))
+    for source in [HERE / "probe.py", HERE / "scene.js"]:
+        shutil.copyfile(source, folder / source.name)
+    (folder / "three.min.js").write_bytes(three)
     inputs = ["Tools/Tests/Play/" + name for name in ("probe.py", "scene.js", "three.min.js")]
     spec = "Tools/Tests/Play/web.evidence.json"
     save(game / spec, dict(version=1, target="web", build=inputs[1],
@@ -225,8 +236,7 @@ def main():
     browser = args.browser.resolve(strict=True)
     require(browser.is_file() and os.access(browser, os.X_OK) and not any(c in str(browser) for c in "{}"),
             "Choose a trusted native Chromium executable")
-    three = args.three.resolve(strict=True)
-    require(sha(three) == THREE, "Three.js does not match the offline fixture")
+    three = verified_three(args.three.resolve(strict=True))
     browser_sha = sha(browser)
     out = args.out.resolve()
     repo = DIST.parents[1] if DIST.parent.name == "bh-agentic-os" else DIST

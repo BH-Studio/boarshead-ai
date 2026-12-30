@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PILOT = Path(__file__).resolve().parents[1] / "examples/playtest"
 sys.path.insert(0, str(PILOT))
@@ -15,6 +16,20 @@ sys.path.pop(0)
 
 
 class FixtureTests(unittest.TestCase):
+    def test_browser_input_uses_only_the_pinned_lf_bytes(self):
+        approved = b"first\nsecond\n"
+        with tempfile.TemporaryDirectory() as root, patch.object(
+                run_pilot, "THREE", hashlib.sha256(approved).hexdigest()):
+            source = Path(root) / "fixture.js"
+            for raw in (approved, approved.replace(b"\n", b"\r\n")):
+                source.write_bytes(raw)
+                self.assertEqual(run_pilot.verified_three(source), approved)
+                self.assertEqual(source.read_bytes(), raw)
+            for raw in (b"first\r\nchanged\r\n", b"first\rsecond\r", b"X" * 1_048_577):
+                source.write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    run_pilot.verified_three(source)
+
     def test_k13_scopes_and_controls(self):
         for matrix in (True, False):
             m = run_pilot.package(matrix)

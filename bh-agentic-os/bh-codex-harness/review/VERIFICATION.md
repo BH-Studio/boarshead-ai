@@ -1,5 +1,29 @@
 # Release assurance
 
+## 1.4.1 · Windows validation
+
+**December 29, 2026 · GO on hosted Windows.** The [native Windows run](https://github.com/BH-Studio/boarshead-ai/actions/runs/52700684384) passed all seven stages of the [validation plan](../evaluations/WINDOWS-1.4.1.md). All **126 tests passed** in 177.531 seconds, with zero failures, errors or skips. The validator matched all 113 original test IDs and counted the 13 additions separately.
+
+The runner used Windows Server 2025, Python 3.12.10, Git 2.56.1 and PowerShell 7.7.1. Python verified the selected PowerShell version after the workflow checked the portable package digest. Git checked out the modules template with CRLF. The test used [candidate bae87e34](https://github.com/BH-Studio/boarshead-ai/commit/bae87e3436fe9aebe0f6d32b866a277660837f7a) with harness tree `9fe407e5e563d7178e68ea18833fe15e01a2872f`. The checkout stayed clean. Only this report changed in the harness after qualification.
+
+| Check | Observed result |
+| --- | --- |
+| Rollback | The regression test restored the installed bytes. A separate control proved that a newline-only edit still prevents rollback and preserves the edited file. |
+| PowerShell and Nakama | The wrapper and all four relay tests passed against disposable loopback fixtures. They exercised confirmation, rejection of an unexpected message, error handling and two peers. |
+| File links | Symlink, hard-link and junction rejection passed. The runner could create all three kinds of link. |
+| Process management | All ten suite cases passed. Separate timeout and Job Object close checks each left zero of three owned processes alive. Both unrelated controls survived. The handle count stayed at 143 across 20 cleanup cycles. |
+| Upgrade and rollback | The 1.4.0 → 1.4.1 upgrade changed four managed files. Custom project and catalog settings and binary data survived. The earlier K13 package validated, a second preview was clean and rollback restored all 57 original files byte for byte. |
+| Three.js pilot | Playwright 1.62.0, Pillow 13.0.0 and Chromium 151.0.7922.34 with SwiftShader completed the pilot in 62.969 seconds including setup. Clean and repeat passed. The pilot detected the late input, frozen frame and stuck input, then blocked the dependent case. Fresh clean evidence reached `REVIEW`. Replacing or deleting the final image blocked progression. |
+| Evidence | The validator rechecked 105 evidence files. The manifest SHA-256 was `bf91aaa3314768721634e6066cb7a92b7b181defd3d45a509e891e6ecd42c063`. The run log records the outcome and digest. Raw files were temporary on the hosted runner. |
+
+### What changed since the Windows hold
+
+The earlier workstation report for 1.4.0 recorded 105 passes, one failure and seven skips. The failing test copied a CRLF source template over an LF installation. The installer correctly preserved the edited file. The updated test restores the actual installation bytes. The [first full candidate run](https://github.com/BH-Studio/boarshead-ai/actions/runs/52700364304) passed the suite but held promotion because the new upgrade rehearsal looked up the historical tree from a subdirectory. The rehearsal now archives the pinned distribution from the Git root. The successful run repeated every stage.
+
+**Linux cross-check.** Python 3.12.16 and Git 2.56.1 recorded 121 passes and five PowerShell skips in 158.270 seconds, with no failures or errors. Separate LF and CRLF checkouts passed the distribution verifier, both rollback cases and six browser-input tests. The distribution contains 142 files, including 56 installable files. The 68-page [manual](../BH-Codex-Harness-Manual.pdf) passed navigation checks for 83 bookmarks, 325 internal links and 77 repository links.
+
+**Scope.** Raven's local PowerShell selection and symlink privileges remain unverified after its update. Use the [workstation runbook](../evaluations/WINDOWS-1.4.1.md) for local evidence. No production game, live Nakama service, model probe or token benchmark was used. Game acceptance and the paused token study remain separate.
+
 ## 1.4.0 · Security and evidence integrity
 
 **December 29, 2026** — The [validation plan](../evaluations/SECURITY-1.4.md) passed its Linux controls. The [full suite](../tests) recorded **108 passed, 5 skipped, 0 failed** across 113 tests in 134.403 seconds. The five skips were the PowerShell wrapper and four optional Nakama relay tests. This host lacked PowerShell 7. The Windows Job Object path was not exercised. Run the suite on Raven before relying on Windows-specific behavior.

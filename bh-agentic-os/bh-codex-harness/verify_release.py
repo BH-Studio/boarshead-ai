@@ -63,6 +63,12 @@ def verify():
           <= set(names), "missing security exercise or test plan")
     check(len((ROOT / "chatgpt-project/INSTRUCTIONS.md").read_text(encoding="utf8")) <= 8000,
           "project instructions exceed 8000 characters")
+    checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
+              "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
+              "evaluations/WINDOWS-1.4.1.md"}
+    check(checks <= set(names) and not (checks & set(found)), "missing or misplaced Windows validation tools")
+    baseline = read("evaluations/windows_baseline.json")
+    check(len(set(baseline)) == len(baseline) == 113, "original Windows test inventory mismatch")
     pilot = {"examples/playtest/" + name for name in ("probe.py", "scene.js", "audit.py", "run_pilot.py", "README.md")}
     check(pilot <= set(names) and {"tests/test_quality.py", "tests/test_playtest.py"} <= set(names),
           "missing pilot or regression checks")
@@ -93,7 +99,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.4.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.4.1" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

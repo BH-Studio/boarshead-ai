@@ -1,10 +1,12 @@
-# Optional browser pilot · BH 1.4.0
+# Optional browser pilot · BH 1.4.1
 
 Exercise **input → WebAssembly state → rendered pixels** in Chromium. The fixture runs two synthetic K13 plans in separate temporary Git repositories. It never opens an existing game, contacts Codex, calls a model or grants acceptance. Normal harness installation and tests work without the browser dependencies.
 
 ## Run from the harness distribution
 
-Use a trusted checkout, Python 3.12+, Git, and a private output path outside the repo. Use a temporary environment with the pinned Playwright and Pillow packages. The companion [Three.js r160 build and MIT notice](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0) are included in a full studio clone. In a standalone distribution add `--three FULL_PATH` to point to the same file. The runner checks its SHA-256.
+For Windows release qualification the [Windows validator](../../evaluations/WINDOWS-1.4.1.md) already includes this pilot when called with `--with-browser`. Use the procedure below for a standalone run.
+
+Use a trusted checkout, Python 3.12+, Git, and a private output path outside the repo. Use a temporary environment with the pinned Playwright and Pillow packages. The companion [Three.js r160 build and MIT notice](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0) are included in a full studio clone. In a standalone distribution add `--three FULL_PATH` to point to the same file. The runner converts CRLF to LF in memory, then requires the pinned SHA-256 before copying the approved bytes into the disposable game. It never changes the vendor file.
 
 The following optional setup downloads browser test dependencies into an isolated environment. Skip the downloads if you have already provisioned them. No browser setup runs during harness installation.
 
