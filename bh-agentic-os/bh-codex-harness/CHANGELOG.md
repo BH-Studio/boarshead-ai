@@ -1,5 +1,12 @@
 # Changes
 
+## 1.6.1 · Engine-free patterns and browser gameplay
+
+- Expanded the [pattern guide](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) with Factory, Type Object, Flyweight, Strategy, Decorator, Adapter, MVP and Double Buffer. Added SOLID review questions and tests for lifetime, substitution and display independence. Updated K08, K09 and K12.
+- Added a [C++17 fleet lab](examples/fleet/README.md) and a [Three.js combat lab](examples/combat/README.md) covering input, ship and camera motion, impact, HUD recovery and restart. The Windows browser stage now runs all three labs.
+- Added the [installed browser helper](project-template/Docs/Harness/BROWSER.md) with pinned observations and image evidence. It runs only in a trusted adapter on request. Existing K13 contracts, approval boundaries and role counts are unchanged.
+- Added 23 tests, bringing the inventory to 225. See [qualification](evaluations/GAMEPLAY-1.6.1.md), [upgrade steps](QUICKSTART.md#upgrade-notes), [prompts](PROMPTS.md#verify-gameplay-and-design) and [manual](BH-Codex-Harness-Manual.pdf) pages 81–84.
+
 ## 1.6.0 · Game programming patterns and replay
 
 - Added the [game programming skill](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md), C++ and gameplay references, scoped implementation guidance and candidate review prompts. Updated Project instructions, K08, K09 and K12. K13 remains 1.0.0.

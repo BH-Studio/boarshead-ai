@@ -14,7 +14,7 @@ BH = ROOT / ".bh"
 RUN = BH / "runtime"
 DOC = ROOT / "Docs/BH"
 VERSION = "1.0.0"  # Stable record format.
-DISTRIBUTION = "1.6.0"
+DISTRIBUTION = "1.6.1"
 PROFILES = ("fast", "feature", "milestone", "release")
 
 

@@ -17,11 +17,11 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 
 For gameplay, use K08 and K09. Record any material pattern decision, state owner, timing model and reset rules in the existing knowledge pages. Record the relevant target, known failure and independent case expectations in the existing checks and protected game fixtures. Keep commands, tool paths and executable adapters out of the package. Preserve contract 1.0.0.
 
-For C++ distinguish compiler diagnostics, static analysis and runtime checks. A successful build alone cannot establish a gameplay invariant. In the return, identify the target, tool and case that actually ran and explain any gaps.
+For C++ distinguish compiler diagnostics, static analysis and runtime checks. For a material SOLID decision, name the affected consumer, behavioral guarantee and check that could refute it. A successful build alone cannot establish a gameplay invariant. In the return, identify the target, tool and case that actually ran and explain any gaps.
 
 Before freezing a plan, inspect the local `test-plan FILE` map if needed. Trace each approved criterion to a unit, measured check, prerequisites and target. Record pending human observations separately. Compare a clean control with an independently reset case at the exact boundary. A missing label prompts inspection. Only the runner and measured evidence establish behavior. Protect assertions and fixtures from implementation edits.
 
-For an interactive change, specify which input path, simulation state, tick and visible outcome matter. Keep title-specific runners in the consuming game. The synthetic browser pilot cannot satisfy an actual game requirement. Unlisted traces and screenshots are diagnostic only. Keep detailed captures local.
+For an interactive change, specify which input path, simulation state, tick and visible outcome matter. For Three.js use separate named expectations for input, simulation and rendered output from the same run. Include relevant camera, focus, pointer lock and HUD transitions. Agree on the timeline, independent visual references and permitted tolerances before freezing the plan. Keep title-specific runners in the consuming game. The synthetic browser pilot cannot satisfy an actual game requirement. Unlisted traces and screenshots are diagnostic only. Keep detailed captures local.
 
 At review, ask for separate specification and quality conclusions in the existing evidence field. Require a concrete reproducer or missing proof for a finding. Never treat advisory review as the independently attested decision or a human playtest.
 

@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.0 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -16,6 +16,7 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Playtest, decide and continue | [18–22 · Return](#return-to-chatgpt) | ChatGPT and producer |
 | Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
 | Choose a pattern and challenge the evidence | [26–27 · Engineering](#choose-and-test-a-pattern) | ChatGPT, then read-only Codex |
+| Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
 **Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
 
@@ -375,7 +376,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.0 distribution and the separate
+Check this BH Codex Harness v1.6.1 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview for [project ID]
@@ -428,4 +429,38 @@ Cite the first differing tick, field and values or mark the evidence
 missing. Check C++ ownership, lifetime, reset and tool coverage.
 State which visible or multiplayer effects remain unverified.
 Return findings only. Do not edit, bind, approve or accept work.
+~~~
+
+## Verify gameplay and design
+
+### 28 · Review a portable C++ gameplay change
+
+**Codex, read-only in the game checkout.** Use before accepting a candidate.
+
+~~~text
+Review [candidate and unit] with bh-game-programming-patterns.
+Classify what varies as tuning, algorithm or legal transition.
+Use the relevant SOLID questions to inspect a real caller and
+its dependencies. Show who owns shared definitions and live state.
+What would break if a second match ran without graphics or a HUD?
+Identify a substitute that could violate an existing guarantee.
+For each material risk, name the smallest distinguishing test,
+the evidence present and any missing proof. Avoid speculative
+refactors. Do not edit, approve or change test criteria.
+~~~
+
+### 29 · Investigate a browser gameplay failure
+
+**Codex, read-only.** Supply approved expectations, the pinned build identity and a private evidence location.
+
+~~~text
+Inspect [approved scenario and evidence] for [build and target].
+Identify the first differing checkpoint. Compare trusted input,
+simulation tick and state, camera pose and measured PNG landmarks.
+Check that hiding the visual kept the shot active, the late HUD
+showed current hull, the idle tick added no hit and restart reset
+the match. Distinguish stale or incomplete evidence from a measured
+gameplay failure. Report the smallest reproduction, the likely owner
+and what still needs human playtesting. Do not run a live service,
+edit files or advance the plan.
 ~~~

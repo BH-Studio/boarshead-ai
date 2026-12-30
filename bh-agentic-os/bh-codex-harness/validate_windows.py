@@ -19,9 +19,9 @@ import readiness
 
 DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 BASELINE = 113
-RELEASE_TESTS = 202
+RELEASE_TESTS = 225
 
 
 def save(path, obj):
@@ -136,6 +136,24 @@ def supplemental(name, out):
     return report
 
 
+def combat_valid(data, binary_sha):
+    moving = ("move", "fire", "hidden", "impact", "detach", "attach", "idle")
+    expected = {
+        "clean": [], "repeat": [],
+        "camera": [name + "." + group for name in moving for group in ("camera", "pixels")],
+        "frozen": [name + ".pixels" for name in moving],
+        "lost": [name + "." + group for name in moving[3:] for group in ("state", "pixels")],
+        "stale": ["attach.pixels", "idle.pixels"], "restart": ["restart.state"]
+    }
+    return (data.get("status") == "PASS" and data.get("cases") == expected
+            and data.get("captures_rechecked") is True and data.get("captures") == 63
+            and data.get("model_calls") == 0 and data.get("browser_sha256") == binary_sha
+            and data.get("packages") == readiness.PINS
+            and data.get("client_sha256") == sha(DIST / "examples/combat/client.js")
+            and data.get("driver_sha256") == sha(DIST / "project-template/Tools/BH/browser_check.py")
+            and set(data.get("traces", {})) == set(expected))
+
+
 def browser(out, provision, binary):
     if not provision and not binary:
         return dict(status="BLOCKED", reason="Browser pilot omitted")
@@ -186,7 +204,15 @@ def browser(out, provision, binary):
         if (result["status"] != "PASS" or result["model_calls"] != 0 or result["cases"] != expected
                 or result["browser_sha256"] != info["browser_sha256"] or not result["captures_rechecked"]):
             return dict(status="FAIL", reason="Incomplete flight controls")
+        combat = out / "combat"
+        if command([py, "-B", DIST / "examples/combat/run.py", "--browser", binary, "--out", combat],
+                   out / "combat.log", env=env, timeout=300):
+            return dict(status="FAIL", reason="Combat controls did not complete")
+        battle = json.loads((combat / "summary.json").read_bytes())
+        if not combat_valid(battle, info["browser_sha256"]):
+            return dict(status="FAIL", reason="Incomplete combat controls")
         return dict(status="PASS", flight=result["cases"], version=trace["browser"], packages=info["packages"],
+                    combat=battle["cases"], combat_captures=battle["captures"],
                     digest=info["browser_sha256"], matrix=info["matrix"]["checks"],
                     closure=info["closure"]["phase"], captures_rechecked=True)
 
@@ -260,7 +286,7 @@ def main():
                                   else "BLOCKED", initial=initial))
     verdict = disposition(phases)
     save(out / "summary.json", dict(version=VERSION, phases=phases, verdict=verdict))
-    lines = ["# BH Harness 1.6.0 Windows validation", "", "**" + verdict + "**", "",
+    lines = ["# BH Harness 1.6.1 Windows validation", "", "**" + verdict + "**", "",
              "| Phase | Result | Seconds |", "| --- | --- | --- |"]
     lines.extend(f"| {key} | {row['status']} | {row['seconds']} |" for key, row in phases.items())
     lines += ["", "See summary.json for counts, test-results.csv for test IDs and suite.log for details.",

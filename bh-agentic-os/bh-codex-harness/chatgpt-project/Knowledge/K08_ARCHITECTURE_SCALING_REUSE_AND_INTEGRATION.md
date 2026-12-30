@@ -139,3 +139,11 @@ For a change to gameplay ownership, timing, reuse or performance, use the existi
 Choose the smallest design that preserves the behavior. A cooldown may need only a deadline. Cancellation during several exclusive weapon modes may justify explicit transitions. A replayable input needs identity and order. A HUD can observe a committed event without owning the rule. For a proposed optimization, provide the measured bottleneck and simpler comparison.
 
 Pair each material choice with the failure it addresses and a K09 check. Resolve game design choices in ChatGPT before handoff. Codex uses `bh-game-programming-patterns` to implement or review the approved decision within the assigned scope.
+
+## 14. What varies across instances, actions and hosts?
+
+- **Instances.** A Type Object describes a variant by stable ID. A Factory validates and creates it. Keep live values local. A Flyweight shares immutable data when beneficial. Specify the definition revision for replay.
+- **Actions.** Put tuning in data. Use Strategy for interchangeable algorithms, State for legal transitions over time and Decorator for optional behavior around an operation. Decide eligibility, ordering, ties, stacking and cancellation where relevant.
+- **Hosts.** An Adapter converts host input to intent. The simulation owns decisions. A presenter can translate committed snapshots for a view. Define who can see each value and how a late view catches up. For double buffering, state when readers release a slot and how a slow reader affects publication.
+
+Apply SOLID to the affected boundaries. Identify independent reasons to change, a real extension case, guarantees shared by substitutes, the smallest contract each consumer needs and the direction of dependencies. Keep title decisions in the game and host dependencies outside portable rules.

@@ -1,4 +1,4 @@
-"""Rehearse an offline upgrade from the frozen 1.5.1 distribution in local Git history."""
+"""Rehearse an offline upgrade from the frozen 1.6.0 distribution in local Git history."""
 import io
 import json
 from pathlib import Path
@@ -8,8 +8,8 @@ import tarfile
 import tempfile
 
 DIST = Path(__file__).resolve().parents[1]
-PREVIOUS = "8f36e1da1fce69d5619208815400939c25da878d:bh-agentic-os/bh-codex-harness"
-TREE = "2f5b7353e54d1c85725d124f7f521f24d84cadf9"
+PREVIOUS = "f144b0dbce4b1f6a7791b467c002943af93185c7:bh-agentic-os/bh-codex-harness"
+TREE = "7cee5e739776ab57ff4608d161376df0aa62c541"
 
 
 def require(ok, why):
@@ -53,7 +53,7 @@ def rehearse(old, game):
     subprocess.run(["git", "init", "-q", "-b", "lab"], cwd=game, check=True, timeout=30)
     options = ("--target", game, "--project", "Lab", "--synthetic")
     cli = game / "Tools/BH/bh.py"
-    install(old, "1.5.1")
+    install(old, "1.6.0")
     config = game / ".bh/project.json"
     data = json.loads(config.read_bytes())
     data["protected"].append("PrivateAssets")
@@ -63,27 +63,28 @@ def rehearse(old, game):
     catalog.write_text(json.dumps(json.loads(catalog.read_bytes()), indent=4), encoding="utf8")
     (game / "user.dat").write_bytes(b"\xaf\x00\x01custom data\n")
     before = snapshot()
-    preview = install(DIST, "1.6.0")
+    preview = install(DIST, "1.6.1")
     after = snapshot()
     require({".agents/skills/bh-game-programming-patterns/SKILL.md",
-             "Tools/BH/gameplay.py", "Tools/BH/cpp_quality.py"} <= after.keys(),
-            "Missing installed 1.6 components")
+             "Tools/BH/gameplay.py", "Tools/BH/cpp_quality.py",
+             "Tools/BH/browser_check.py", "Docs/Harness/BROWSER.md"} <= after.keys(),
+            "Missing installed 1.6.1 components")
     require(all(before[f] == after[f] for f in (".bh/project.json", ".bh/modules.json", "user.dat")),
             "User changes lost")
     run(cli, "validate", old / "examples/lab/package.json")
     installer = DIST / "install.py"
     require(not json.loads(run(installer, "preview", *options))["changes"], "Non-idempotent update")
     run(installer, "rollback", "--target", game, "--confirm", preview["token"])
-    require(run(cli, "--version") == "1.5.1" and snapshot() == before, "Incomplete rollback")
+    require(run(cli, "--version") == "1.6.0" and snapshot() == before, "Incomplete rollback")
     return dict(status="PASS", changed=len(preview["changes"]), restored=len(before))
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="bh-upgrade-") as tmp:
-        previous = Path(tmp) / "v151"
+        previous = Path(tmp) / "v160"
         try:
             restore_distribution(previous)
         except (FileNotFoundError, subprocess.CalledProcessError):
-            print(json.dumps(dict(status="BLOCKED", reason="Local 1.5.1 history or Git unavailable")))
+            print(json.dumps(dict(status="BLOCKED", reason="Local 1.6.0 history or Git unavailable")))
             sys.exit(2)
         print(json.dumps(rehearse(previous, Path(tmp) / "Game")))

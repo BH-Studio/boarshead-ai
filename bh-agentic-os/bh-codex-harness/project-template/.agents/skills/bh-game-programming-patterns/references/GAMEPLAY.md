@@ -18,6 +18,13 @@ These are independent trials. Running all three shots in one session might resta
 
 For generated scenarios, count how often the precondition for **each** assertion occurs. A thousand idle ticks exercise zero shots. Use independently known valid attempts to test firing, so the implementation cannot define its own success population. Require the approved minimum for each case. Save the failing seed, smallest reproducible ordered input sequence and first divergent tick. Check a deliberate defect on an authorized disposable copy and compare with a clean control.
 
+## Ownership and presentation
+
+- **Match lifetime.** Assemble the clock, random streams and subscriptions per match. Avoid mutable process-wide singletons and global event buses. Start two worlds, reset and destroy one, then verify the other's state and callback counts.
+- **Authority.** Follow a request through acceptance to its committed effect. A rejected request must leave the protected value unchanged. Retry a committed command with the same identity and check exactly one effect. Release subscriptions on teardown.
+- **Presenter.** Use a read-only snapshot for persistent values. On late attachment, display the latest permitted state without replaying transient effects. Compare with headless execution. Hiding or recycling a tracer must leave its simulation projectile active until the rules resolve it.
+- **Adapter.** Keep Three.js, browser events and transport objects in the host. Translate controls to game actions. Match input order and tick to the simulation trace, camera pose, visible landmark and HUD in [browser evidence](../../../../Docs/Harness/BROWSER.md). Check movement independently of camera motion. Freeze rendering on a disposable build and require the visual check to fail while the simulation advances.
+
 ## Clock, replay and host
 
 - Map devices to actions. Sample held controls per tick, preserve ordered press and release edges, and consume one-shot actions once even when several simulation steps occur within a frame.
@@ -34,7 +41,8 @@ Start with the current workload and a measured bottleneck. Preserve a simple com
 | --- | --- |
 | Pool for allocation churn | With capacity one, acquire A, release twice, acquire B, then try C. Reject repeated release, deny C under a fixed limit, reset reused fields and prevent a stale A from releasing B. |
 | Spatial partition for expensive queries | Compare with a full scan across cell boundaries, moves and despawns. Check missing, duplicate and equally distant results. |
-| Cached derived data with a dirty flag | Compare against recomputation after each mutation, reload and reset. |
+| Cached derived data with a dirty flag | Compare against recomputation after each mutation, reload and reset. Track revisions per independent reader so one cannot clear another's pending change. |
+| Double Buffer for snapshot publication | Start with a copied snapshot. If profiling justifies reuse, specify synchronization, reader release and the policy when both slots are busy. Stall a reader and attempt two publications. Check the busy policy, retained bytes and next complete tick after release. |
 | Contiguous storage or an entity component system (ECS) | Compare equal entity populations, updates and removals against the simpler container. Preserve event order and valid handles. |
 
 Record hardware, build, renderer, workload, warm-up, sample count, units and before/after distributions. Separate cold startup from steady frames, simulation ticks from rendering and simulated from rendered players. Report peak memory and growth after repeated restarts. Use project-approved budgets. A faster result with different behavior fails the comparison.

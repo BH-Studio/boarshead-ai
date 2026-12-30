@@ -73,7 +73,7 @@ def drive(page, steps, request, *, advance, read):
     frames, images, held = [], {}, []
     size = 0
     try:
-        for step in steps:
+        for step in deepcopy(steps):
             for op, value in step["actions"]:
                 if op == "step":
                     advance(value)
@@ -130,7 +130,7 @@ def evaluate(steps, request, raw, images, pixels):
         require(size <= 48 * 1024**2 and digest(image) == row["sha256"], "changed browser capture")
         visual = pixels(image)
         _values(visual)
-        measures[name] = visual
+        measures[name] = dict(visual)
         actual = dict(row["sample"], pixels=visual)
         for group in GROUPS:
             require(set(step[group]) == set(actual[group]), "incomplete observation fields")
@@ -142,7 +142,12 @@ def evaluate(steps, request, raw, images, pixels):
 def publish(steps, request, receipt, build, raw, images, pixels):
     """Call after owned shutdown. Preserve measured failures as well as successful frames."""
     outcome = evaluate(steps, request, raw, images, pixels)
+    issued = targets.challenge(build, request["mode"], request["capabilities"])
+    issued["session"] = request["session"]
+    require(digest(issued) == digest(request) and re.fullmatch("[a-f0-9]{32}", request["session"]),
+            "stale browser challenge")
     folder = safe(Path(os.environ["BH_RUN"]))
+    require(folder / "result" == Path(os.environ["BH_RESULT"]), "wrong evidence folder")
     require(digest(receipt) == digest(dict(request, cleaned=True, report_sha256=digest(raw))),
             "unconfirmed browser cleanup or wrong report")
     for name, data in images.items():
