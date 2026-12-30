@@ -21,7 +21,9 @@ $env:PLAYWRIGHT_BROWSERS_PATH = "$lab-browsers"
 & $py -m playwright install chromium
 if ($LASTEXITCODE -ne 0) { throw 'Browser installation failed' }
 $browser = & $py -c "from playwright.sync_api import sync_playwright as p
-with p() as driver: print(driver.chromium.executable_path)"
+with p() as driver:
+    driver.request.new_context().dispose()
+    print(driver.chromium.executable_path)"
 if ($LASTEXITCODE -ne 0) { throw 'Browser path unavailable' }
 ~~~
 

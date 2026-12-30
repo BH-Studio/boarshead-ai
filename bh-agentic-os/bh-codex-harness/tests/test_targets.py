@@ -89,6 +89,9 @@ class Multiplayer(unittest.TestCase):
 
     def test_remote_observation_and_convergence_required(self):
         data, *args = fixture.exchange(5)
+        data["events"][1]["source"] = "client"
+        self.assertIn("one-damage", targets.authority(data, *args).failed)
+        data["events"][1]["source"] = "server"
         data["events"][2]["peer"] = "pilot0"
         data["snapshots"]["pilot4"] = 100
         outcome = targets.authority(data, *args)
@@ -99,6 +102,7 @@ class Multiplayer(unittest.TestCase):
 class Performance(unittest.TestCase):
     def test_warmup_and_nearest_rank(self):
         data, profile, limits = fixture.workload("load")
+        self.assertEqual(profile["workload"], "snapshot-20")
         for i, row in enumerate(data["samples"]):
             row["frame_us"] = 99999 if i < 5 else (i - 4) * 100
         result = targets.performance(data, profile, limits)

@@ -52,6 +52,7 @@ def challenge(build, mode, capabilities):
 def publish(request, receipt, build, raw, outcome):
     """Publish after owned cleanup. The host must echo measured identity and report digest."""
     require(isinstance(raw, bytes) and 0 < len(raw) <= FILE_LIMIT, "report size")
+    require(isinstance(outcome, Outcome), "expected a complete outcome")
     issued = challenge(build, request["mode"], request["capabilities"])
     issued["session"] = request["session"]
     require(re.fullmatch("[a-f0-9]{32}", request["session"]) and digest(issued) == digest(request)
@@ -169,12 +170,16 @@ def authority(trace, roster, match, command, damage):
     events = trace["events"]
     require(isinstance(events, list) and 1 <= len(events) <= 256, "invalid event list")
     for e in events:
-        require(set(e) == {"event", "peer", "session", "command", "hp"} and e["command"] == command
+        require(set(e) == {"event", "peer", "session", "command", "hp", "source"} and e["command"] == command
+                and e["source"] in ("client", "server")
                 and e["peer"] in ids and e["event"] in ("fire", "damage", "observe", "reconnect", "duplicate")
                 and integer(e["hp"]) <= 100, "invalid event")
     after = 100 - damage
+
     def event(kind, peer, life, sid=None):
-        return dict(event=kind, peer=peer, session=sid or initial[peer], command=command, hp=life)
+        return dict(event=kind, peer=peer, session=sid or initial[peer], command=command, hp=life,
+                    source="server" if kind in ("damage", "duplicate") else "client")
+
     baseline = [event("fire", shooter, 100), event("damage", target, after),
                 event("observe", target, after), event("reconnect", shooter, after, renewed),
                 event("duplicate", shooter, after, renewed)]
@@ -201,7 +206,7 @@ def performance(report, profile, limits):
             "unknown profile")
     if source == "gpu":
         require(report["hardware_accelerated"] is True and not re.search(
-            r"swiftshader|software|llvmpipe|warp|basic render|softpipe", profile["renderer"], re.I),
+            r"swiftshader|software|llvmpipe|warp|basic render|softpipe|^unknown$|^none$", profile["renderer"], re.I),
             "hardware rendering unproven")
     cols = ("frame_us", "tick_us", "latency_us", "memory_kib", "divergence")
     rows = report["samples"]

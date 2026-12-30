@@ -41,7 +41,7 @@
     "Docs/Harness/QUALITY.md": "8d6bafafa7c8d6a6f75b332260291306dbc28ddc9b532fa1c961bf16396ecdaf",
     "Docs/Harness/RUNNERS.md": "51589314e80ee5b2fd77e3d7cd365b1543093efaa7249d94358deb6ae50d0e88",
     "Docs/Harness/SECURITY.md": "d690ec519ecda8f79ec74f9d7b8f0a653080611d4e42d8879b065a0c1b9254c8",
-    "Docs/Harness/TARGETS.md": "2afb4b3758ca56e687973a093c7fafa14933b27d9cc7cd300b837a44d608b07f",
+    "Docs/Harness/TARGETS.md": "5fcd067f6d07dae1d3ae952df2451d8b54c273d7d57e02ba62cc7d4fb0d7659f",
     "Docs/Harness/USAGE.md": "ffa6460ba82143064737a7b5de52ba1922fed5f30869f515478b8b3c2a48b54b",
     "Docs/Harness/WORKER.md": "3580e2dc20418a6e2585115307ca8244b720bbc6aca04ce6430c15ceef4f324c",
     "Tools/BH/Invoke-BH.ps1": "7c6ef85e5f2c9fed9cb90f61f1d89864e32e6488bc239d75d62cf26e8008f69b",
@@ -57,7 +57,7 @@
     "Tools/BH/rules.py": "43f3ba6b856d4ceb5101dd854081d25c1487b578c1df5ef001c23a2baef8fd38",
     "Tools/BH/runners.py": "8edc560ac0c80283b0861d5fb4ac453141366ad617458abe951da63142446d0b",
     "Tools/BH/security.py": "2bc73da89b6ce497376745cfad897c545e1966bc34484e3b3758970eec3a5c83",
-    "Tools/BH/targets.py": "97ae617550f39859c04f8dc3f3ac584da3ab33b8b3da791e5084de39129928cf",
+    "Tools/BH/targets.py": "640bbe0fa9e3f6339f213457312f38e3243c1071933430a74716a7649ebe28ed",
     "Tools/BH/testplan.py": "8bd99e56e303a55ef2853870cf3946a1648473702a8fc813999fae71f95ecc96",
     "Tools/BH/workflow.py": "dfa65c1aca94f6a990b9f2f6f42bfbed1b6aa4e7e102abe79f1c9d878209b138"
   }

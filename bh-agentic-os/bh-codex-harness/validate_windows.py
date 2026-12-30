@@ -156,7 +156,7 @@ def browser(out, provision, binary):
                        out / "chromium.log", env=env, timeout=360):
                 return dict(status="BLOCKED", reason="Chromium installation unavailable")
             script = ("from playwright.sync_api import sync_playwright\n"
-                      "with sync_playwright() as driver: print(driver.chromium.executable_path)")
+                      "with sync_playwright() as driver:\n    driver.request.new_context().dispose()\n    print(driver.chromium.executable_path)")
             binary = Path(subprocess.check_output([py, "-I", "-X", "utf8", "-c", script],
                           stderr=subprocess.DEVNULL, env=env, timeout=30).decode("utf8").strip())
         check = out / "browser-readiness.json"

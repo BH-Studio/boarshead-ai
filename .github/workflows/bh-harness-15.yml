@@ -29,25 +29,108 @@ jobs:
           git ls-files --eol bh-agentic-os/bh-codex-harness/project-template/.bh/modules.json bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0/three.min.js
           python -B -c "import sys, os; print(sys.version); assert os.name=='nt' and sys.version_info >= (3,12) and __debug__"
           $PSVersionTable.PSVersion.ToString()
-      - name: Resolve native and WebAssembly compiler prerequisites
+      - name: Pin the PowerShell 7.7.1 Windows release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'pwsh.zip'
+          $tools = Join-Path $env:RUNNER_TEMP 'pwsh771'
+          Invoke-WebRequest 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip' -OutFile $zip -TimeoutSec 120
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48') { throw 'Unexpected download digest' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $tools
+          $tools >> $env:GITHUB_PATH
+      - name: Verify the PowerShell selected by Python
+        shell: pwsh
+        run: |
+          python -B -c "import subprocess,sys; v=subprocess.check_output(['pwsh','-NoProfile','-NonInteractive','-Command','`$PSVersionTable.PSVersion.ToString()'],text=True).strip(); print('Test PowerShell', v); sys.exit(v!='7.7.1')"
+      - name: Native Windows and WebAssembly comparison
         working-directory: bh-agentic-os/bh-codex-harness
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
-          $PSNativeCommandUseErrorActionPreference = $false
-          Get-Command clang++, wasm-ld, g++, node | Format-Table -Property Name,Source
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
           clang++ --version
-          wasm-ld --version
-          clang++ --print-targets | Select-String 'wasm'
           node -v
-          python -B examples/parity/run.py --out "$env:RUNNER_TEMP/default-compiler"
-          $initial = $LASTEXITCODE
-          Get-Content -Raw "$env:RUNNER_TEMP/default-compiler/summary.json"
-          if ($initial) {
-            python -B examples/parity/run.py --out "$env:RUNNER_TEMP/gcc" --native-cxx g++
-            Get-Content -Raw "$env:RUNNER_TEMP/gcc/summary.json"
+          wasm-ld --version
+          python -B examples/parity/run.py --out "$env:RUNNER_TEMP/portable"
+          Get-Content -Raw "$env:RUNNER_TEMP/portable/summary.json"
+          python -B examples/parity/timing.py --out "$env:RUNNER_TEMP/replay-timing" --native-cxx g++
+          Get-Content -Raw "$env:RUNNER_TEMP/replay-timing/summary.json"
+          python -B examples/targets/run.py --out "$env:RUNNER_TEMP/target-lab"
+      - name: Release, regression, upgrade, process control and browser checks
+        if: always()
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = Join-Path $env:RUNNER_TEMP 'bh-win-check'
+          python -B -u validate_windows.py --with-browser --out $out
+          $status = $LASTEXITCODE
+          if (Test-Path "$out/test-results.csv") {
+            $tests = Import-Csv "$out/test-results.csv"
+            $tests | Where-Object { $_.test -match 'powershell|relay|rollback|symlink|linked_inputs' } | Format-Table
           }
-          python -B examples/parity/timing.py --out "$env:RUNNER_TEMP/timing"
-          Get-Content -Raw "$env:RUNNER_TEMP/timing/summary.json"
-          if ($initial) { exit $initial }
-          exit $LASTEXITCODE
+          if (Test-Path "$out/browser/summary.json") {
+            $summary = Get-Content -Raw "$out/browser/summary.json" | ConvertFrom-Json
+            $trace = Get-Content -Raw "$out/browser/closure/runs/$($summary.closure.receipts[-1])/WebClean/trace.json" | ConvertFrom-Json
+            Write-Output ("Fixture renderer " + ($trace.gpu | ConvertTo-Json -Compress))
+          }
+          if (Test-Path "$out/evidence-manifest.json") {
+            Write-Output ("Manifest SHA256 " + (Get-FileHash "$out/evidence-manifest.json").Hash)
+          }
+          if ($status) {
+            if (Test-Path "$out/suite.log") {
+              Select-String -Path "$out/suite.log" -Pattern '^FAIL:|^ERROR:|^Ran |^FAILED|^AssertionError|^\w+Error:' | ForEach-Object { $_.Line.Substring(0,[Math]::Min(190,$_.Line.Length)) }
+            }
+            if (Test-Path "$out/flight.log") { Get-Content "$out/flight.log" -Tail 12 }
+            if (Test-Path "$out/browser.log") { Get-Content "$out/browser.log" -Tail 8 }
+            if (Test-Path "$out/upgrade_check.json") { Get-Content "$out/upgrade_check.json" -Tail 8 }
+          }
+          git status --porcelain
+          exit $status
+  pilots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Isolate the two pilot directories and pinned dependency
+        run: |
+          git init -q .
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin "$GITHUB_SHA"
+          git checkout --detach -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          python3 -V
+          clang++ --version
+          node -v
+          if ! command -v wasm-ld; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq lld
+          fi
+          wasm-ld --version
+      - name: Parity and mutation control
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          python3 -B examples/parity/run.py --out "$RUNNER_TEMP/portable"
+          cat "$RUNNER_TEMP/portable/summary.json"
+          python3 -B examples/parity/timing.py --out "$RUNNER_TEMP/timing"
+          cat "$RUNNER_TEMP/timing/summary.json"
+          python3 -B examples/targets/run.py --out "$RUNNER_TEMP/targets"
+          python3 -B verify_release.py
+          python3 -B -m unittest discover -s tests -p 'test_targets.py'
+      - name: Flight browser controls
+        if: always()
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"
+          python -I -m pip install --only-binary=:all: --disable-pip-version-check -q playwright==1.62.0 Pillow==13.0.0
+          python -I -m playwright install chromium --no-shell
+          BIN=$(python -I -c $'from playwright.sync_api import sync_playwright\nwith sync_playwright() as driver:\n    driver.request.new_context().dispose()\n    print(driver.chromium.executable_path)')
+          python -B examples/flight/run.py --out "$RUNNER_TEMP/flight" --browser "$BIN"
+          head -c 1900 "$RUNNER_TEMP/flight/summary.json"
+          git status --porcelain

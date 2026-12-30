@@ -13,6 +13,7 @@ Example of the core of a game-owned bridge. The project provides `run_owned_play
 
 ~~~python
 import sys
+from copy import deepcopy
 from pathlib import Path
 sys.path.insert(0, str(Path("Tools/BH").resolve()))
 import targets
@@ -21,7 +22,6 @@ def verify_player(run_owned_player):
     build = Path("Tools/Tests/Play/player.inventory")
     request = targets.challenge(build, "unity-player", ["nunit3"])
     # Send a copy. Keep the original challenge separate from the response.
-    from copy import deepcopy
     raw, receipt = run_owned_player(deepcopy(request))
     outcome = targets.engine("unity", raw, ["Flight.Brake", "Flight.Roll"])
     return targets.publish(request, receipt, build, raw, outcome)
@@ -40,7 +40,7 @@ python -B Tools/BH/bh.py bind PlayerCheck python --input Tools/Tests/Play/adapte
 - **Unity** — Pass UTF-8 NUnit 3 XML bytes to `engine("unity", raw, expected)`. Use a test-run with total, passed, failed, skipped, inconclusive and result. Each test-case needs its exact fullname, Passed or Failed, and one failure element for a failing assertion. A DTD, skipped, inconclusive, duplicate, unexpected, missing or inconsistent case stops conversion. Run Play Mode and built players separately.
 - **Unreal** — Pass UTF-8 Automation JSON to `engine("unreal", raw, expected)`. Use tests with fullTestPath, state (Success or Fail), warnings and errors. Include succeeded, succeededWithWarnings, failed, inProcess and notRun totals. This strict subset rejects warnings. Review a version-specific conversion before admitting different exports.
 - **Play In Editor** — `pie(data, quality)` checks forward, right, up, yaw, pitch and roll with signs −1 and +1. For each sample record axis, sign, signed delta, start_us, end_us, epoch_before, epoch_after and warped. Record click_source as pointer, hud_activated and active_quality. Use measured simulation time. Start over after a warp or respawn. Collect packaged or multi-process evidence separately.
-- **Authority** — `authority(trace, roster, match, command, damage)` checks one shot against a target starting at 100 health. Supply the ordered peer map with shooter first and target second. Values identify simulated, rendered or headless peers. Require two to twenty distinct identities and sessions, one authoritative damage event, a remote observation, a fresh shooter session, a duplicate retry and convergence of every snapshot. Preserve evidence of the server origin separately. A relay or client log cannot establish authority.
+- **Authority** — `authority(trace, roster, match, command, damage)` checks one shot against a target starting at 100 health. Supply the ordered peer map with shooter first and target second. Values identify simulated, rendered or headless peers. Require two to twenty distinct identities and sessions, one authoritative damage event, a remote observation, a fresh shooter session, a duplicate retry and convergence of every snapshot. Mark the source of damage and duplicate rejection as server, the other events as client. Preserve evidence of the server origin separately. A relay or client log cannot establish authority.
 - **Performance** — `performance(report, profile, limits)` compares the actual profile to the pinned one. Bind build digest, hardware, renderer, quality, seed, workload, warmup, samples, mode (load, impairment or clean) and source (fixture, cpu or gpu). Log ordered zero-based samples with index, frame_us, tick_us, latency_us, memory_kib and divergence. Supply sorted impaired_indices relative to the measured window and hardware_accelerated for GPU claims. Verify actual hardware independently. Require frame_us_p95, tick_us_p95, latency_us_p95, memory_peak_kib and peak_divergence limits. Impairment also requires recovery_ticks. The helper reports nearest-rank p50, p95 and p99 after warm-up. Recovery is counted from the last impaired tick until all remaining samples have converged. Repeat the clean workload before accepting a recovery claim.
 
 These are strict, narrow contracts. Use the distribution's examples/targets/run.py as a field reference. Keep fixtures, model-based evaluations, long soaks, performance sweeps and live multiplayer runs separate from normal chats.

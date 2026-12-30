@@ -50,19 +50,20 @@ def exchange(count, broken=False):
                 events=[], snapshots=dict.fromkeys(peers, 100), closed=False)
     hp, seen = 100, set()
 
-    def record(event, peer):
-        data["events"].append(dict(event=event, peer=peer, session=sessions[peer], command=shot, hp=hp))
+    def record(event, peer, source="client"):
+        data["events"].append(dict(event=event, peer=peer, session=sessions[peer], command=shot, hp=hp,
+                                   source=source))
 
     def submit():
         nonlocal hp
         key = (match, sessions["pilot0"] if broken else "pilot0", shot)
         if key in seen:
-            record("duplicate", "pilot0")
+            record("duplicate", "pilot0", "server")
             return
         seen.add(key)
         record("fire", "pilot0")
         hp -= damage
-        record("damage", "pilot1")
+        record("damage", "pilot1", "server")
         for peer in peers:
             data["snapshots"][peer] = hp
         record("observe", "pilot1")
@@ -78,17 +79,21 @@ def exchange(count, broken=False):
 
 def workload(mode):
     """A virtual tick queue. Delay selected snapshots, discard stale arrivals, repeat clean."""
+    fanout = 20 if mode == "load" else 2
     profile = dict(build=sha(Path(__file__)), hardware="virtual-queue", renderer="none", quality="fixed",
-                   workload="snapshot", warmup=5, samples=100, mode=mode, seed=21, source="fixture")
+                   workload=f"snapshot-{fanout}", warmup=5, samples=100, mode=mode, seed=21, source="fixture")
     rng = random.Random(profile["seed"])
-    rows, queue, latest = [], {}, -1
+    rows, queue, latest = [], {}, [-1] * fanout
     faults = [20, 21, 22, 72] if mode == "impairment" else []
     for index in range(profile["warmup"] + profile["samples"]):
         delay = 3 if index - profile["warmup"] in faults else 0
-        queue.setdefault(index + delay, []).append(index)
-        latest = max([latest, *queue.pop(index, [])])
-        rows.append(dict(index=index, frame_us=12000+rng.randrange(2000), tick_us=4000+rng.randrange(800),
-                         latency_us=10000+delay*16667, memory_kib=32768, divergence=index-latest))
+        for peer in range(fanout):
+            queue.setdefault(index + delay, []).append((peer, index))
+        for peer, sequence in queue.pop(index, []):
+            latest[peer] = max(latest[peer], sequence)
+        rows.append(dict(index=index, frame_us=12000+fanout*50+rng.randrange(2000),
+                         tick_us=4000+fanout*25+rng.randrange(800),
+                         latency_us=10000+delay*16667, memory_kib=32768+fanout*64, divergence=index-min(latest)))
     return dict(profile=profile.copy(), samples=rows, impaired_indices=faults), profile, (
         dict(LIMITS, recovery_ticks=2) if faults else LIMITS.copy())
 
