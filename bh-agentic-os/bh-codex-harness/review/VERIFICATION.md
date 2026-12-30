@@ -1,5 +1,42 @@
 # Release assurance
 
+## 1.5.0 · Cross-target validation
+
+**December 29, 2026 · GO for the harness and its documented test fixtures.** The [Windows and Linux runs](https://github.com/BH-Studio/boarshead-ai/actions/runs/52703555946) passed the [validation plan](../evaluations/TARGETS-1.5.md) for the available targets. Both jobs checked out [candidate 81e312ac](https://github.com/BH-Studio/boarshead-ai/commit/81e312acb3ca06fe8f30eaff79662a8e269cd493) with harness tree `6eee354c01364cd6ed8dd2c960f1a4b5c1409e51`. The published harness differs from that tree only in this report.
+
+| Scope | Result |
+| --- | --- |
+| V1 · Native Windows | Windows Server 2025, Python 3.12.10, PowerShell 7.7.1, Git 2.56.1, CRLF checkout. **155 passed, 0 failed, 0 skipped** in 183.515 seconds. The [inventory](../evaluations/release_tests.json) retains all 126 cases from 1.4.1 and adds 29. All five PowerShell and loopback relay cases ran. |
+| V1 · Linux | Local Python 3.12.16, Git 2.56.1. **150 passed, 0 failed, 5 skipped** in 232.048 seconds. The five skips require PowerShell. The Ubuntu job separately ran all 16 adapter tests and the compiled and browser pilots. |
+| V1 · Upgrade | Upgrading 1.4.1 to 1.5.0 changed 7 managed files, retained project customizations, validated the older K13 package and produced a clean second preview. Rollback restored all 57 original files byte for byte. Separate LF and CRLF checkouts passed the verifier, two rollback tests and six browser-input tests each. |
+| V1 · Cleanup | Timeout and Job Object closure each left zero of three owned processes alive and spared the unrelated control. Handles 143 before and 143 after 20 cycles. File symlink, hard-link and junction checks passed. GitHub cleaned up one Visual Studio helper (vctip) at job teardown, outside the test process controls. |
+| V2 · [Portable replay](../examples/parity/README.md) | Windows (Clang 20.1.8, Node 22.24.0) and Ubuntu (Clang 18.1.3, Node 22.23.5) each ran two native and two Wasm clean sessions plus the Wasm mutant. Seed 21, 11 ticks. Every clean state and consumed input matched the independent reference. The final state was `[11,4,1,20]`. The mutant alone refused the legal shot at tick 10 and ended at `[11,4,2,10]`. |
+| V3 · [Flight](../examples/flight/README.md) | Browser-driven focus loss, blur release, lock, release and reacquisition passed. Clean roll and reversal matched the basis vectors, quaternion and visible marker. The pilot detected stuck thrust, reversed roll and frozen rendering. Both hosts rechecked five traces and 15 PNGs apiece after closure. |
+| V3 · [Original browser pilot](../examples/playtest/README.md) | On Windows the clean controls passed. The late, frozen and stuck cases failed at the expected assertions and blocked the dependent case. A fresh clean candidate reached REVIEW. Replacing or removing a final capture stopped progression. Both browser pilots used Chromium 151.0.7922.34, Playwright 1.62.0, Pillow 13.0.0 and SwiftShader. |
+| V4 · [Engine reports](../examples/targets/README.md) | Synthetic Unity NUnit and Unreal Automation exports matched the exact expected cases. Both failing reports identified Flight.Roll. The six-axis fixture caught a reversed positive roll. In an installed disposable project, changed evidence stopped return and a stale session stopped repair. |
+| V5 · Authority | The exercise correlated the shot, one server damage event, remote observation, new connection and duplicate retry. Two, five and twenty simulated peers converged at 90 health. The regression suite also covered four. The faulty session key applied damage twice, leaving 80. The check failed deduplication, single damage and convergence. |
+| V6 · Workload | All 15 offline controls had the intended outcomes, including five specific failures. The artificial load p95 of 14,890 µs passed 16,667 µs and failed 11,000 µs. Four delayed snapshots in a separate two-peer fixture caused up to three ticks of divergence and recovery in one tick after the last delay. Clean and repeated records matched byte for byte. |
+| V7 · Distribution | 161 files, 58 installable. Both copies of K13 remain at 1.0.0. The [74-page manual](../BH-Codex-Harness-Manual.pdf) rendered throughout. 90 bookmarks, 356 internal links and 83 repository links verified. Pages 69–74 cover this release. |
+
+### Measured native replay time
+
+Each [timing control](../examples/parity/timing.py) used three warm-ups and 20 measurements of the complete native 11-tick process including executable hashing, startup, replay and shutdown. Both measured p95 values passed the one-second control and failed the deliberately unrealistic one-microsecond control. Values below are milliseconds, rounded to three decimals. The nearest-rank p99 is the maximum sample here.
+
+| Hosted runner | Reported CPU | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: |
+| Windows, GCC | AMD EPYC 9V74 80-Core Processor | 6.951 | 7.269 | 7.334 |
+| Ubuntu, Clang | AMD EPYC 9V74 80-Core Processor | 1.154 | 1.183 | 1.204 |
+
+The runners reported the same CPU model but used different operating systems and compilers. These values test the budget logic and include launch overhead. Do not infer platform rankings, game frame rates, GPU performance or real network latency. A supplemental native exercise on Linux used 64 fresh sessions covering idle, held fire, alternating movement and mixed input across four seeds and lengths of 1, 10, 11 and 128 ticks. All 2,400 steps matched the independent reference.
+
+### Scope and retained evidence
+
+The [first combined run](https://github.com/BH-Studio/boarshead-ai/actions/runs/52703096151) held promotion when the Windows C++ standard library required Clang 22 but the hosted compiler was Clang 20. The host needed only the C runtime. It now uses those headers directly. A [focused rerun](https://github.com/BH-Studio/boarshead-ai/actions/runs/52703331139) and the complete qualification then passed.
+
+The final Windows validator rechecked 127 evidence files. Manifest SHA-256 `bc982f10db5b2050a72483c440f3ee6d307c100dd3121cd332bebb45af93122d`. The run logs contain the summaries. Private captures were temporary on the hosted machines. No workflow was installed on the default branch.
+
+These results cover disposable fixtures and the named runners. No workstation certification, unmodified game build, physical input, running Unity editor or player, Unreal editor or packaged game, live Nakama match or hardware GPU measurement was attempted. The next field test needs a reviewed real build, an authorized disposable server for multiplayer and independent evidence per target. No live model probe, token study or AI quality comparison ran.
+
 ## 1.4.1 · Windows validation
 
 **December 29, 2026 · GO on hosted Windows.** The [native Windows run](https://github.com/BH-Studio/boarshead-ai/actions/runs/52700684384) passed all seven stages of the [validation plan](../evaluations/WINDOWS-1.4.1.md). All **126 tests passed** in 177.531 seconds, with zero failures, errors or skips. The validator matched all 113 original test IDs and counted the 13 additions separately.

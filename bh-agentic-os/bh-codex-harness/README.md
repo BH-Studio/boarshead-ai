@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.4.1 · Windows validation and rollback tests**
+**Version 1.5.0 · Cross-target validation**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -8,7 +8,14 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 [Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
-## What's new in 1.4.1
+## What's new in 1.5.0
+
+- Run the [portable replay](examples/parity/README.md). Compile one original C++17 fixture to native and WebAssembly. Compare exact state and consumed actions against an independent reference. Require the seeded cooldown defect to fail. Use the optional CPU timing control separately.
+- Test [Three.js flight controls](examples/flight/README.md) with browser focus, pointer lock, orientation and visible roll. Both browser pilots run in the on-demand Windows validator.
+- Use [installed target helpers](project-template/Docs/Harness/TARGETS.md) to check engine reports, correlate damage across reconnects and evaluate sample budgets. The [offline lab](examples/targets/README.md) runs 15 controls without game services.
+- Check the [validation plan](evaluations/TARGETS-1.5.md) and [results](review/VERIFICATION.md) before interpreting a pass. The compiler fixtures and browser dependencies stay outside the game overlay. No new startup work, model route or contract revision.
+
+## Windows validation from 1.4.1
 
 - Inspect Windows capabilities locally with `python -B readiness.py`. The [readiness checker](readiness.py) runs only when requested.
 - Rehearse a release with `python -B validate_windows.py --with-browser`. This command downloads temporary browser dependencies. Read the [Windows runbook](evaluations/WINDOWS-1.4.1.md) for offline options and the [test report](review/VERIFICATION.md) for the scope verified.
@@ -27,7 +34,7 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 - [Plan tests](project-template/Docs/Harness/QUALITY.md) with `python -B Tools/BH/bh.py test-plan FILE`. Inspect requirements, dependencies and missing boundary labels locally. Use `--json` for a reusable map. The command never executes a check or starts Codex.
 - The existing reviewer examines specification compliance and implementation quality separately. It looks for a concrete failure that could survive the current tests. The worker brief, model routing and approval rules are unchanged.
 - [Try the Three.js and WebAssembly pilot](examples/playtest/README.md) on a disposable fixture. It tests keyboard input, simulation, pixels and an exact cooldown boundary. The separate image audit is diagnostic. No browser dependency is installed with a game.
-- Live Raven token measurements are deferred. Keep the [original benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) unchanged. This release makes no comparative token claim.
+- Live token measurements are deferred. Keep the [original benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) unchanged. This release makes no comparative token claim.
 
 ## Installation checks retained from 1.2.1
 
@@ -41,7 +48,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. If upgrading from before 1.4, refresh the ChatGPT Project instructions and K12 handoff guide. The K13 format stays at 1.0.0.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. When upgrading to 1.5, refresh the ChatGPT Project instructions, K12 and the multiplayer supplement K14. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 

@@ -1,6 +1,6 @@
 # Integrating a game with Nakama
 
-This is the Nakama supplement for BH Codex Harness 1.4.1. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
+This is the Nakama supplement for BH Codex Harness 1.5.0. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
 
 ## 1. Prepare the two workspaces
 
@@ -14,7 +14,7 @@ python -B Tools/BH/bh.py preflight
 python -B Tools/BH/bh.py inventory
 ~~~
 
-Expect CLI 1.4.1 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
+Expect CLI 1.5.0 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
 
 ## 2. Design one authority per mode
 
@@ -121,3 +121,5 @@ Run the game-specific checks through verified local bindings. Use two real game 
 > Read the published candidate and approved Nakama profile at these exact GitHub locators. Compare each proof topic to the corresponding test implementation and receipt. Identify which platform, service, simulation and player experience were actually exercised. Separate mock, transport and game evidence. Check authority, recovery, duplicate results and unresolved risks. Recommend accept, revise, defer or reject. Leave the acceptance decision to me.
 
 Return the candidate, evidence matrix, deployment and rollback limitations, human criteria and open decisions through the game's usual GitHub return. Do not attach raw account records or credential-bearing logs. Confirm teardown, private data disposal and unresolved production obligations separately.
+
+For scoped match traces see [target validation](TARGETS.md). Require a disposable environment and independently verified server origin before making a provider claim.

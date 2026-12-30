@@ -1,4 +1,4 @@
-# Optional browser pilot · BH 1.4.1
+# Optional browser pilot · BH 1.5.0
 
 Exercise **input → WebAssembly state → rendered pixels** in Chromium. The fixture runs two synthetic K13 plans in separate temporary Git repositories. It never opens an existing game, contacts Codex, calls a model or grants acceptance. Normal harness installation and tests work without the browser dependencies.
 
@@ -20,7 +20,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
 $env:PLAYWRIGHT_BROWSERS_PATH = "$lab-browsers"
 & $py -m playwright install chromium
 if ($LASTEXITCODE -ne 0) { throw 'Browser installation failed' }
-$browser = & $py -c "from playwright.sync_api import sync_playwright as p; w=p().start(); print(w.chromium.executable_path); w.stop()"
+$browser = & $py -c "from playwright.sync_api import sync_playwright as p
+with p() as driver:
+    driver.request.new_context().dispose()
+    print(driver.chromium.executable_path)"
 if ($LASTEXITCODE -ne 0) { throw 'Browser path unavailable' }
 ~~~
 

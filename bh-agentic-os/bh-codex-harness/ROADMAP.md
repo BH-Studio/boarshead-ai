@@ -1,10 +1,10 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.4.1](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.5.0](CHANGELOG.md) · Updated December 29, 2026**
 
-**Current status** — [Windows validation](review/VERIFICATION.md) is available in 1.4.1. The release report separates native Windows results from workstation-specific evidence. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
+**Current status** — 1.5.0 delivers [cross-target checks](evaluations/TARGETS-1.5.md). See the [release record](review/VERIFICATION.md) for tested builds and limitations. The [live token study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains paused independently.
 
-**Next proposed release** — 1.5 starts with repeatable native C++ and WebAssembly comparisons, then adds target-specific playtests as builds become available. Use the [workstation checks](evaluations/WINDOWS-1.4.1.md) on each machine before relying on it for real game tests.
+**Next work** — Select a disposable game build with one approved scenario. Measure a known-bad and corrected version on each available target, then verify one authoritative match on an isolated server. Preserve producer control of any live test. Prioritize a portable client and server before broader engine coverage.
 
 | Stage | Scope | Evidence needed to advance |
 | --- | --- | --- |
@@ -12,9 +12,9 @@
 | 1.3.0 · Released | Engineering quality and a Three.js playtest pilot | Synthetic controls passed. Real-game validation and comparative costs remain open. |
 | 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Windows follow-up in 1.4.1. |
 | 1.4.1 · Released | CRLF-safe rollback rehearsal, local readiness and repeatable Windows validation | Recheck host capabilities after toolchain or permission changes. Keep game and live-service claims separate. |
-| 1.5 · Proposed | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
+| 1.5.0 · Released | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
 
-Version 1.5 is proposed. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
+The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
 
 ## What the Genex review changed
 
@@ -30,7 +30,7 @@ The December 29 review, *Automated playtesting for BH*, compared [Genex Desktop 
 
 The lab used a synthetic scene. Native protocol tests used a fake game. Unity and Unreal checks used simulations. No production build, live editor, Nakama service or hardware performance result was established.
 
-## Deferred measurement · Raven
+## Deferred measurement · Studio workstation
 
 The last reported live attempt yielded 0 of 9 comparable trials and unknown usage. Simulated trials exercised the driver. No budget carries forward. If the producer resumes the study, obtain a fresh budget and use 1.2.1 setup with the **frozen 1.2.0 workload**. Preserve the kit, model, effort, order, verification rules and original failure record. Complete three cooldown, three two-module pricing and three multiplayer scoring trials. Keep any authorized installation probe separate. Do not add playtesting to these nine trials.
 
@@ -64,7 +64,16 @@ For a future cost comparison, run a separate series on isolated checkouts. Hold 
 
 Use the [operator procedure](evaluations/WINDOWS-1.4.1.md) when qualifying a Windows host. Keep the previous 113 cases identifiable. Exercise PowerShell forwarding, the four loopback Nakama cases, signed-off input bytes, symlinks, hard links, junctions, controlled process-tree termination, twenty cleanup cycles and an upgrade from 1.4.0. Capture a fresh report for the exact host and revision. The validation utility is outside the game overlay. It has no per-chat cost.
 
-## 1.5 · Advanced validation across targets
+## 1.5.0 · Cross-target validation
+
+| Delivered | Qualification still required |
+| --- | --- |
+| [C++ and Wasm](examples/parity/README.md) exact replay, mutation detection and CPU timing | Integrate a game-owned host and scenario with the real build chain. |
+| [Three.js flight](examples/flight/README.md) focus, pointer lock, thrust and full roll checks | Check an unmodified client, operating-system input and named hardware. |
+| [Engine converters](project-template/Docs/Harness/TARGETS.md) and six-axis assertions | Verify actual Unity Play Mode, player, Unreal Automation, PIE and packaged runs independently. |
+| [Peer and recovery controls](examples/targets/README.md) for a simulated exchange and virtual snapshot delay | Repeat against a disposable Nakama integration. Capture server-side outcomes and separately count rendered clients. Set game-specific budgets before measuring real load. |
+
+### Field qualification criteria
 
 **Goal** — Reuse the scenario where behavior is common. Require separate evidence for every target. Advance each track only when its prerequisites are available.
 
@@ -80,7 +89,7 @@ Each adapter must identify the build, claim a fresh session and declare which in
 
 **Performance and recovery** — Run load and network impairment separately. Record build, hardware, actual renderer, quality, seed, workload, warm-up, latency, frame and tick percentiles, memory, divergence and recovery. Inject controlled delay, jitter or loss and repeat clean. A deliberately exceeded limit must fail on named hardware. Software rendering cannot establish GPU performance.
 
-**Promotion test** — A known behavior change and performance violation stop their respective checks. Corrected controls pass. Keep unavailable targets visible. Pilot mutation testing on critical logic and evaluate agents separately with versioned tasks, fixed outcomes and a tool such as Promptfoo where useful. Compare quality with 1.2. Add a token comparison only after the separate study resumes.
+**Promotion test** — A known behavior change and performance violation stop their respective checks. Corrected controls pass. Keep unavailable targets visible. Expand mutation tests beyond the cooldown pilot and evaluate agents separately with versioned tasks, fixed outcomes and a tool such as Promptfoo where useful. Compare quality with 1.2. Add a token comparison only after the separate study resumes.
 
 ## What runs when
 

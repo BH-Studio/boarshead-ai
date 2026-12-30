@@ -112,7 +112,7 @@ def chromium(browser, playwright_ready):
             return result("BLOCKED", "Provide Playwright for discovery or specify --browser FULL_PATH.")
         # Start only the local driver to resolve its expected executable. No browser launch.
         script = ("from playwright.sync_api import sync_playwright\n"
-                  "with sync_playwright() as driver: print(driver.chromium.executable_path)")
+                  "with sync_playwright() as driver:\n    driver.request.new_context().dispose()\n    print(driver.chromium.executable_path)")
         code, browser = command([sys.executable, "-I", "-B", "-X", "utf8", "-c", script])
         if code:
             return result("BLOCKED", "Playwright discovery failed. Specify --browser FULL_PATH.")

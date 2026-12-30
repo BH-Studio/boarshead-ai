@@ -48,3 +48,9 @@ The review question about a surviving error follows the Pstack Interrogate appro
 The [test plan](../evaluations/SECURITY-1.4.md) uses the studio's synthetic SQLite ledger and the existing Three.js pilot. Observations and limitations are recorded in [release assurance](../review/VERIFICATION.md). No third-party scanner, vulnerability database or hosted review runs in the default workflow.
 
 For a narrowly scoped specialist review, give an independent reviewer a specific authority or persistence question, the approved policy, relevant diff and redacted results. Require a reproduced observation and retest for each material finding. Keep the review separate when it needs broader repository access, external services, private captures or additional paid model calls. Record scope, data handling, elapsed time and cost before deciding whether to adopt a tool. A routine extra review was deferred because no comparative accuracy or token evidence is available.
+
+## 1.5.0 · Engine result formats
+
+- [NUnit result XML](https://docs.nunit.org/articles/nunit/technical-notes/usage/Test-Result-XML-Format.html) and [Unity Test Framework callbacks](https://docs.unity3d.com/kr/Packages/com.unity.test-framework%402.0/api/UnityEditor.TestTools.html) inform exact case names and status handling.
+- Epic's [test result](https://dev.epicgames.com/documentation/unreal-engine/API/Developer/AutomationController/FAutomatedTestResult) and [pass totals](https://dev.epicgames.com/documentation/unreal-engine/API/Developer/AutomationController/FAutomatedTestPassResults) inform the Automation JSON subset.
+- BH ships strict local report contracts and original disposable fixtures. Check actual exported fields for the selected engine version before enabling a production adapter. No engine source or SDK is bundled.

@@ -19,9 +19,9 @@ import readiness
 
 DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 BASELINE = 113
-RELEASE_TESTS = 126
+RELEASE_TESTS = 155
 
 
 def save(path, obj):
@@ -112,7 +112,10 @@ def regression(out):
         names = list(test_ids(suite))
         result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
     rows, summary = summarize(names, original, result)
-    if summary["tests"] != RELEASE_TESTS:
+    # Preserve the actual IDs. A renamed case cannot replace a required release check.
+    approved = json.loads((LAB / "release_tests.json").read_bytes())
+    if (summary["tests"] != RELEASE_TESTS or len(set(approved)) != RELEASE_TESTS
+            or sorted(names) != approved):
         summary.update(inventory=False, status="FAIL")
     with (out / "test-results.csv").open("x", encoding="utf8", newline="") as f:
         writer = csv.writer(f)
@@ -153,7 +156,7 @@ def browser(out, provision, binary):
                        out / "chromium.log", env=env, timeout=360):
                 return dict(status="BLOCKED", reason="Chromium installation unavailable")
             script = ("from playwright.sync_api import sync_playwright\n"
-                      "with sync_playwright() as driver: print(driver.chromium.executable_path)")
+                      "with sync_playwright() as driver:\n    driver.request.new_context().dispose()\n    print(driver.chromium.executable_path)")
             binary = Path(subprocess.check_output([py, "-I", "-X", "utf8", "-c", script],
                           stderr=subprocess.DEVNULL, env=env, timeout=30).decode("utf8").strip())
         check = out / "browser-readiness.json"
@@ -173,7 +176,17 @@ def browser(out, provision, binary):
             return dict(status="FAIL", reason="Incomplete pilot")
         run = info["closure"]["receipts"][-1]
         trace = json.loads((folder / "closure/runs" / run / "WebClean/trace.json").read_bytes())
-        return dict(status="PASS", version=trace["browser"], packages=info["packages"],
+        flight = out / "flight"
+        if command([py, "-B", DIST / "examples/flight/run.py", "--browser", binary, "--out", flight],
+                   out / "flight.log", env=env, timeout=240):
+            return dict(status="FAIL", reason="Flight controls did not complete")
+        result = json.loads((flight / "summary.json").read_bytes())
+        expected = {"clean": [], "stuck": ["blur-release"], "reversed": ["roll-state", "roll-frame"],
+                    "frozen": ["roll-frame"], "repeat": []}
+        if (result["status"] != "PASS" or result["model_calls"] != 0 or result["cases"] != expected
+                or result["browser_sha256"] != info["browser_sha256"] or not result["captures_rechecked"]):
+            return dict(status="FAIL", reason="Incomplete flight controls")
+        return dict(status="PASS", flight=result["cases"], version=trace["browser"], packages=info["packages"],
                     digest=info["browser_sha256"], matrix=info["matrix"]["checks"],
                     closure=info["closure"]["phase"], captures_rechecked=True)
 
@@ -247,7 +260,7 @@ def main():
                                   else "BLOCKED", initial=initial))
     verdict = disposition(phases)
     save(out / "summary.json", dict(version=VERSION, phases=phases, verdict=verdict))
-    lines = ["# BH Harness 1.4.1 Windows validation", "", "**" + verdict + "**", "",
+    lines = ["# BH Harness 1.5.0 Windows validation", "", "**" + verdict + "**", "",
              "| Phase | Result | Seconds |", "| --- | --- | --- |"]
     lines.extend(f"| {key} | {row['status']} | {row['seconds']} |" for key, row in phases.items())
     lines += ["", "See summary.json for counts, test-results.csv for test IDs and suite.log for details.",
