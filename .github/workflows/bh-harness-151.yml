@@ -1,0 +1,128 @@
+name: BH 1.5.1 Nakama validation
+on:
+  push:
+    branches: ['validation/bh-1.5.1-nakama']
+permissions: {}
+jobs:
+  nakama:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions: {}
+    steps:
+      - name: Check out the exact candidate and prepare an isolated interpreter
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin "$GITHUB_SHA"
+          git checkout --detach -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          python3 -m venv "$RUNNER_TEMP/nk-python"
+          "$RUNNER_TEMP/nk-python/bin/python" -I -m pip install --only-binary=:all: --disable-pip-version-check --quiet websockets==16.0
+      - name: Disposable Nakama and PostgreSQL relay, reconnect and cleanup
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          nk_image=registry.heroiclabs.com/heroiclabs/nakama:3.37.0
+          pg_image=postgres:16.8-alpine
+          docker pull --quiet "$nk_image"
+          docker pull --quiet "$pg_image"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$nk_image" "$pg_image"
+          network="bh-nk-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          db="$network-db"
+          server="$network-server"
+          docker network create "$network" >/dev/null
+          cleanup_lab() {
+            local status=$?
+            trap - EXIT
+            set +e
+            for c in "$server" "$db"; do
+              if docker container inspect "$c" >/dev/null 2>&1; then
+                docker rm -fv "$c" >/dev/null || status=1
+              fi
+            done
+            docker network rm "$network" >/dev/null || status=1
+            echo "Disposable service teardown status $status"
+            exit "$status"
+          }
+          trap cleanup_lab EXIT
+          db_password=$(openssl rand -hex 24)
+          nk_key=$(openssl rand -hex 24)
+          echo "::add-mask::$db_password"
+          echo "::add-mask::$nk_key"
+          docker run -d --name "$db" --network "$network" --network-alias postgres \
+            --tmpfs /var/lib/postgresql/data -e POSTGRES_DB=nakama -e POSTGRES_PASSWORD="$db_password" "$pg_image" >/dev/null
+          for attempt in {1..60}; do
+            if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d nakama >/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d nakama
+          addr="postgres:$db_password@postgres:5432/nakama"
+          docker run --rm --network "$network" -e NAKAMA_TELEMETRY=0 --entrypoint /nakama/nakama \
+            "$nk_image" migrate up --database.address "$addr" >/dev/null 2>&1 || { echo "Migration failed"; exit 1; }
+          docker run -d --name "$server" --network "$network" -p 127.0.0.1:7350:7350 \
+            -e NAKAMA_TELEMETRY=0 --entrypoint /nakama/nakama "$nk_image" \
+            --database.address "$addr" --name bhlab --socket.server_key "$nk_key" \
+            --console.address 127.0.0.1 --logger.level ERROR >/dev/null
+          test "$(docker port "$server" 7350/tcp)" = "127.0.0.1:7350"
+          for attempt in {1..60}; do
+            if curl --noproxy '*' --connect-timeout 1 --max-time 2 -fs http://127.0.0.1:7350/healthcheck >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' --max-time 3 -fsS http://127.0.0.1:7350/healthcheck >/dev/null
+          db_check() { docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -qAt -U postgres -d nakama "$@"; }
+          db_check <<'SQL'
+          CREATE TABLE bh_events (kind text, uid uuid);
+          CREATE FUNCTION bh_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            IF TG_OP='INSERT' THEN
+              INSERT INTO bh_events VALUES (TG_OP, NEW.id);
+            ELSE
+              INSERT INTO bh_events VALUES (TG_OP, OLD.id);
+            END IF;
+            RETURN NULL;
+          END;
+          $$;
+          CREATE TRIGGER bh_observe AFTER INSERT OR DELETE ON users FOR EACH ROW EXECUTE FUNCTION bh_audit();
+          SQL
+          before=$(db_check -c 'SELECT count(*) FROM users')
+          printf '%s\n' '{"version":1,"host":"127.0.0.1","port":7350,"allow_plaintext":true}' > "$RUNNER_TEMP/lan.json"
+          py="$RUNNER_TEMP/nk-python/bin/python"
+          runner=("$py" -I -B project-template/Tools/BH/nakama_lan.py --profile "$RUNNER_TEMP/lan.json" --endpoint 127.0.0.1:7350)
+          health="$RUNNER_TEMP/nk-health"
+          relay="$RUNNER_TEMP/nk-relay"
+          health_rc=0
+          "${runner[@]}" --out "$health" || health_rc=$?
+          if test -f "$health/summary.json"; then cat "$health/summary.json"; fi
+          test "$health_rc" = 0
+          test "$(db_check -c 'SELECT count(*) FROM bh_events')" = 0
+          relay_rc=0
+          BH_NAKAMA_TEST_KEY="$nk_key" "${runner[@]}" --out "$relay" --confirm-disposable || relay_rc=$?
+          if test -f "$relay/summary.json"; then cat "$relay/summary.json"; fi
+          after=$(db_check -c 'SELECT count(*) FROM users')
+          audit=$(db_check -c "SELECT count(*), count(DISTINCT uid), count(*) FILTER (WHERE kind = 'INSERT'), count(*) FILTER (WHERE kind = 'DELETE') FROM bh_events")
+          paired=$(db_check -c "SELECT count(*) FROM (SELECT uid FROM bh_events GROUP BY uid HAVING count(*) = 2 AND count(DISTINCT kind) = 2) AS paired")
+          echo "User count before=$before after=$after. Events, distinct users, inserts, deletes=$audit. Paired=$paired"
+          test "$after" = "$before"
+          test "$audit" = '4|2|2|2'
+          test "$paired" = 2
+          test "$relay_rc" = 0
+          "$py" -I -B - "$relay" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          report = json.loads((root / "summary.json").read_bytes())
+          assert report["mode"] == "relay" and report["stage"] == "complete"
+          assert report["status"] == "PASS" and report["created"] == report["deleted"] == 2
+          assert (root / "evidence-manifest.json").is_file()
+          PY
+          for run in "$health" "$relay"; do
+            stamp=$(sha256sum "$run/evidence-manifest.json" | cut -d ' ' -f1)
+            "$py" -I -B project-template/Tools/BH/nakama_lan.py --verify "$run" --manifest-sha256 "$stamp"
+          done
+          test -z "$(git status --porcelain -- .)"
