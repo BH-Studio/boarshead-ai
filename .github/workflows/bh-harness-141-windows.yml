@@ -1,0 +1,34 @@
+name: BH harness 1.4.1 Windows validation
+on:
+  push:
+    branches: ['validation/bh-1.4.1-windows']
+permissions: {}
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact public distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git init -q .
+          git config core.longpaths true
+          git config core.autocrlf false
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git fetch --depth=1 --filter=blob:none --no-tags https://github.com/BH-Studio/boarshead-ai.git $env:GITHUB_SHA
+          git checkout --detach -q FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          python -B -c "import sys, os; print(sys.version); assert os.name=='nt' and sys.version_info >= (3,12) and __debug__"
+          $PSVersionTable.PSVersion.ToString()
+      - name: Exercise native PowerShell, local two-peer relay and process groups
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -B verify_release.py
+          python -B -c "import unittest,sys; sys.path.insert(0,'tests'); tests=unittest.defaultTestLoader.loadTestsFromNames(['test_harness.Harness.test_powershell','test_nakama_relay','test_process_guard']); r=unittest.TextTestRunner(verbosity=2).run(tests); sys.exit(0 if r.testsRun==15 and not r.skipped and r.wasSuccessful() else 1)"
