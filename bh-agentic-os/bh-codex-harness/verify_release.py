@@ -54,6 +54,14 @@ def verify():
     check(found == manifest["payload"], "payload differs from release.json")
     check({"Tools/BH/testplan.py", "Docs/Harness/QUALITY.md", ".agents/skills/bh-review/SKILL.md",
            ".agents/skills/bh-verify/SKILL.md"} <= set(found), "missing quality components")
+    patterns = ".agents/skills/bh-game-programming-patterns/"
+    check({patterns + "SKILL.md", patterns + "references/CPP.md", patterns + "references/GAMEPLAY.md",
+           "Tools/BH/gameplay.py", "Tools/BH/cpp_quality.py", "Docs/Harness/GAMEPLAY.md",
+           "Docs/Harness/CPP.md"} <= set(found), "missing engineering or gameplay components")
+    check({"examples/gameplay/cooldown.json", "examples/gameplay/run.py", "examples/gameplay/README.md",
+           "examples/engineering/run.py", "examples/engineering/README.md", "tests/test_gameplay.py",
+           "tests/test_engineering.py", "tests/test_patterns.py", "evaluations/ENGINEERING-1.6.md",
+           "research/GAME-PATTERNS.md"} <= set(names), "missing engineering pilot or evaluation")
     check({"Tools/BH/evidence.py", "Tools/BH/process_guard.py", "Tools/BH/security.py",
            "Docs/Harness/EVIDENCE.md", "Docs/Harness/RUNNERS.md", "Docs/Harness/SECURITY.md"}
           <= set(found), "missing local security or evidence components")
@@ -80,7 +88,7 @@ def verify():
     check(not any(Path(n).name in {"sim.cpp", "host.cjs", "client.js", "parity.py", "timing.py"}
                   for n in found), "target fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 182
+    check(inventory == sorted(set(inventory)) and len(inventory) == 202
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -116,9 +124,9 @@ def verify():
     for i in range(1, 15):
         check(len(list((ROOT / "chatgpt-project/Knowledge").glob(f"K{i:02}_*"))) == 1, "knowledge " + str(i))
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
-    check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
+    check(len(skills) == 14 and {"bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.5.1" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.0" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

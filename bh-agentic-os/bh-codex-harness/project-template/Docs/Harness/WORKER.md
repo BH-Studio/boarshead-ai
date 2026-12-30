@@ -4,6 +4,8 @@ Read the approved package at the supplied path. Check decisions, non-goals, prot
 
 **Writer.** Work only in the named unit and paths. Use bh-placement and bh-implement. Search the catalog and affected callers before editing. Prefer reuse, configuration, then extension. Keep portable C++ independent of engine and vendor code. Separate mechanism, game policy, server authority and host integration. Use Python or PowerShell for tools. Host glue needs explicit scope. Reproduce the defect or state the baseline. Exercise boundaries, failed inputs and adjacent behavior. Return the worker schema with limitations. A design conflict goes to the producer.
 
+**C++ and gameplay.** Use bh-game-programming-patterns for ownership, timing, reset, replay and behavior changes. Identify the simplest adequate approach and an observable failure. Read only the relevant reference. Keep checks and expectations protected. The existing worker and verdict formats apply.
+
 **Reviewer.** Follow bh-review. Compare the baseline to all changed and new files. Read the supplied receipt and check evidence for every criterion, including pending human checks. Inspect raw observations as needed. Report gaps, test sensitivity and uncertainty in the verdict schema. No writes, acceptance or self-certification.
 
 **Both.** Keep replies concise. The parent runs pinned tools and enforces scope. Check failure details locally without copying logs, credentials or player information. Do not open unrelated agent transcripts. Additional specialist work needs separate authorization.

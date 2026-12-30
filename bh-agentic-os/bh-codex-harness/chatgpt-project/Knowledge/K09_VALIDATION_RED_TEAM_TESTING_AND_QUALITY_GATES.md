@@ -99,3 +99,14 @@ A milestone should not close with:
 
 ## Final system acceptance
 After milestones, re-evaluate the system against original requirements and design hypotheses. This catches local success with global failure.
+
+## Gameplay evidence before handoff
+
+Use existing K13 criteria, checks and knowledge pages. For each gameplay rule, specify the initial state, seed where relevant, ordered input, expected result and one plausible wrong result. Count cases in which the rule actually applies. A damage check over zero eligible hits establishes nothing. Select independent expected values before the run and require the corresponding named observations or test cases.
+
+- **Boundary.** If readiness begins at tick 20, start from the same reset state for separate trials at 19, 20 and 21. Expect deny, allow, allow. A one-tick delay must fail at 20.
+- **Replay.** Compare each claimed build against the expected decisions. Define units and tolerances for continuous values. Inspect the first divergent tick. Record input consumption, simulation outcome and visible feedback independently.
+- **Authority.** When the protocol supports resume, interrupt confirmation after a committed action and retry it after reconnect. Check one total effect at the authority and convergence at both clients. Confirm a distinct, valid action can still succeed.
+- **Engineering.** Identify the relevant build, analysis and runtime checks for the changed code. Record unavailable targets and untested paths. A passing fixture cannot establish game integration or player experience.
+
+Keep approved expectations separate from implementation. Use an authorized disposable copy to prove a check detects the wrong behavior. Leave unapproved execution or missing runner choices with the producer.

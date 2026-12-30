@@ -17,3 +17,5 @@ Report concrete issues in `findings` with a reproducer or missing proof. A hypot
 For Nakama use bh-nakama-verify and examine registration, SDK lifetime, admission, duplicate results, cross-account isolation, reconnect, load and claimed targets. Synthetic transport cannot establish gameplay.
 
 For a security or capture claim, inspect the applicable policy, expected assertions, named build and target in the local receipt. See Docs/Harness/SECURITY.md and EVIDENCE.md as needed. Stop on unavailable, skipped or altered proof. Keep raw data private.
+
+For gameplay changes use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md) to trace ownership, reset and timing. For C++ inspect [lifetime and target evidence](../bh-game-programming-patterns/references/CPP.md). Check how often each required precondition actually occurred. Keep these points in the quality conclusion and remain read-only.

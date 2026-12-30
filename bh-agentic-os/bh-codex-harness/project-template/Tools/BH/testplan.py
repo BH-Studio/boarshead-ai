@@ -4,7 +4,7 @@ import re
 
 from common import digest
 from efficiency import select
-from rules import task
+from rules import cpp_scope, task
 
 # Hints are derived solely from explicit tick references, never hidden fixture outcomes.
 TICK = re.compile(r"\btick[\s:=_-]*(\d{1,9})\b|\b(\d{1,9})[ -]ticks?\b", re.I)
@@ -31,6 +31,14 @@ def build(m):
         focus.append("Identify the tested build and evidence for each target. Check migration and rollback.")
     if any(len(u["modules"]) > 1 for u in m["units"]):
         focus.append("Exercise the receiving module with a changed upstream result and an unchanged control.")
+
+    if cpp_scope(m["units"]):
+        focus.append("C++ scope: inspect state ownership, lifetimes and resets. Which approved build, diagnostics "
+                     "and regression case would catch the failure? See Docs/Harness/CPP.md.")
+    if any(TICK.search(c["requirement"]) or TICK.search(c["expected"]) for c in m["criteria"]
+           if c["kind"] == "automated"):
+        focus.append("Replay: reset independently, count eligible transitions and compare each target to "
+                     "approved expectations. Inspect the first divergent tick. See Docs/Harness/GAMEPLAY.md.")
 
     # Validation guarantees check order. Retain original execution order in each closure.
     dependencies = {}

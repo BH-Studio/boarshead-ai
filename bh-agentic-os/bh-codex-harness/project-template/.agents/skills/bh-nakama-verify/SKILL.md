@@ -16,3 +16,5 @@ Read AGENTS.md, relevant sections of Docs/Harness/NAKAMA.md, the approved profil
 Return a criterion-by-criterion assessment with the environment, target, actual evidence level, limits and next action. The bundled PowerShell relay probe establishes only a transport baseline against a producer-started disposable service. It is never evidence of C++ SDK integration, runtime authority, matchmaking, private allocation, production readiness or completed gameplay.
 
 For a producer-requested LAN validation, see Docs/Harness/NAKAMA-LAN.md. Leave it to the supervising operator. Never probe a LAN from a nested worker. Report API health, relay behavior, client-only deduplication and cleanup separately from game authority.
+
+For real-time gameplay use the [connection transitions](references/EVIDENCE.md#connection-transitions) with the approved topology. For replay or timing claims consult the [gameplay checks](../bh-game-programming-patterns/references/GAMEPLAY.md).

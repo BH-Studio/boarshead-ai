@@ -52,3 +52,17 @@ For a representative result test, establish a baseline ledger, issue the same ap
 For real-time performance, separate client pump delay, RTT, queue wait, allocation delay, tick time, bandwidth and recovery time. Fix the target, build mode, seed, warm-up and sample sizes. Compare percentiles and failure rates to the decision record. Avoid extrapolating a desktop localhost timing to the web or a console.
 
 Include the reviewed plan, candidate, check and run IDs, environment and target matrix, pass and failure details, limitations and human criteria in the return. Never publish credentials, raw player data or private service URLs. The producer performs final sign-off.
+
+## Connection transitions
+
+For an approved multiplayer criterion select the relevant rows below. Cross each with a clean run and the approved fault conditions. Record where the fault was applied, how often the transition occurred, the expected and observed effects, and recovery time. Test duplicate application commands separately from transport delay, jitter or loss.
+
+| Transition | Fault to exercise | Observation |
+| --- | --- | --- |
+| Assigned to admitted | Cancel while admission is pending, then deliver the old success | No roster entry or callback survives cancellation. A fresh admission still works. |
+| Valid intent to committed result | Delay confirmation after the authority commits the result | Correlate one match, actor, stable command ID, authoritative event and remote observation. A predicted client effect alone cannot prove commitment. |
+| Disconnected to resumed | Resend that command after a new connection is admitted | Check one total committed effect and convergence on both clients. In a separate control, a new eligible command must still succeed. |
+| Snapshot to presentation | Delay one remote update, then restore delivery | Observe the approved divergence and recovery limits. Keep visual smoothing out of the authoritative state. |
+| Leaving to rejoining | Deliver an old departure after the new session joins | The old session cannot remove its replacement. After final shutdown, all owned sessions are gone. |
+
+For a dedicated topology verify the headless server's decision separately from Nakama admission. Test host migration only for a topology that defines it. If the profile denies reconnect, assert denial and exercise the approved fresh entry path instead. Keep the existing topic names and use separate checks for extra observations.

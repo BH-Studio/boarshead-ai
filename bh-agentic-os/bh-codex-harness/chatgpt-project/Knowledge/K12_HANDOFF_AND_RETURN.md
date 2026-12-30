@@ -13,7 +13,11 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 5. Units are ordered verifiable changes. Reference earlier dependencies, approved module IDs, nonoverlapping or deliberately serialized writable paths, and test IDs. No inferred globs. Every check is assigned. Protect tools, decisions, credentials, third-party content and unrelated work. Include exact design_approval with by, source and at as a zoned ISO timestamp. Design approval never grants execution permission.
 6. Keep the incoming file outside the game checkout. From the installed game root, the producer runs `python -B Tools/BH/bh.py validate FILE`, checks the blocker list and then runs `python -B Tools/BH/bh.py import FILE`. Compare the printed package digests. The publisher reviews the generated diff, commits and publishes the handoff. Verify repository, branch, commit, package path, project ID and revision. Transfer this locator into the next chat. Retire a bad revision by supersession, keeping history.
 
-## Test design in 1.5
+## Test design in 1.6
+
+For gameplay, use K08 and K09. Record any material pattern decision, state owner, timing model and reset rules in the existing knowledge pages. Record the relevant target, known failure and independent case expectations in the existing checks and protected game fixtures. Keep commands, tool paths and executable adapters out of the package. Preserve contract 1.0.0.
+
+For C++ distinguish compiler diagnostics, static analysis and runtime checks. A successful build alone cannot establish a gameplay invariant. In the return, identify the target, tool and case that actually ran and explain any gaps.
 
 Before freezing a plan, inspect the local `test-plan FILE` map if needed. Trace each approved criterion to a unit, measured check, prerequisites and target. Record pending human observations separately. Compare a clean control with an independently reset case at the exact boundary. A missing label prompts inspection. Only the runner and measured evidence establish behavior. Protect assertions and fixtures from implementation edits.
 

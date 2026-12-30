@@ -1,28 +1,18 @@
 """Build and exercise the parity fixture. No models, services or engine required."""
 import argparse
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-from parity import HERE, checks, observe, require, save, scenario, sha
+from parity import HERE, checks, compile_fixture, observe, require, save, scenario, sha
 
 
 def build_all(work, native_cxx, wasm_cxx):
-    source = HERE / "sim.cpp"
-    flags = ["-std=c++17", "-O2", str(source)]
-    wasm = ["--target=wasm32-unknown-unknown", "-nostdlib", "-Wl,--no-entry"]
-    commands = {"native": [native_cxx, *flags], "wasm": [wasm_cxx, *wasm, *flags],
-                "wasm-late": [wasm_cxx, *wasm, "-DBH_LATE", *flags]}
-    builds = {}
-    for name, command in commands.items():
-        suffix = ".wasm" if name.startswith("wasm") else (".exe" if os.name == "nt" else "")
-        path = work / (name + suffix)
-        subprocess.run([*command, "-o", path], cwd=work, check=True, timeout=60,
-                       stdin=subprocess.DEVNULL)
-        builds[name] = path, sha(path)
+    builds = {"native": compile_fixture(work, "native", native_cxx),
+              "wasm": compile_fixture(work, "wasm", wasm_cxx),
+              "wasm-late": compile_fixture(work, "wasm", wasm_cxx, late=True)}
     require(builds["wasm"][1] != builds["wasm-late"][1], "mutation did not change the build")
     return builds
 
