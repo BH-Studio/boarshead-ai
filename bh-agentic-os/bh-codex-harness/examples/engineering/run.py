@@ -11,7 +11,9 @@ sys.path.pop(0)
 
 CLEAN = "int speed(double units) { return static_cast<int>(units); }"
 UNUSED = "int speed(double units) { return 0; }"
-CAST = "int speed(double units) { return (int)units; }"
+# Type.4 flags qualifier removal. A numeric cast alone need not trigger this check.
+BORROW = "const int* read_only(const int* source) { return source; }"
+CAST = "int* read_only(const int* source) { return (int*)source; }"
 SANITIZERS = {
     "undefined": (
         "int main() { volatile int value = __INT_MAX__; return value + CHANGE == 0; }",
@@ -73,6 +75,7 @@ def main(argv=None):
             diagnostic(source, UNUSED, compiler, expected="warnings", marker="unused-parameter")
             print("PASS compiler clean and unused parameter")
             if tidy:
+                diagnostic(source, BORROW, compiler, tidy)
                 diagnostic(source, CAST, compiler, tidy, "tidy", "cppcoreguidelines-pro-type-cstyle-cast")
                 print("PASS clang-tidy clean and C-style cast")
             for name, enabled in (("undefined", args.ubsan), ("address", args.asan)):

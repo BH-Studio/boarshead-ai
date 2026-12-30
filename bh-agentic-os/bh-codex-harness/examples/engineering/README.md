@@ -16,7 +16,7 @@ python -B examples/engineering/run.py --compiler g++ --ubsan --asan
 | Option | Control that must pass | Fault the check must identify |
 | --- | --- | --- |
 | Default | Explicit conversion, parameter consumed | An unused parameter promoted to a compiler error |
-| `--tidy` | Same explicit conversion, all three named checks available | A C-style cast flagged by `cppcoreguidelines-pro-type-cstyle-cast` |
+| `--tidy` | Read-only pointer preserved, all three checks available | A C-style cast discarding const, flagged by [Type.4](https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/pro-type-cstyle-cast.html) |
 | `--ubsan` | Addition stays within the signed integer range | Signed integer overflow |
 | `--asan` | Read at the first valid index | A one-element heap overrun |
 
