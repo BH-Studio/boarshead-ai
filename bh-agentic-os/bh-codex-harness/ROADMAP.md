@@ -2,7 +2,16 @@
 
 **Current release · [1.6.0](CHANGELOG.md) · Updated December 30, 2026**
 
-## Now · First game trial and 1.6.1 browser automation
+## Now · 1.6.1 engineering and Three.js gameplay automation
+
+| 1.6.1 work | Acceptance |
+| --- | --- |
+| Pattern selection and SOLID | Extend the existing skill. Distinguish definitions, construction, algorithms, legal transitions and presentation. Address Factory, Type Object, Flyweight, Strategy, Adapter, MVP, Double Buffer and Decorator. Give each SOLID principle an observable review question. |
+| Engine-free C++ | Run two targeting strategies in four presentation cases. Verify instance isolation, target eligibility, stable ordering, offscreen hits and late HUD attachment. Require precise failures on deliberate defects. |
+| Three.js game loop | Drive movement and fire through Playwright. Correlate trusted input, world and camera coordinates, target state, visible impact and HUD, then restart. Continue testing focus loss and pointer lock. Compare a clean repeat with deliberate simulation and display faults. |
+| Evidence and adoption | Recheck saved traces and PNGs after shutdown. Document how to attach a game-owned check to K13 observations. Rehearse upgrade from 1.6.0, preservation and rollback. Keep browser tooling optional and outside game startup. |
+
+## First game trial
 
 Use the [released 1.6.0 checks](evaluations/ENGINEERING-1.6.md) on the first playable prototype. Focus on the code Codex produces, the evidence for each behavior and the cost of reviewing a real change. Keep title policy, art and production game code in the game repository.
 
@@ -22,7 +31,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | Release | Capability | How to prove it works |
 | --- | --- | --- |
 | 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
-| 1.6.1 | Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
+| 1.6.1 | Engine-free patterns, SOLID and Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
 | 1.6.4 | Performance and scale | Set frame time, server tick and memory budgets on named hardware. Exercise 4–5 player squads, then 20-player simulations. Report rendered and simulated clients separately. Prove the check detects a deliberate budget violation. |
