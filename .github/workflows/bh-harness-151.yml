@@ -29,15 +29,15 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          nk_image=registry.heroiclabs.com/heroiclabs/nakama:3.37.0
-          pg_image=postgres:16.8-alpine
+          nk_image=registry.heroiclabs.com/heroiclabs/nakama:3.37.0@sha256:b475a1d7baf6f27be53abe30a59a29f10860ac3101780e626f90ff60107546a9
+          pg_image=postgres:16.8-alpine@sha256:3b057e1c2c6dfee60a30950096f3fab33be141dbb0fdd7af3d477083de94166c
           docker pull --quiet "$nk_image"
           docker pull --quiet "$pg_image"
           docker image inspect --format '{{index .RepoDigests 0}}' "$nk_image" "$pg_image"
           network="bh-nk-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           db="$network-db"
           server="$network-server"
-          docker network create "$network" >/dev/null
+          docker network create --internal "$network" >/dev/null
           cleanup_lab() {
             local status=$?
             trap - EXIT
@@ -66,16 +66,18 @@ jobs:
           addr="postgres:$db_password@postgres:5432/nakama"
           docker run --rm --network "$network" -e NAKAMA_TELEMETRY=0 --entrypoint /nakama/nakama \
             "$nk_image" migrate up --database.address "$addr" >/dev/null 2>&1 || { echo "Migration failed"; exit 1; }
-          docker run -d --name "$server" --network "$network" -p 127.0.0.1:7350:7350 \
+          docker run -d --name "$server" --network "$network" \
             -e NAKAMA_TELEMETRY=0 --entrypoint /nakama/nakama "$nk_image" \
             --database.address "$addr" --name bhlab --socket.server_key "$nk_key" \
             --console.address 127.0.0.1 --logger.level ERROR >/dev/null
-          test "$(docker port "$server" 7350/tcp)" = "127.0.0.1:7350"
+          test -z "$(docker port "$server")"
+          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$server")
+          test -n "$ip"
           for attempt in {1..60}; do
-            if curl --noproxy '*' --connect-timeout 1 --max-time 2 -fs http://127.0.0.1:7350/healthcheck >/dev/null; then break; fi
+            if curl --noproxy '*' --connect-timeout 1 --max-time 2 -fs "http://$ip:7350/healthcheck" >/dev/null; then break; fi
             sleep 1
           done
-          curl --noproxy '*' --max-time 3 -fsS http://127.0.0.1:7350/healthcheck >/dev/null
+          curl --noproxy '*' --max-time 3 -fsS "http://$ip:7350/healthcheck" >/dev/null
           db_check() { docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -qAt -U postgres -d nakama "$@"; }
           db_check <<'SQL'
           CREATE TABLE bh_events (kind text, uid uuid);
@@ -92,18 +94,18 @@ jobs:
           CREATE TRIGGER bh_observe AFTER INSERT OR DELETE ON users FOR EACH ROW EXECUTE FUNCTION bh_audit();
           SQL
           before=$(db_check -c 'SELECT count(*) FROM users')
-          printf '%s\n' '{"version":1,"host":"127.0.0.1","port":7350,"allow_plaintext":true}' > "$RUNNER_TEMP/lan.json"
+          printf '{"version":1,"host":"%s","port":7350,"allow_plaintext":true}\n' "$ip" > "$RUNNER_TEMP/lan.json"
           py="$RUNNER_TEMP/nk-python/bin/python"
-          runner=("$py" -I -B project-template/Tools/BH/nakama_lan.py --profile "$RUNNER_TEMP/lan.json" --endpoint 127.0.0.1:7350)
+          runner=(pwsh -NoProfile -NonInteractive -File ./validate_nakama.ps1 -Python "$py" -ProfilePath "$RUNNER_TEMP/lan.json" -Endpoint "$ip:7350")
           health="$RUNNER_TEMP/nk-health"
           relay="$RUNNER_TEMP/nk-relay"
           health_rc=0
-          "${runner[@]}" --out "$health" || health_rc=$?
+          "${runner[@]}" -OutDirectory "$health" || health_rc=$?
           if test -f "$health/summary.json"; then cat "$health/summary.json"; fi
           test "$health_rc" = 0
           test "$(db_check -c 'SELECT count(*) FROM bh_events')" = 0
           relay_rc=0
-          BH_NAKAMA_TEST_KEY="$nk_key" "${runner[@]}" --out "$relay" --confirm-disposable || relay_rc=$?
+          BH_NAKAMA_TEST_KEY="$nk_key" "${runner[@]}" -OutDirectory "$relay" -ConfirmDisposable -UseProcessKey || relay_rc=$?
           if test -f "$relay/summary.json"; then cat "$relay/summary.json"; fi
           after=$(db_check -c 'SELECT count(*) FROM users')
           audit=$(db_check -c "SELECT count(*), count(DISTINCT uid), count(*) FILTER (WHERE kind = 'INSERT'), count(*) FILTER (WHERE kind = 'DELETE') FROM bh_events")
@@ -122,7 +124,7 @@ jobs:
           assert (root / "evidence-manifest.json").is_file()
           PY
           for run in "$health" "$relay"; do
-            stamp=$(sha256sum "$run/evidence-manifest.json" | cut -d ' ' -f1)
+            stamp=$(cat "$run.sha256")
             "$py" -I -B project-template/Tools/BH/nakama_lan.py --verify "$run" --manifest-sha256 "$stamp"
           done
           test -z "$(git status --porcelain -- .)"
