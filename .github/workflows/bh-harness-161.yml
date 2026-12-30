@@ -20,7 +20,7 @@ jobs:
           git checkout --detach -q FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd bh-agentic-os/bh-codex-harness
-          python3 -m venv "$RUNNER_TEMP/venv"
+          python3 -m venv --copies "$RUNNER_TEMP/venv"
           source "$RUNNER_TEMP/venv/bin/activate"
           python -m pip install -q --only-binary=:all: playwright==1.62.0 Pillow==13.0.0
           python -m playwright install chromium --no-shell > "$RUNNER_TEMP/chrome.log" || { tail "$RUNNER_TEMP/chrome.log"; exit 1; }
