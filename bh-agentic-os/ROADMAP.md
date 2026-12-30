@@ -2,7 +2,7 @@
 
 This backlog covers the manual Studio OS v0.1 pilot. It has no runtime service or game implementation. The implementation items below remain proposals.
 
-For the versioned game development toolchain, see the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md). It tracks the Raven baseline, the Three.js playtest pilot, evidence integrity and expansion to native C++, Unity, Unreal and Nakama.
+Use the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md) for the game development toolchain. Build a playable prototype with 1.5.1 first. Use the first playtest to prioritize the proposed 1.6 gameplay checks and decide which 1.7 and later candidates the game needs.
 
 | Priority | Outcome | Done when |
 |---|---|---|

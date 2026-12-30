@@ -1,10 +1,47 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.5.1](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.5.1](CHANGELOG.md) · Updated December 30, 2026**
 
-**Current status** — 1.5.1 adds [supervised development server checks](evaluations/NAKAMA-1.5.1.md) to the [cross-target checks](evaluations/TARGETS-1.5.md). See the [release record](review/VERIFICATION.md) for tested builds and limitations. The [live token study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains paused independently.
+## Now · Build a playable prototype with 1.5.1
 
-**Next work** — Select a disposable game build with one approved scenario. Measure a known-bad and corrected version on each available target, then verify one authoritative match on an isolated server. Preserve producer control of any live test. Prioritize a portable client and server before broader engine coverage.
+**Pause new harness features.** Use the [existing harness](QUICKSTART.md) to build and play the first game prototype. Continue ordinary game testing and finish outstanding workstation checks separately. Record where the harness misses a defect, produces a false alarm or makes a frequent check difficult to repeat.
+
+A small first milestone could be one ship that can maneuver, fire at a target, show damage and restart the encounter. Keep the rules, controls and acceptance criteria in the game project. A second reference game, multiplayer server and new harness release are unnecessary for this milestone.
+
+**When the prototype is playable**, pick one behavior worth repeating. Record the build, target, starting conditions, player inputs, expected result and observed result. Run it with 1.5.1 first. Use what the check missed or made costly to decide which harness improvement to tackle. Keep a failing example and its fix when available.
+
+The following versions are recommendations. Revisit their scope and order after the first playtest.
+
+## 1.6 · Gameplay and authoritative multiplayer validation
+
+Prioritize portable C++, WebAssembly and the Three.js client. Keep reusable test infrastructure in the harness and game-specific scenarios and adapters in the game. Use a disposable copy of the prototype for deliberate defects. Extract a small standalone example only if it helps reproduce a problem across projects.
+
+| Proposed release | Capability | How to prove it works |
+| --- | --- | --- |
+| 1.6.0 | Versioned, data-only scenarios, a local runner and a game adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
+| 1.6.1 | Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
+| 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
+| 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
+| 1.6.4 | Performance and scale | Set frame time, server tick and memory budgets on named hardware. Exercise 4–5 player squads, then 20-player simulations. Report rendered and simulated clients separately. Prove the check detects a deliberate budget violation. |
+| 1.6.5 | Release qualification | Reproduce the chosen defect and correction end to end. Verify evidence, cleanup, installation, upgrade and rollback. Update the quick start and manual with measured results and outstanding limitations. |
+
+**Example of a useful failure.** A ship starts at 100 health. One accepted hit costs 10. After the attacker reconnects and resends the same command, the server and both clients must still show 90. A faulty build that drops to 80 should produce a short replay with the original command, both server events and the visible outcome. Keep the replay as a regression case.
+
+## 1.7 and later · Candidates driven by game needs
+
+| Candidate | When to prioritize it |
+| --- | --- |
+| Unity Editor and Unreal Engine automation | A game targets the engine. Extend the adapter contract to Unity Play Mode and Unreal Automation, Play In Editor and Gauntlet. Qualify packaged builds separately. |
+| AI-directed exploration and gameplay discovery | Scripted scenarios repeatedly miss unexpected paths. Give the agent a bounded objective and convert reproducible discoveries into deterministic tests. |
+| Visual AI review | State checks and image comparisons leave a specific question about what the player can see. Review selected frames on demand and keep human judgment for feel and readability. |
+| Long unattended soak tests | Short sessions miss memory growth, disconnects or state drift. Set time limits, resource budgets and cleanup checks before launch. |
+| Hardware-specific GPU regression testing | A target device and performance budget are known. Compare equivalent scenes on the same GPU, renderer, resolution and quality settings. |
+
+Keep routine checks local and deterministic. Run costly suites at selected milestones. AI-assisted diagnosis and visual review require an explicit question and budget. The [live token study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) stays paused independently.
+
+## Released capabilities
+
+See the [release record](review/VERIFICATION.md) for tested builds and limitations.
 
 | Stage | Scope | Evidence needed to advance |
 | --- | --- | --- |
@@ -13,9 +50,9 @@
 | 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Windows follow-up in 1.4.1. |
 | 1.4.1 · Released | CRLF-safe rollback rehearsal, local readiness and repeatable Windows validation | Recheck host capabilities after toolchain or permission changes. Keep game and live-service claims separate. |
 | 1.5.0 · Released | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
-| 1.5.1 · Released | Optional Nakama LAN validation and account cleanup | Qualify the intended LAN and verify game authority separately |
+| 1.5.1 · Released | Optional Nakama LAN validation and account cleanup | The studio reported a successful LAN relay and verified cleanup. Server-authoritative gameplay remains open. |
 
-The producer decides which pilots to promote. The confirmed relay is the only new step that creates test accounts. No hosted scan or purchase is assumed. See the [quick start](QUICKSTART.md) for what ships today.
+The producer decides which pilots to promote. Reuse the completed relay evidence. Any new live test requires separate approval.
 
 ## What the Genex review changed
 
@@ -78,19 +115,19 @@ Use the [operator procedure](evaluations/WINDOWS-1.4.1.md) when qualifying a Win
 
 The [LAN workflow](project-template/Docs/Harness/NAKAMA-LAN.md) verifies health and a real two-client relay when the operator explicitly enables it. Keep addresses and credentials local. Require reconnect, identification of duplicate deliveries, cleanup and original evidence hashes. The next game-specific milestone still needs a controlled authoritative host, independent clients, retry-safe state changes and observable gameplay.
 
-### Field qualification criteria
+## Field qualification criteria
 
 **Goal** — Reuse the scenario where behavior is common. Require separate evidence for every target. Advance each track only when its prerequisites are available.
 
 Each adapter must identify the build, claim a fresh session and declare which inputs, clock controls, state and captures it supports. Record which path actually ran. A simulated action cannot prove a physical key binding, and an editor pass cannot certify a packaged build. End every run with verified cleanup.
 
-| Order | Target | Minimum demonstration |
-| --- | --- | --- |
-| 1 | Native C++ and WebAssembly | Adapt the [Genex play protocol](https://github.com/genex-games/genex-desktop/blob/6ea8aef128eb229c178b625b153f3914f67e0484/src/shared/play-protocol.ts) behind a test-only host. Negotiate build and capabilities. Replay identical seeds and tick-indexed inputs. Compare initial state, consumed inputs, actual ticks and canonical final state. Refuse wall-clock fallback for exact replay. |
-| 2 | Three.js client | Test real focus loss, pointer lock, release and reacquisition in an unmodified client. For roll, check full orientation, direction and a visible asymmetric reference. Separate instrumented runs from real input and hardware performance claims. |
-| 3 | Unity | Start with isolated Play Mode tests. Validate exact NUnit cases and convert to BH observations or JUnit. Reject skipped or inconclusive cases. Test a built player independently. Add a narrow Pipeline bridge only for live editor needs. Preserve existing projects and package versions. |
-| 4 | Unreal Engine | Run Automation tests and validate exported results. In Play In Editor, verify all six flight axes, actual HUD clicks and active quality settings. Account for elapsed simulation time, warp and respawn. Use Gauntlet for separate packaged or multi-process evidence. |
-| 5 | [Nakama and game authority](project-template/Docs/Harness/NAKAMA.md) | Start with two isolated identities in one match. Correlate one shot, remote observation and one authoritative damage event. Test reconnect and duplicate commands. Progress to 4–5 squad peers, then 20-player PvP. Report real, simulated and rendered clients separately. A relay check alone cannot establish game authority. |
+| Target | Minimum demonstration |
+| --- | --- |
+| Native C++ and WebAssembly | Adapt the [Genex play protocol](https://github.com/genex-games/genex-desktop/blob/6ea8aef128eb229c178b625b153f3914f67e0484/src/shared/play-protocol.ts) behind a test-only host. Negotiate build and capabilities. Replay identical seeds and tick-indexed inputs. Compare initial state, consumed inputs, actual ticks and canonical final state. Refuse wall-clock fallback for exact replay. |
+| Three.js client | Test real focus loss, pointer lock, release and reacquisition in an unmodified client. For roll, check full orientation, direction and a visible asymmetric reference. Separate instrumented runs from real input and hardware performance claims. |
+| [Nakama and game authority](project-template/Docs/Harness/NAKAMA.md) | Start with two isolated identities in one match. Correlate one shot, remote observation and one authoritative damage event. Test reconnect and duplicate commands. Progress to 4–5 squad peers, then 20-player PvP. Report real, simulated and rendered clients separately. A relay check alone cannot establish game authority. |
+| Unity | Start with isolated Play Mode tests. Validate exact NUnit cases and convert to BH observations or JUnit. Reject skipped or inconclusive cases. Test a built player independently. Add a narrow Pipeline bridge only for live editor needs. Preserve existing projects and package versions. |
+| Unreal Engine | Run Automation tests and validate exported results. In Play In Editor, verify all six flight axes, actual HUD clicks and active quality settings. Account for elapsed simulation time, warp and respawn. Use Gauntlet for separate packaged or multi-process evidence. |
 
 **Performance and recovery** — Run load and network impairment separately. Record build, hardware, actual renderer, quality, seed, workload, warm-up, latency, frame and tick percentiles, memory, divergence and recovery. Inject controlled delay, jitter or loss and repeat clean. A deliberately exceeded limit must fail on named hardware. Software rendering cannot establish GPU performance.
 
