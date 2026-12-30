@@ -107,14 +107,43 @@ class Harness(unittest.TestCase):
         token = self.installed()
         self.assertFalse(json.loads(self.setup_tool("preview"))["changes"])
         policy = self.root / ".bh/modules.json"
+        original = policy.read_bytes()
         policy.write_text("edited")
         self.assertFalse(json.loads(self.setup_tool("preview"))["changes"])
         self.assertIn("preserving", self.setup_tool("rollback", "--confirm", token, bad=True))
-        shutil.copy(DIST / "project-template/.bh/modules.json", policy)
+        # The installer normalizes the template to LF. Restore exactly what was installed.
+        policy.write_bytes(original)
         self.setup_tool("rollback", "--confirm", token)
         self.assertFalse((self.root / "AGENTS.md").exists())
         (self.root / "AGENTS.md").write_text("existing")
         self.assertIn("collision", self.setup_tool("preview", bad=True))
+
+    def test_crlf_source_does_not_waive_edited_file_protection(self):
+        # Exercise an actual CRLF release even on hosts that check out only LF.
+        dist = self.tmp / "CRLF release"
+        shutil.copytree(DIST / "project-template", dist / "project-template",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("install.py", "codex_install.py", "release.json"):
+            shutil.copyfile(DIST / name, dist / name)
+        source = dist / "project-template/.bh/modules.json"
+        raw = source.read_bytes().replace(b"\r\n", b"\n")
+        source.write_bytes(raw.replace(b"\n", b"\r\n"))
+        self.assertNotEqual(raw, source.read_bytes())
+        tool = [*PY, dist / "install.py"]
+        token = json.loads(self.call(*tool, "preview", *self.install))["token"]
+        self.call(*tool, "apply", *self.install, "--confirm", token)
+        installed = self.root / ".bh/modules.json"
+        original = installed.read_bytes()
+        self.assertEqual(original, raw)
+        # Even a newline-only change to the installed file must block rollback.
+        shutil.copyfile(source, installed)
+        rollback = [*tool, "rollback", *self.install, "--confirm", token]
+        self.assertIn("preserving edited file .bh/modules.json", self.call(*rollback, bad=True))
+        self.assertEqual(installed.read_bytes(), source.read_bytes())
+        self.assertTrue((self.root / "AGENTS.md").exists())
+        installed.write_bytes(original)
+        self.call(*rollback)
+        self.assertFalse(installed.exists())
 
     def test_preview_lease(self):
         preview = json.loads(self.setup_tool("preview"))

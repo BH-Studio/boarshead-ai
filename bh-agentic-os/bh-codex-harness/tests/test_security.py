@@ -165,6 +165,8 @@ class LocalPolicy(unittest.TestCase):
         except OSError:
             self.skipTest("symlink creation unavailable")
         self.run_check(2)
+
+    def test_hard_linked_inputs_block(self):
         self.target.unlink()
         os.link(self.policy, self.target)
         self.run_check(2)
