@@ -1,0 +1,46 @@
+name: BH target pilots
+on:
+  push:
+    branches: ['validation/bh-1.5-targets']
+permissions: {}
+jobs:
+  pilots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Isolate the two pilot directories and pinned dependency
+        run: |
+          git init -q .
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin "$GITHUB_SHA"
+          git checkout --detach -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          python3 -V
+          clang++ --version
+          node -v
+          if ! command -v wasm-ld; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq lld
+          fi
+          wasm-ld --version
+      - name: Parity and mutation control
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          python3 -B examples/parity/run.py --out "$RUNNER_TEMP/portable"
+          head -c 3000 "$RUNNER_TEMP/portable/summary.json"
+      - name: Flight browser controls
+        if: always()
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"
+          python -I -m pip install --only-binary=:all: --disable-pip-version-check -q playwright==1.62.0 Pillow==13.0.0
+          python -I -m playwright install chromium --no-shell
+          BIN=$(python -I -c "from playwright.sync_api import sync_playwright; w=sync_playwright().start(); print(w.chromium.executable_path); w.stop()")
+          python -B examples/flight/run.py --out "$RUNNER_TEMP/flight" --browser "$BIN"
+          head -c 1900 "$RUNNER_TEMP/flight/summary.json"
+          git status --porcelain
