@@ -2,7 +2,9 @@
 
 This backlog covers the manual Studio OS v0.1 pilot. It has no runtime service or game implementation. The implementation items below remain proposals.
 
-Use the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md) for the game development toolchain. The 1.6 series starts with a game programming skill, portable C++ quality checks and replayable gameplay scenarios. Version 1.6.1 extends the existing skill with engine-free C++ patterns and SOLID review questions. Use a Three.js combat exercise to connect player input to simulation, camera, visible damage and restart. Dedicated multiplayer and scale follow under separate milestones. Engine adapters and asset pipelines remain candidates for 1.7 and later.
+Use the [BH Codex Harness roadmap](bh-codex-harness/ROADMAP.md) for the game development toolchain. The 1.6 series starts with a game programming skill, portable C++ quality checks and replayable gameplay scenarios. Version 1.6.1 adds engine-free C++ patterns, SOLID review questions and a Three.js combat exercise. Server-authoritative multiplayer remains next in 1.6.2.
+
+The [BH Scene Pipeline roadmap](../bh-scene-pipeline/ROADMAP.md) tracks Unreal world building and Blender asset preparation independently. Its first pilot will compare exported placements, markers and collision in Three.js and headless C++. The harness can verify an approved game build without installing either editor. Evaluate a shared verification adapter only after consumer trials.
 
 | Priority | Outcome | Done when |
 |---|---|---|

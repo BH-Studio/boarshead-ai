@@ -6,6 +6,12 @@
 
 Use the [1.6.1 controls](evaluations/GAMEPLAY-1.6.1.md) on an approved game build. Keep live services, the headless server and client builds independently identified. Follow the 1.6.2 sequence below for the first two-client trial.
 
+## In parallel · Scene authoring and export
+
+The proposed 1.6.1.1 feasibility work moves to [BH Scene Pipeline v0.1.0](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-scene-pipeline/ROADMAP.md). It has its own release schedule. Unreal Editor owns world layout and Blender prepares individual assets. The pipeline will export visual files, placement data, gameplay markers and collision for the game to consume. This work can proceed alongside 1.6.2.
+
+The game chooses an approved scene revision. Its adapter verifies the exact build and scene inventory it opens, then supplies measured observations through the existing [evidence contract](project-template/Docs/Harness/EVIDENCE.md). Keep editor dependencies and asset conversion outside harness installation, startup and game verification. Follow the [ownership rules](architecture/BOUNDARIES.md) before sharing an adapter.
+
 ## Delivered · 1.6.1 engineering and Three.js gameplay automation
 
 | 1.6.1 work | Acceptance |
@@ -47,7 +53,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 
 | Candidate | When to prioritize it |
 | --- | --- |
-| Blender and glTF delivery | A game has a representative asset. Check mesh quality, round-trip a plain export, validate the optimized file and compare named transforms in the shipping client. |
+| Optional scene verification | After a game trial, compare named placements, markers and collision with the approved scene in the shipping client and headless server. Require a known mismatch to fail. Consider shared support only after two distinct consumers demonstrate reuse. |
 | Profiling and data layout | A representative trace identifies an expensive loop or resource leak. Compare controls on the same hardware before adopting a new layout or reusable module. |
 | Unity Editor and Unreal Engine automation | A game targets the engine. Extend the adapter contract to Unity Play Mode and Unreal Automation, Play In Editor and Gauntlet. Qualify packaged builds separately. |
 | AI-directed exploration and gameplay discovery | Scripted scenarios repeatedly miss unexpected paths. Give the agent a bounded objective and convert reproducible discoveries into deterministic tests. |

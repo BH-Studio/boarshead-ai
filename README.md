@@ -28,6 +28,10 @@ Human judgment remains central. Creative direction, scope, approvals, and final 
 
 Design a game in ChatGPT, hand an approved milestone to Codex and review the playable result. Start with the [quick start](./bh-agentic-os/bh-codex-harness/QUICKSTART.md) and copy an example from the [prompt library](./bh-agentic-os/bh-codex-harness/PROMPTS.md).
 
+### [BH Scene Pipeline](./bh-scene-pipeline/)
+
+An independent project for building worlds in Unreal Editor, preparing models in Blender and delivering scenes to Three.js and engine-free C++. Start with the [pilot brief](./bh-scene-pipeline/PILOT.md) and [implementation prompt](./bh-scene-pipeline/START-NEW-CHAT.md). The first exporter is planned.
+
 ### [Game Systems Director](./BH%20Game%20Design%20Director/)
 A structured workflow for game-system research and design, technical and red-team review, approval gates, milestone planning, and implementation handoffs to Codex.
 
