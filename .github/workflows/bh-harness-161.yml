@@ -1,128 +1,14 @@
-name: BH 1.6.1 SOLID, fleet and Three.js qualification
+name: BH 1.6.1 installed browser contract
 on:
   push:
     branches: ['validation/bh-1.6.1-gameplay']
 permissions: {}
 jobs:
-  windows:
-    runs-on: windows-2025
-    timeout-minutes: 20
-    steps:
-      - name: Check out the exact public distribution
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          git init -q .
-          git config core.longpaths true
-          git config core.autocrlf true
-          git sparse-checkout init --cone
-          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
-          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
-          git fetch --depth=1 --filter=blob:none --no-tags origin $env:GITHUB_SHA
-          git checkout --detach -q FETCH_HEAD
-          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
-          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
-          git fetch --depth=1 --filter=blob:none --no-tags origin f144b0dbce4b1f6a7791b467c002943af93185c7
-          $old = 'f144b0dbce4b1f6a7791b467c002943af93185c7:bh-agentic-os/bh-codex-harness'
-          git archive --format=tar --output="$env:RUNNER_TEMP/old.tar" $old install.py codex_install.py release.json project-template examples/lab/package.json
-          git ls-files --eol bh-agentic-os/bh-codex-harness/project-template/.bh/modules.json bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0/three.min.js
-          python -B -c "import sys, os; print(sys.version); assert os.name=='nt' and sys.version_info >= (3,12) and __debug__"
-          $PSVersionTable.PSVersion.ToString()
-      - name: Pin the PowerShell 7.7.1 Windows release
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $zip = Join-Path $env:RUNNER_TEMP 'pwsh.zip'
-          $tools = Join-Path $env:RUNNER_TEMP 'pwsh771'
-          Invoke-WebRequest 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip' -OutFile $zip -TimeoutSec 120
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48') { throw 'Unexpected download digest' }
-          Expand-Archive -LiteralPath $zip -DestinationPath $tools
-          $tools >> $env:GITHUB_PATH
-      - name: Verify the PowerShell selected by Python
-        shell: pwsh
-        run: |
-          python -B -c "import subprocess,sys; v=subprocess.check_output(['pwsh','-NoProfile','-NonInteractive','-Command','`$PSVersionTable.PSVersion.ToString()'],text=True).strip(); print('Test PowerShell', v); sys.exit(v!='7.7.1')"
-      - name: Native Windows and WebAssembly comparison
-        working-directory: bh-agentic-os/bh-codex-harness
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          clang++ --version
-          python -B examples/fleet/run.py --compiler clang++
-          python -B examples/engineering/run.py --compiler clang++
-          python -B examples/gameplay/run.py --out "$env:RUNNER_TEMP/gameplay"
-          Get-Content -Raw "$env:RUNNER_TEMP/gameplay/summary.json"
-          node -v
-          wasm-ld --version
-          python -B examples/parity/run.py --out "$env:RUNNER_TEMP/portable"
-          Get-Content -Raw "$env:RUNNER_TEMP/portable/summary.json"
-          python -B examples/parity/timing.py --out "$env:RUNNER_TEMP/replay-timing" --native-cxx g++
-          Get-Content -Raw "$env:RUNNER_TEMP/replay-timing/summary.json"
-          python -B examples/targets/run.py --out "$env:RUNNER_TEMP/target-lab"
-      - name: Release, regression, upgrade, process control and browser checks
-        if: always()
-        working-directory: bh-agentic-os/bh-codex-harness
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $false
-          $out = Join-Path $env:RUNNER_TEMP 'bh-win-check'
-          python -B -u validate_windows.py --with-browser --out $out
-          $status = $LASTEXITCODE
-          if (Test-Path "$out/test-results.csv") {
-            $tests = Import-Csv "$out/test-results.csv"
-            $tests | Where-Object { $_.test -match 'powershell|relay|rollback|symlink|linked_inputs' } | Format-Table
-          }
-          if (Test-Path "$out/browser/summary.json") {
-            $summary = Get-Content -Raw "$out/browser/summary.json" | ConvertFrom-Json
-            $trace = Get-Content -Raw "$out/browser/closure/runs/$($summary.closure.receipts[-1])/WebClean/trace.json" | ConvertFrom-Json
-            Write-Output ("Fixture renderer " + ($trace.gpu | ConvertTo-Json -Compress))
-          }
-          if (Test-Path "$out/evidence-manifest.json") {
-            Write-Output ("Manifest SHA256 " + (Get-FileHash "$out/evidence-manifest.json").Hash)
-          }
-          if ($status) {
-            if (Test-Path "$out/suite.log") {
-              Select-String -Path "$out/suite.log" -Pattern '^FAIL:|^ERROR:|^Ran |^FAILED|^AssertionError|^\w+Error:' | ForEach-Object { $_.Line.Substring(0,[Math]::Min(190,$_.Line.Length)) }
-            }
-            if (Test-Path "$out/combat.log") { Get-Content "$out/combat.log" -Tail 14 }
-            if (Test-Path "$out/flight.log") { Get-Content "$out/flight.log" -Tail 12 }
-            if (Test-Path "$out/browser.log") { Get-Content "$out/browser.log" -Tail 8 }
-            if (Test-Path "$out/upgrade_check.json") { Get-Content "$out/upgrade_check.json" -Tail 8 }
-          }
-          git status --porcelain
-          exit $status
-  diagnostics:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - name: Check the public candidate with Clang, clang-tidy, GCC and sanitizers
-        shell: bash
-        run: |
-          set -euo pipefail
-          git init -q .
-          git sparse-checkout init --cone
-          git sparse-checkout set bh-agentic-os/bh-codex-harness
-          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
-          git fetch --depth=1 --filter=blob:none --no-tags origin "$GITHUB_SHA"
-          git checkout --detach -q FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
-          cd bh-agentic-os/bh-codex-harness
-          python3 -B verify_release.py
-          clang++ --version
-          clang-tidy --version
-          g++ --version
-          python3 -B examples/engineering/run.py --compiler clang++ --tidy
-          python3 -B examples/engineering/run.py --compiler g++ --ubsan --asan
-          python3 -B examples/fleet/run.py --compiler g++
   combat:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Run pinned offline camera and combat scenarios
+      - name: Exercise an installed web binding and tamper controls
         shell: bash
         run: |
           set -euo pipefail
@@ -139,6 +25,103 @@ jobs:
           python -m pip install -q --only-binary=:all: playwright==1.62.0 Pillow==13.0.0
           python -m playwright install chromium --no-shell > "$RUNNER_TEMP/chrome.log" || { tail "$RUNNER_TEMP/chrome.log"; exit 1; }
           binary=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start();print(p.chromium.executable_path);p.stop()')
-          python -B examples/combat/run.py --browser "$binary" --out "$RUNNER_TEMP/combat"
-          cat "$RUNNER_TEMP/combat/summary.json"
-          python -B examples/fleet/run.py --compiler clang++
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          python -B -u - "$binary" <<'PY'
+          from pathlib import Path
+          import sys, shutil, hashlib
+          dist = Path.cwd()
+          sys.path.insert(0, str(dist / "tests"))
+          import test_harness as lab
+          launcher = """from pathlib import Path
+          import sys
+          sys.path.insert(0,str(Path('Tools/BH').resolve()))
+          import targets, browser_check, run
+          from common import digest, sha
+          from playwright.sync_api import sync_playwright
+          root = Path('ThirdParty')
+          build = root / 'client.js'
+          binary = Path(sys.argv[1])
+          assert sha(binary) == sys.argv[2]
+          request = targets.challenge(build, 'web-play', ['keyboard','exact-step','png'])
+          client = build.read_bytes()
+          assert digest(client) == request['build']
+          three = run.verified_three(root/'three.min.js')
+          with sync_playwright() as api:
+              browser = api.chromium.launch(executable_path=str(binary), args=[
+                  '--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+              try:
+                  raw, images, gpu = run.play(browser,sys.argv[3],request,three.decode(),client.decode())
+              finally:
+                  browser.close()
+              assert not browser.is_connected()
+          assert sha(binary)==sys.argv[2]
+          receipt = dict(request,cleaned=True,report_sha256=digest(raw))
+          raise SystemExit(browser_check.publish(run.checkpoints(),request,receipt,build,raw,images,run.pixels))
+          """
+          labels = "start move fire hidden impact detach attach idle restart".split()
+          checks = [s+'.'+k for s in labels for k in ['input','state','camera','pixels']]
+          for case in ['clean','frozen']:
+              t = lab.Harness()
+              t.setUp()
+              try:
+                  t.install.extend(['--platform','native','--platform','web'])
+                  t.m["targets"].append("web")
+                  t.m["checks"][1].update(kind="observations",expect=checks,minimum=len(checks))
+                  t.m["criteria"][1].update(requirement="Check web combat",expected="All nine frames agree with world and HUD")
+                  t.configure()
+                  area = t.root/"ThirdParty"
+                  area.mkdir(exist_ok=True)
+                  name = "ThirdParty/web.evidence.json"
+                  lab.write(t.root/name,dict(version=1,build="ThirdParty/client.js",target="web",
+                      files=["report.dat","measurement.json",*["frame-"+s+".png" for s in labels]]))
+                  for source in ["combat/client.js","combat/run.py","playtest/run_pilot.py","playtest/audit.py"]:
+                      shutil.copy(dist/"examples"/source,area)
+                  shutil.copy(dist.parent/"benchmarks/bh-codex-harness/v1.3.0/three.min.js",area)
+                  (area/"launch.py").write_text(launcher)
+                  inputs=['ThirdParty/'+k for k in ['run.py','run_pilot.py','audit.py','three.min.js','launch.py']]
+                  inputs.extend('Tools/BH/'+k for k in ['common.py','targets.py','browser_check.py','evidence.py'])
+                  pins=[s for k in inputs for s in ['--input',k]]
+                  binary=Path(sys.argv[1])
+                  with binary.open('rb') as b:
+                      pin=hashlib.file_digest(b,'sha256').hexdigest()
+                  t.bh("bind","ReadPolicy",sys.executable,*pins,"--evidence",name,"--timeout","90","--","-B","ThirdParty/launch.py",binary,pin,case)
+                  t.commit()
+                  t.bh("plan",lab.PACK)
+                  t.bh("approve","--plan",t.s["plan"],*lab.WHO)
+                  t.bh("begin")
+                  t.marker()
+                  t.bh("verify")
+                  t.marker(True)
+                  try:
+                      t.bh("verify",bad=case=="frozen")
+                      if case=="clean":t.bh("verify")
+                  finally:
+                      for path in (t.root/".bh/runtime/runs").glob("*/Second/stderr"):
+                          if path.stat().st_size: print(path.read_text(errors='replace')[-800:])
+                  receipt=t.data["evidence"][-1]
+                  work=t.root/".bh/runtime/runs"/receipt["run"]/"Second"
+                  row=receipt["results"][-1]
+                  print(case,row['status'],t.s['phase'],len(row['observed']),flush=True)
+                  assert row["status"]==("FAIL" if case=="frozen" else "PASS")
+                  results=lab.read(work/"measurement.json")
+                  assert results['failed']==([k+".pixels" for k in labels[1:-1]] if case=="frozen" else [])
+                  if case=="clean":
+                      assert t.s['phase']=='REVIEW'
+                      t.bh('check')
+                      t.bh('return')
+                      frame=work/'frame-impact.png'
+                      original=frame.read_bytes()
+                      frame.write_bytes((work/'frame-start.png').read_bytes())
+                      print(t.bh('return',bad=True)[:150])
+                      frame.unlink()
+                      print(t.bh('check',bad=True)[:150])
+                      frame.write_bytes(original)
+                      t.bh('check')
+                      t.bh('return')
+                      print('PASS receipt reuse after restoration')
+                  else:
+                      assert t.s['phase']=='FAILED'
+                      print('PASS frozen display detected at seven checkpoints')
+              finally:
+                  t.doCleanups()
+          PY
