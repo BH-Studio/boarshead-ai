@@ -56,6 +56,14 @@ jobs:
             $tests = Import-Csv "$out/test-results.csv"
             $tests | Where-Object { $_.test -match 'powershell|relay|rollback|symlink|linked_inputs' } | Format-Table
           }
+          if (Test-Path "$out/browser/summary.json") {
+            $summary = Get-Content -Raw "$out/browser/summary.json" | ConvertFrom-Json
+            $trace = Get-Content -Raw "$out/browser/closure/runs/$($summary.closure.receipts[-1])/WebClean/trace.json" | ConvertFrom-Json
+            Write-Output ("Fixture renderer " + ($trace.gpu | ConvertTo-Json -Compress))
+          }
+          if (Test-Path "$out/evidence-manifest.json") {
+            Write-Output ("Manifest SHA256 " + (Get-FileHash "$out/evidence-manifest.json").Hash)
+          }
           if ($status) {
             if (Test-Path "$out/suite.log") {
               Select-String -Path "$out/suite.log" -Pattern '^FAIL:|^ERROR:|^Ran |^FAILED|^AssertionError|^\w+Error:' | ForEach-Object { $_.Line.Substring(0,[Math]::Min(190,$_.Line.Length)) }

@@ -18,8 +18,13 @@ def require(ok, why):
 
 
 def restore_distribution(target):
+    # A tree selected with commit:path is already rooted at the distribution.
+    # Run archive from the Git root to avoid applying the checkout prefix twice.
+    root = subprocess.check_output(["git", "-C", str(DIST), "rev-parse", "--show-toplevel"],
+                                   text=True, timeout=30, stderr=subprocess.DEVNULL).strip()
+
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(DIST), *args], timeout=45, stderr=subprocess.DEVNULL)
+        return subprocess.check_output(["git", "-C", root, *args], timeout=45, stderr=subprocess.DEVNULL)
     require(git("rev-parse", "--verify", PREVIOUS).decode().strip() == TREE, "Unexpected old distribution")
     raw = git("archive", "--format=tar", PREVIOUS, "install.py", "codex_install.py", "release.json",
               "project-template", "examples/lab/package.json")

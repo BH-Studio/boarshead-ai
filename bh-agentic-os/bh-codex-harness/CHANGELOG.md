@@ -1,5 +1,13 @@
 # Changes
 
+## 1.4.1 · Windows compatibility and release checks
+
+- Repaired a regression test that copied CRLF bytes over a normalized LF installation. Added a control proving even a newline-only edit still blocks rollback until the original bytes are restored.
+- Separated hard-link and symlink security checks. Added independent Windows Job Object timeout and close tests, an unrelated-process control, twenty cleanup cycles and junction rejection.
+- Made the Three.js pilot tolerate Git CRLF expansion while requiring the exact pinned SHA-256 for every executed copy. The source fixture stays untouched.
+- Added an [offline readiness check](readiness.py) and an [on-demand Windows validator](evaluations/WINDOWS-1.4.1.md) with the original 113 cases counted separately, a 1.4.0 upgrade rehearsal and private per-run evidence. The browser setup is explicit and isolated.
+- Updated the [quick start](QUICKSTART.md), [manual](BH-Codex-Harness-Manual.pdf) and [release record](review/VERIFICATION.md). No policy, model, metering, startup or contract changes.
+
 ## 1.4.0 · Security and evidence integrity
 
 - Added an opt-in per-game threat model, read-only security routing, local policy checks and a disposable SQLite denial and retry exercise. No hosted scan or credential is needed.

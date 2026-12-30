@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.4.0 · Security and evidence integrity**
+**Version 1.4.1 · Windows validation and rollback tests**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -8,7 +8,14 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 [Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
-## What's new in 1.4.0
+## What's new in 1.4.1
+
+- Inspect Windows capabilities locally with `python -B readiness.py`. The [readiness checker](readiness.py) runs only when requested.
+- Rehearse a release with `python -B validate_windows.py --with-browser`. This command downloads temporary browser dependencies. Read the [Windows runbook](evaluations/WINDOWS-1.4.1.md) for offline options and the [test report](review/VERIFICATION.md) for the scope verified.
+- The rollback test restores the original installed bytes, so it works under LF and CRLF. The installer still refuses to overwrite an edited file. A denied symlink permission no longer suppresses the separate hard-link test. Browser input must match the approved Three.js bytes after line-ending conversion.
+- No changes to game contract 1.0.0, model routing, ordinary chat startup or the deferred token study.
+
+## Security and evidence integrity in 1.4
 
 - Use `python -B Tools/BH/bh.py security FILE` to inspect [security coverage](project-template/Docs/Harness/SECURITY.md) without a scan or model call. An approved game policy makes the selected checks mandatory. Try the [local security rehearsal](examples/security/README.md).
 - Declare required files with [bind --evidence](project-template/Docs/Harness/EVIDENCE.md). Each receipt now covers a defined set of captures on one pinned build and target. Review, export and acceptance check the original files again. Portable receipts omit private filenames.
@@ -34,7 +41,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. Refresh the ChatGPT Project instructions and K12 handoff guide for 1.4.0. The K13 format stays at 1.0.0.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. If upgrading from before 1.4, refresh the ChatGPT Project instructions and K12 handoff guide. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 

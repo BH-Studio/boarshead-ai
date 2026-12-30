@@ -1,16 +1,34 @@
-# Quick start · BH Codex Harness 1.4.0
+# Quick start · BH Codex Harness 1.4.1
 
 Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
 
-**Upgrading from 1.0 through 1.3?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.4.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
-**New in 1.4.0** — Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md) and [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [manual pages 63–67](BH-Codex-Harness-Manual.pdf) for the security policy, runner controls and evidence checks. Ordinary chats incur no additional checks or model calls.
+**New in 1.4.1** — Windows validation now checks PowerShell, local relay behavior, process cleanup, link handling, rollback and the optional browser pilot. See [manual page 68](BH-Codex-Harness-Manual.pdf) and the [Windows runbook](evaluations/WINDOWS-1.4.1.md). Use the same K13 packages and model settings. No additional startup checks or AI sessions are required.
+
+**Coming from 1.3 or earlier?** Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md) and [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [manual pages 63–67](BH-Codex-Harness-Manual.pdf) for the security policy, runner controls and evidence checks. Ordinary chats incur no additional checks or model calls.
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Raven token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.4.0.
+**Raven token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.4.1.
 
 ## 1. Check the release
+
+**For Windows validation**, start at the distribution root in a clean, up-to-date Git checkout. Use native Windows Python 3.12+ and PowerShell Core 7.2 or newer. The optional readiness check reports capability gaps without installing anything.
+
+~~~powershell
+python -B readiness.py
+~~~
+
+To run the complete validation, including the regression suite below, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
+
+~~~powershell
+python -B validate_windows.py --with-browser
+~~~
+
+The command prints the private evidence directory. Read `validation.md` and `summary.json`. A blocked capability, skipped case or failed assertion leaves sign-off on hold. A denied symlink test requires an approved host with symlink support. Keep Windows protections in place. See the [runbook](evaluations/WINDOWS-1.4.1.md) for an existing offline browser setup.
+
+**For a routine offline release check on any platform**, use these commands. Skip this repeat if the Windows validator just completed.
 
 ~~~powershell
 $dist = (Get-Location).Path
@@ -29,6 +47,8 @@ Create or refresh a ChatGPT Project for this game. Paste [INSTRUCTIONS.md](chatg
 For Nakama work, read the [integration guide](project-template/Docs/Harness/NAKAMA.md) and try the [dedicated server example](examples/nakama/README.md). The opt-in `nakama/1` profile lives inside K13. Other milestones can omit it.
 
 ## 3. Install or upgrade one game
+
+From the distribution root set `$dist = (Get-Location).Path` if you skipped the routine check.
 
 Choose a clean game checkout on a named branch. Replace the example with the actual root, project ID and targets. Repeat `--platform` for additional targets. Use `--synthetic` only for a disposable rehearsal.
 
@@ -69,7 +89,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.4.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.4.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 

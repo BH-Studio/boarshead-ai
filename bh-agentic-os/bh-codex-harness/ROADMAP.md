@@ -1,16 +1,17 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.4.0](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.4.1](CHANGELOG.md) · Updated December 29, 2026**
 
-**Current status** — [Security and evidence integrity](review/VERIFICATION.md) shipped in 1.4.0 with local fixture validation. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
+**Current status** — [Windows validation](review/VERIFICATION.md) is available in 1.4.1. The release report separates native Windows results from workstation-specific evidence. The producer paused the [Raven token baseline](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md). It is independent of release progression. There is no live token comparison yet.
 
-**Next proposed release** — 1.5 starts with repeatable native C++ and WebAssembly comparisons, then adds target-specific playtests as builds become available. Validate Windows runner ownership on Raven before relying on it for real game tests.
+**Next proposed release** — 1.5 starts with repeatable native C++ and WebAssembly comparisons, then adds target-specific playtests as builds become available. Use the [workstation checks](evaluations/WINDOWS-1.4.1.md) on each machine before relying on it for real game tests.
 
 | Stage | Scope | Evidence needed to advance |
 | --- | --- | --- |
 | 1.2.1 · Released | Installation preflight and usage metering | Live token study deferred. Frozen kit retained. |
 | 1.3.0 · Released | Engineering quality and a Three.js playtest pilot | Synthetic controls passed. Real-game validation and comparative costs remain open. |
-| 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Native Windows and real game validation remain open. |
+| 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Windows follow-up in 1.4.1. |
+| 1.4.1 · Released | CRLF-safe rollback rehearsal, local readiness and repeatable Windows validation | Recheck host capabilities after toolchain or permission changes. Keep game and live-service claims separate. |
 | 1.5 · Proposed | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
 
 Version 1.5 is proposed. The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
@@ -57,7 +58,11 @@ For a future cost comparison, run a separate series on isolated checkouts. Hold 
 | Local analysis | Narrow checks for Python, secret patterns, exact dependency pins and simple container declarations. Redacted rule IDs and fresh retest evidence. | Use a separately authorized specialist or scanner for broader coverage, dependency advisories or review of a release. |
 | [Collection](project-template/Docs/Harness/EVIDENCE.md) | A preapproved file list, target and build are tied to the plan, candidate and fresh run. The coordinator detects substituted or missing frames. | Verify the build loader, assertions and scenario controls independently per target. A hash cannot authenticate the host. |
 | Review and return | Recheck original files at review, export and acceptance. Keep raw captures private and export numbered references and digests. | Older receipts remain historical. Human observations and independent reproduction are still required where applicable. |
-| [Process control](project-template/Docs/Harness/RUNNERS.md) | Temporary profiles, restricted environment, process ownership, startup and run deadlines, cancellation and cleanup markers. | Repeat on Windows and each real adapter. Enforce actual network restrictions outside the process. |
+| [Process control](project-template/Docs/Harness/RUNNERS.md) | Temporary profiles, restricted environment, process ownership, startup and run deadlines, cancellation and cleanup markers. | Repeat for each real adapter. Enforce actual network restrictions outside the process. |
+
+## 1.4.1 · Windows release validation
+
+Use the [operator procedure](evaluations/WINDOWS-1.4.1.md) when qualifying a Windows host. Keep the previous 113 cases identifiable. Exercise PowerShell forwarding, the four loopback Nakama cases, signed-off input bytes, symlinks, hard links, junctions, controlled process-tree termination, twenty cleanup cycles and an upgrade from 1.4.0. Capture a fresh report for the exact host and revision. The validation utility is outside the game overlay. It has no per-chat cost.
 
 ## 1.5 · Advanced validation across targets
 
