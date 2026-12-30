@@ -50,23 +50,24 @@ API(stop_run)() {
 }
 
 #if !defined(__wasm__)
-#include <cstdio>
-#include <cstdlib>
+// This host uses only the C runtime, even on systems with a separate MSVC STL.
+#include <stdio.h>
+#include <stdlib.h>
 
 static void snapshot() {
-    std::printf("%d %d %d %d\n", tick(), x(), ammo(), next_fire());
+    printf("%d %d %d %d\n", tick(), x(), ammo(), next_fire());
 }
 
 int main(int argc, char** argv) {
     if (argc < 7 || argc > 134) return 3;
-    std::printf("HELLO %d native %s %s %d\n", protocol(), argv[1], argv[2], features());
-    if (std::atoi(argv[3]) != protocol() || std::atoi(argv[4]) != features()) return 2;
-    std::printf("BEGIN %d ", begin_run(std::atoi(argv[5])));
+    printf("HELLO %d native %s %s %d\n", protocol(), argv[1], argv[2], features());
+    if (atoi(argv[3]) != protocol() || atoi(argv[4]) != features()) return 2;
+    printf("BEGIN %d ", begin_run(atoi(argv[5])));
     snapshot();
     for (int i = 6; i < argc; ++i) {
-        std::printf("STEP %d ", consume(i - 6, std::atoi(argv[i])));
+        printf("STEP %d ", consume(i - 6, atoi(argv[i])));
         snapshot();
     }
-    std::printf("END %d\n", stop_run());
+    printf("END %d\n", stop_run());
 }
 #endif

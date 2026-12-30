@@ -49,4 +49,5 @@ jobs:
           }
           python -B examples/parity/timing.py --out "$env:RUNNER_TEMP/timing"
           Get-Content -Raw "$env:RUNNER_TEMP/timing/summary.json"
-          exit $initial
+          if ($initial) { exit $initial }
+          exit $LASTEXITCODE
