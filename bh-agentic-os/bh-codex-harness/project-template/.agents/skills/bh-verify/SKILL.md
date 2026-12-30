@@ -16,3 +16,5 @@ For Nakama use bh-nakama-verify. Match topology, services and targets to real re
 For a security or capture claim, inspect the applicable policy, expected assertions, named build and target in the local receipt. See Docs/Harness/SECURITY.md and EVIDENCE.md as needed. Stop on unavailable, skipped or altered proof. Keep raw data private.
 
 For cross-target work consult Docs/Harness/TARGETS.md. Keep clocks, build evidence, cleanup, peer counts and performance budgets specific to the measured target.
+
+For gameplay use the [scenario checks](../bh-game-programming-patterns/references/GAMEPLAY.md) that fit the criterion. Require a measured count of eligible cases for each required assertion. A zero count cannot establish the claim. Compare each target to an independent expectation before comparing targets to each other.

@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from nakama_contract import selected as nakama_selected
 from efficiency import select
+from rules import cpp_scope
 from common import (BH, ROOT, RUN, VERSION, Stop, contract, digest, head, now,
                     parse, read, relative, require, safe, save, sha)
 
@@ -268,6 +269,10 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
         "enhanced": " Trace trust and ownership boundaries, recovery and affected consumers. Flag missing proof.",
         "release": " Check all affected targets, migration, rollback, build identity and residual release risks."
     }[policy["mode"]]
+    unit_id = unit.get("id") if isinstance(unit, dict) else unit
+    if cpp_scope(u for u in m["units"] if role == "verdict" or u["id"] == unit_id):
+        mission += (" Consult bh-game-programming-patterns and its C++ reference. Trace ownership and reset. "
+                    "Justify new abstractions with a concrete failure or measurement.")
     if nakama_selected(m):
         mission += (" Read relevant sections of Docs/Harness/NAKAMA.md and the exact Architecture/NakamaIntegration page. "
                     "Use bh-nakama-client or bh-nakama-server by ownership, and bh-nakama-verify "

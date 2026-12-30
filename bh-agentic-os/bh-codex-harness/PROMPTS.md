@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.5.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.0 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -374,7 +374,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.5.1 distribution and the separate
+Check this BH Codex Harness v1.6.0 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview for [project ID]

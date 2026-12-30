@@ -98,10 +98,29 @@ def checks(trace, case):
             "intermediate": actual[1:-1] == states[1:-1], "final": actual[-1] == states[-1]}
 
 
-def observe(target, build, digest, case, node="node"):
+def compile_fixture(work, target, compiler, *, late=False):
+    """Build one fixed fixture variant in a private temporary directory."""
+    require(target in {"native", "wasm"}, "unknown build target")
+    flags = ["-std=c++17", "-O2"]
+    suffix = ".exe" if os.name == "nt" else ""
+    if target == "wasm":
+        flags.extend(["--target=wasm32-unknown-unknown", "-nostdlib", "-Wl,--no-entry"])
+        suffix = ".wasm"
+    if late:
+        flags.append("-DBH_LATE")
+    path = work / (target + ("-late" if late else "") + suffix)
+    subprocess.run([compiler, *flags, HERE / "sim.cpp", "-o", path], cwd=work, check=True,
+                   timeout=60, stdin=subprocess.DEVNULL)
+    return path, sha(path)
+
+
+def observe(target, build, digest, case, node="node", *, session=None):
     require(target in {"native", "wasm"}, "unknown target")
     require(sha(build) == digest, "build changed before replay")
-    session = secrets.token_hex(16)
+    if session is None:
+        session = secrets.token_hex(16)
+    require(type(session) is str and len(session) == 32 and
+            all(c in "0123456789abcdef" for c in session), "invalid session")
     args = [build.resolve()]
     if target == "wasm":
         runtime = shutil.which(node)

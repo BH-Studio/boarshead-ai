@@ -53,3 +53,9 @@ Use the existing verdict fields. In `criteria` include every ID. In `evidence` r
 ~~~
 
 Use `BLOCKED` for missing required automated evidence. Use `ISSUES` for a concrete defect or substantiated gap. Reserve `PASS` for a supported conclusion with empty findings. A pending human observation remains the producer's responsibility. Neither the advisory review nor this planning report can supply independent assessment or human acceptance. See [operations](OPERATIONS.md) and [usage limits](USAGE.md).
+
+## Selecting a gameplay check
+
+For a change to the time model, state ownership or performance, start with [bh-game-programming-patterns](../../.agents/skills/bh-game-programming-patterns/SKILL.md). Use the [C++ diagnostic](CPP.md) or [gameplay adapter](GAMEPLAY.md) when it matches the approved task. Keep them under the existing role and runner rules.
+
+Track the number of cases that reached each assertion's preconditions. For example, record how many valid shots were attempted independently of how many the implementation accepted. A server that rejects all valid commands can pass a duplicate-damage check unless the test also requires a committed first result and a successful distinct command. Check for that failure in a disposable control. Compare the measured result to the approved expectation on each target before comparing across targets.

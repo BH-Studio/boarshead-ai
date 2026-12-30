@@ -131,3 +131,11 @@ A milestone can pass locally while the overall system degrades; integration gate
 
 ## 12. Pragmatic software-design principles
 Use SOLID, Clean Architecture, composition, dependency inversion, modularity, state machines, event-driven design, ECS/jobs, and data-driven techniques **where they solve a real constraint**. Prefer the simplest architecture that satisfies current requirements while preserving explicitly required future feasibility.
+
+## 13. Gameplay decisions before handoff
+
+For a change to gameplay ownership, timing, reuse or performance, use the existing K13 Architecture and Decisions pages. Trace one input from intent to committed outcome to visible feedback. Name the authoritative writer, readers, lifetime and reset point. Record which clock advances rules, where random streams originate, what can be predicted and how corrections reach the display. Keep title tuning and host APIs outside portable mechanisms.
+
+Choose the smallest design that preserves the behavior. A cooldown may need only a deadline. Cancellation during several exclusive weapon modes may justify explicit transitions. A replayable input needs identity and order. A HUD can observe a committed event without owning the rule. For a proposed optimization, provide the measured bottleneck and simpler comparison.
+
+Pair each material choice with the failure it addresses and a K09 check. Resolve game design choices in ChatGPT before handoff. Codex uses `bh-game-programming-patterns` to implement or review the approved decision within the assigned scope.

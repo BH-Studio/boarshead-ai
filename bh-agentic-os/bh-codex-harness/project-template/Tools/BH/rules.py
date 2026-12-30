@@ -15,6 +15,12 @@ RESERVED = [".bh", ".codex", ".agents", ".github", "AGENTS.md", "Tools/BH",
             "Docs/BH", ".gitattributes", ".gitmodules", ".gitignore"]
 
 
+def cpp_scope(units):
+    """A routing hint from explicit paths. Directory-only ownership stays subject to inspection."""
+    return any(path.lower().endswith((".cpp", ".cc", ".cxx", ".h", ".hpp", ".hxx", ".inl", ".ixx", ".cppm"))
+               for unit in units for path in unit.get("paths", ()))
+
+
 def distinct(items, label):
     require(len({s.casefold() for s in items}) == len(items), "duplicate " + label)
     return set(items)

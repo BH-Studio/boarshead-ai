@@ -19,9 +19,9 @@ import readiness
 
 DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
-VERSION = "1.5.1"
+VERSION = "1.6.0"
 BASELINE = 113
-RELEASE_TESTS = 182
+RELEASE_TESTS = 202
 
 
 def save(path, obj):
@@ -260,7 +260,7 @@ def main():
                                   else "BLOCKED", initial=initial))
     verdict = disposition(phases)
     save(out / "summary.json", dict(version=VERSION, phases=phases, verdict=verdict))
-    lines = ["# BH Harness 1.5.1 Windows validation", "", "**" + verdict + "**", "",
+    lines = ["# BH Harness 1.6.0 Windows validation", "", "**" + verdict + "**", "",
              "| Phase | Result | Seconds |", "| --- | --- | --- |"]
     lines.extend(f"| {key} | {row['status']} | {row['seconds']} |" for key, row in phases.items())
     lines += ["", "See summary.json for counts, test-results.csv for test IDs and suite.log for details.",
