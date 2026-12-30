@@ -55,11 +55,14 @@ def compare(fault, code, output):
 
 def exercise(compiler, work):
     driver, pin = compiler
+    # On Windows, the default MSVC link can leave a helper running past the build.
+    # Keep the normal job cleanup checks and use LLVM's synchronous linker.
+    linker = ["-fuse-ld=lld"] if sys.platform == "win32" and Path(driver).name.lower() == "clang++.exe" else []
     digest = cpp.common.sha(SOURCE)
     print("Fleet source", digest)
     for fault in ("clean", *FAULTS):
         binary = work / (fault + ".exe")
-        code, log = cpp.invoke([driver, *cpp.FLAGS, "-O0", "-DBH_FLEET_FAULT=" + fault,
+        code, log = cpp.invoke([driver, *cpp.FLAGS, *linker, "-O0", "-DBH_FLEET_FAULT=" + fault,
                                 str(SOURCE), "-o", str(binary)])
         if code or not binary.is_file():
             raise ValueError(f"{fault} build failed: {log[:500]}")

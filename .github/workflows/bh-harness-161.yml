@@ -108,6 +108,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           clang++ --version
+          lld-link --version
           python -B examples/fleet/run.py --compiler clang++
           python -B examples/engineering/run.py --compiler clang++
           python -B examples/gameplay/run.py --out "$env:RUNNER_TEMP/gameplay"

@@ -1,6 +1,6 @@
 # Engine-free C++ fleet exercise
 
-Use this optional lab to check how the [pattern guide](../../project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) applies to one gameplay decision. From the distribution directory, use Python 3.12+ with a trusted C++17 compiler and linker on PATH. Choose one command for your toolchain.
+Use this optional lab to check how the [pattern guide](../../project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) applies to one gameplay decision. From the distribution directory, use Python 3.12+ with a trusted C++17 compiler and linker on PATH. On Windows the Clang command uses LLVM’s LLD linker (`lld-link.exe`) to keep the build self-contained. Install it alongside Clang or use the GCC command. The process guard rejects any build that leaves a running helper. Choose one command for your toolchain.
 
 ~~~powershell
 python -B examples/fleet/run.py --compiler clang++
