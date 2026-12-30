@@ -1,6 +1,284 @@
 # Quick start · BH Codex Harness 1.5.1
 
-Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
+**Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
+
+| Where you are | What you do there | What you bring to the next step |
+| --- | --- | --- |
+| ChatGPT Project for one game | Decide the player experience and approve one system | Design decision, scope and testable behavior |
+| Studio distribution in `boarshead-ai` | Verify the release and install into the separate game checkout | Game tools and project identity |
+| Game root in the producer's terminal | Confirm owners and real tests, import and publish the approved package, freeze a plan | Named branch, confirmed commit, package path, plan digest |
+| Codex opened at that same game root | Work one approved unit at a time | Changes and evidence tied to a candidate |
+| ChatGPT Project and producer | Review the published return and play the candidate | Recorded acceptance or a specific revision request |
+
+Use the [prompt library](PROMPTS.md) for what to say. Run the PowerShell examples in a trusted terminal. Replace sample IDs and paths, check the result of each command and stop on errors. The game needs its own Git repository. Keep the studio distribution outside it.
+
+## 1. Check the release
+
+Before installation, open PowerShell 7 in `bh-agentic-os/bh-codex-harness`. Use Python 3.12+ with assertions enabled and Git. The test suite creates disposable repositories next to this folder. If this release is already verified, continue to setup. The [Windows validator](#windows-release-qualification), [LAN checks](#optional-nakama-check-on-a-development-lan) and [target pilots](#try-the-15-controls-before-installing) are separate exercises. Skip them for a routine first milestone.
+
+**For a routine offline release check on any platform**, use these commands. Skip this repeat if the Windows validator just completed.
+
+~~~powershell
+$dist = (Get-Location).Path
+python -B verify_release.py
+if ($LASTEXITCODE) { throw 'Inspect the distribution' }
+python -B -m unittest discover -s tests -v
+if ($LASTEXITCODE) { throw 'Inspect the test report' }
+~~~
+
+Resolve failures before installation. Check skips against the [verification record](review/VERIFICATION.md). For a shorter offline rehearsal run `python -B -m unittest discover -s tests -p test_security_flow.py -v` from the distribution. It exercises a denial, a duplicate reward, a failed policy and the corrected candidate. See the [test plan](evaluations/SECURITY-1.4.md). On Windows use a short checkout path and enable Git long-path support where needed.
+
+## 2. Prepare the design Project
+
+1. Create one ChatGPT Project for the game. Paste the contents of [INSTRUCTIONS.md](chatgpt-project/INSTRUCTIONS.md) into its Project instructions. Add all 14 files in [Knowledge](chatgpt-project/Knowledge) as Project sources, including the K13 JSON schema. The [starters](chatgpt-project/STARTERS.md) and [prompt library](PROMPTS.md) are for copying individual prompts.
+2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
+3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
+
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.5.1. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+
+## 3. Install or upgrade one game
+
+For a new game, start with a game repository containing a first commit such as a README. Clone it and use a clean, named development branch such as `milestone/m01`. Ensure the configured remote (normally `origin`) points to that game. A first commit gives the coordinator a Git HEAD. An authorized publisher will need permission to publish the handoff before planning.
+
+In the distribution root, replace the example path, stable project ID and target. Repeat `--platform` for more targets. Use `--synthetic` only in a disposable rehearsal. For an upgrade, preserve the project ID and synthetic setting, finish or archive active work and read the [upgrade notes](#upgrade-notes).
+
+**Compatibility checks run during installation and upgrade only.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
+
+| Installation choice | Behavior |
+| --- | --- |
+| Automatic | The installer looks for native Codex binaries on PATH and in common Windows desktop locations. Multiple candidates require an explicit selection. Use `--codex` with a full path to avoid picking the wrong version. |
+| Manual | Use `--manual` instead of `--codex` for a manual project. No CLI or account is required. Repeat setup without `--manual` when adding automation. |
+| Synthetic | Offline by default. Add `--auto-codex` or `--codex FULL_PATH` to check a native CLI. |
+
+**Automation only.** The BH minimum is CLI 0.171.0. The selected tool must report a ChatGPT login and list `gpt-6.2-sol` with low, medium and high effort in its bundled catalog. An older CLI such as 0.154.0 stops before installation. If the newer desktop CLI is outside PATH, supply its verified full path. Setup never updates the CLI, switches models or edits global configuration.
+
+### Preview one installation
+
+The example uses manual execution so you can direct an existing Codex session yourself. You can switch to automation through a later installer preview and apply. For automation now, use the commented alternative **instead of** the manual options. The optional live model probe stays off.
+
+~~~powershell
+$dist = (Get-Location).Path
+$game = 'D:\Games\Orbit'
+git -C $game status --short --branch
+if ($LASTEXITCODE) { throw 'Check the game path and branch' }
+$options = @('--target', $game, '--project', 'Orbit', '--platform', 'native', '--manual')
+# Automatic alternative, after inspecting the native executable
+# Get-Command codex.exe -All | Select-Object -ExpandProperty Source
+# $cli = Read-Host 'Absolute path to the reviewed native codex.exe'
+# $options = @('--target', $game, '--project', 'Orbit', '--platform', 'native', '--codex', $cli)
+# $options += '--probe'  # Only for a separately authorized live request
+$preview = python -B install.py preview @options | ConvertFrom-Json
+if ($LASTEXITCODE) { throw 'Inspect the preview failure' }
+$preview.preflight
+$preview.probe_requested
+$preview.changes
+$preview.token
+~~~
+
+The bundled catalog describes local support. **Only a live request tests service access.** If approved, add `--probe` before preview and keep the same options for apply. Only confirmed apply sends one ephemeral, read-only, medium-effort request in an empty temporary repository. It must return `MODEL_TEST_SUCCESS` and complete token counts. Failure stops setup before writing to the game. This optional request consumes account allowance separately from any plan budget.
+
+Read the file list. Preserve existing instructions or locally edited files when a collision is reported. Resolve the conflict in a reviewed migration and preview again. After approval, apply the exact preview.
+
+~~~powershell
+python -B install.py apply @options --confirm $preview.token
+if ($LASTEXITCODE -ne 0) { throw 'Inspect installation status before continuing' }
+Set-Location -LiteralPath $game
+python -B Tools/BH/bh.py --version
+git status --short
+~~~
+
+Expect `1.5.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+
+**For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
+
+~~~powershell
+$checked = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight
+if ($checked.mode -ne 'codex') { throw 'Setup did not select an automated CLI' }
+if ((Get-FileHash -LiteralPath $checked.executable -Algorithm SHA256).Hash -ne $checked.sha256) {
+    throw 'Codex changed. Preview and apply again.'
+}
+python -B Tools/BH/bh.py bind codex $checked.executable --timeout 1200
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the binding error' }
+~~~
+
+Review the installed tools, settings, protected paths and line endings. Commit the reviewed overlay to the game branch, including `.bh/.gitignore`, project and module records. Confirm private files are excluded before committing. Open a fresh Codex session at the **game root**. In the producer terminal stay at that same root for steps 4 and 5.
+
+## 4. Choose a plan and budget
+
+### Establish a real check
+
+~~~powershell
+python -B Tools/BH/bh.py preflight
+if ($LASTEXITCODE) { throw 'Check project and runner integrity' }
+python -B Tools/BH/bh.py inventory
+if ($LASTEXITCODE) { throw 'Inspect the module catalog' }
+~~~
+
+`preflight` reports project ID, targets, HEAD, runner names and whether a plan exists. `inventory` shows the module catalog. Both lists can be empty on a new installation. If a plan already exists, inspect `status` and follow [recovery](project-template/Docs/Harness/OPERATIONS.md#recovery) before making changes.
+
+A **runner** is an approved local tool that measures a game behavior. The installer supplies the coordinator. The game supplies the tests. Even manual execution requires a runner for each automated check.
+
+- **Existing tests.** Review the executable, helper files and exact success criteria. Bind the test by a stable ID. See [verification profiles](profiles/VERIFICATION.md#bind-tools-locally) for CTest and Python examples.
+- **No tests yet.** Use [05–06](PROMPTS.md#prepare-a-milestone) to identify the smallest check. Have the producer prepare and commit the reviewed test separately. Protect it from the unit that will implement the behavior. Confirm it can distinguish a failing control from a passing one. Keep the milestone in draft until this is possible.
+
+For the fictional Orbit example, assume the game already has a reviewed `Tools/Tests/observe.py` that measures the timing of a shot and writes results to `BH_RESULT`. Run this only for such a helper. Pin additional dependencies with repeated `--input` options.
+
+~~~powershell
+python -B Tools/BH/bh.py bind ShotTiming python --input Tools/Tests/observe.py --timeout 180 '--' -B Tools/Tests/observe.py
+if ($LASTEXITCODE) { throw 'Inspect the runner and dependencies' }
+python -B Tools/BH/bh.py preflight
+~~~
+
+Share the current game locator, `.bh/project.json`, `.bh/modules.json`, runner IDs, expected observations and limits with the ChatGPT Project. Exclude local bindings and raw logs. With a new unpublished branch, supply the reviewed files directly and identify the local commit as unpublished.
+
+### Approve and import the handoff
+
+Use [07–08](PROMPTS.md#hand-off-to-codex). Review the unit list, checks, human criteria and exclusions. Record actual **milestone approval**, then have ChatGPT compile one K13 file. Store the incoming JSON outside the checkout. Keep it separate from any Node project manifest. Run the following **inside the game root**.
+
+~~~powershell
+$incoming = Read-Host 'Absolute path to the approved incoming package.json'
+python -B Tools/BH/bh.py validate $incoming
+if ($LASTEXITCODE) { throw 'Correct the package in the design Project' }
+~~~
+
+Read the reported blockers even on a successful validation. Resolve them before proceeding. After checking the identity and revision, import the approved package.
+
+~~~powershell
+python -B Tools/BH/bh.py import $incoming
+if ($LASTEXITCODE) { throw 'Inspect conflicts. Preserve the existing revision.' }
+git status --short
+~~~
+
+Compare the printed package digests. Inspect `Docs/BH/Milestones/M01/r1/package.json` and the generated pages for Project, Design, Architecture and Decisions under `Docs/BH`. Replace `M01/r1` below if your actual ID or revision differs. Preserve every published revision.
+
+**Optional coverage check** — Use an incoming package before import or the imported path below. The command validates K13 and shows the default review route, direct checks, indirect prerequisites and outstanding human observations. It does not create a plan or run tests. Inspect the listed blockers before proceeding.
+
+~~~powershell
+$package = 'Docs/BH/Milestones/M01/r1/package.json'
+python -B Tools/BH/bh.py test-plan $package
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the K13 validation failure' }
+~~~
+
+Add `--json` for structured output. A missing tick label is a question for the reviewer. Inspect the assertion before declaring missing coverage. See the [quality guide](project-template/Docs/Harness/QUALITY.md) for a worked example.
+
+### Choose the checks for this milestone
+
+Run this read-only command from the game root. It reports applicable risks, required check IDs and whether the **package** covers the policy. No target files are scanned. Read the report even on exit 0. An inactive policy can show both `active: false` and `ready: false`.
+
+~~~powershell
+$package = 'Docs/BH/Milestones/M01/r1/package.json'
+python -B Tools/BH/bh.py security $package
+if ($LASTEXITCODE) { throw 'Inspect policy and package' }
+~~~
+
+| Situation | Before planning |
+| --- | --- |
+| No game policy | An inactive report is advisory. Proceed with ordinary checks or agree on the risks and add a policy first. |
+| Game security in scope | Review the [security example](examples/security/README.md). Commit the game's approved threat model, assertions and file list at `Tools/Tests/Security/policy.json`. Protect that path in K13, map required checks and bind the [security runner](project-template/Docs/Harness/SECURITY.md). Resolve any inactive or incomplete coverage. |
+| Required image, trace or engine report | Follow the [evidence guide](project-template/Docs/Harness/EVIDENCE.md). Pin the target and build with `bind --evidence` and declare every required sidecar. Use the [browser pilot](examples/playtest/README.md) for a separate rehearsal. |
+| Interactive client or engine | Use an isolated copy. Follow the [runner guide](project-template/Docs/Harness/RUNNERS.md) to pin startup, simulation, endpoint and cancellation rules. Verify safe cleanup before accepting results. |
+
+For an enabled policy, bind the built-in check and each project-specific prerequisite before planning. Use the same Python interpreter as the harness. Never use fixture approvals in a game.
+
+~~~powershell
+$py = python -c "import sys; print(sys.executable)"
+$gate = 'Tools/BH/security.py'
+& $py -B Tools/BH/bh.py bind SecurityPolicy $py --input $gate --input Tools/Tests/Security/policy.json '--' -B $gate
+if ($LASTEXITCODE) { throw 'Inspect protected runner inputs' }
+~~~
+
+### Freeze the plan
+
+First [commit and publish the approved inputs](github/EXCHANGE.md#inbound-path) and confirm the remote SHA matches your clean named branch. Use [09–10](PROMPTS.md#hand-off-to-codex) to check scope and costs. A real game needs that published handoff even in manual mode.
+
+Freeze **one** plan. For the manual example, use the actual approved package path. Planning displays execution settings even when the human operator intends to launch no automated sessions.
+
+~~~powershell
+$package = 'Docs/BH/Milestones/M01/r1/package.json'
+python -B Tools/BH/bh.py plan $package
+if ($LASTEXITCODE) { throw 'Resolve planning prerequisites before approval' }
+~~~
+
+For a bounded automated plan, replace the plan command above with `python -B Tools/BH/bh.py plan $package --max-calls 3 --budget-tokens 100000` **before** freezing. These illustrative limits allow one initial call for each of two units plus one retry or optional review. Choose your own caps. The manual example sets no automatic limits.
+
+Check the displayed mode, model, limits, units and evidence obligations. Standard is the ordinary default. Higher-risk work can require Enhanced or Release and a separately attested review. Request `--mode economy` only for low-risk tasks. Changing a frozen choice requires a new approved plan.
+
+**Limits apply before the next launch.** One call can exceed a token limit. Omit a limit to monitor that dimension only. Read [Usage](project-template/Docs/Harness/USAGE.md) before relying on a budget.
+
+## 5. Run and review
+
+After the producer authorizes the displayed plan, record the actual digest, approver and decision source.
+
+~~~powershell
+$plan = Read-Host 'Approved plan digest'
+$producer = Read-Host 'Approver'
+$source = Read-Host 'Decision reference'
+python -B Tools/BH/bh.py approve --plan $plan --by $producer --source $source
+if ($LASTEXITCODE) { throw 'Confirm the exact plan and decision' }
+~~~
+
+Choose one execution path from the game root.
+
+| Path | Command after approval | Next action |
+| --- | --- | --- |
+| Manual | `python -B Tools/BH/bh.py begin` | Implement one approved unit at a time. Run `verify` after each unit and once more for final closure. |
+| Automated | `python -B Tools/BH/bh.py auto` | Run bounded worker sessions and local checks. Supply a review separately. |
+| Automated with advisory review | `python -B Tools/BH/bh.py auto --review` | Allow one additional read-only Codex invocation for a verdict. Independent review still requires a separate assessment where mandated. |
+
+~~~powershell
+python -B Tools/BH/bh.py status
+python -B Tools/BH/bh.py usage
+~~~
+
+After verification, inspect the named target and failed assertion. A measured `FAIL` may be repaired within the approved scope and budget. Stop on an unavailable capability (`BLOCKED`) or invalid evidence, timeout or unsafe cleanup (`ERROR`). Correct the environment and obtain fresh evidence. Never change a receipt to pass the check.
+
+### From one unit to a reviewed candidate
+
+For manual work, use [prompt 11](PROMPTS.md#implement-and-verify) after `begin`. From the producer terminal run the following after **each** unit. Leave the changes uncommitted during execution.
+
+~~~powershell
+python -B Tools/BH/bh.py check
+if ($LASTEXITCODE) { throw 'Inspect scope' }
+python -B Tools/BH/bh.py verify
+if ($LASTEXITCODE) { throw 'Inspect the check results and phase' }
+~~~
+
+If the next action names another unit, repeat for that unit. If it says `verify final closure`, run `python -B Tools/BH/bh.py verify` **once more**. A one-unit milestone therefore needs two successful verification runs. The extra run checks the whole candidate and moves it to `REVIEW`. Automatic execution handles these runs itself.
+
+At `REVIEW`, give the actual candidate digest, package, base, diff and evidence to the [reviewer](PROMPTS.md#review-the-candidate). A verdict covers every criterion, including pending human checks. If an advisory review already advanced the plan to `READY_FOR_HUMAN_REVIEW`, skip the duplicate review. A separately required independent assessment must still be recorded.
+
+The producer saves the actual [verdict JSON](project-template/.bh/verdict.schema.json) outside the checkout. Record the review from the game root. Add `--independent` only for a genuine, separately attested assessment. If the review is unresolved, inspect the phase and follow [recovery](project-template/Docs/Harness/OPERATIONS.md#recovery).
+
+~~~powershell
+$verdict = Read-Host 'Full path to the reviewer verdict JSON'
+$candidate = Read-Host 'Reviewed candidate digest'
+$reviewer = Read-Host 'Reviewer identity'
+$ref = Read-Host 'Reference to this assessment'
+python -B Tools/BH/bh.py review $verdict --candidate $candidate --by $reviewer --source $ref
+if ($LASTEXITCODE) { throw 'Inspect the review result and status' }
+~~~
+
+### Close the milestone
+
+1. At `READY_FOR_HUMAN_REVIEW`, follow the [outbound procedure](github/EXCHANGE.md#outbound-path) once. It covers `check`, `return`, privacy inspection, a direct commit of the candidate and records together, reconciliation, inspection and separately authorized publication.
+2. Give ChatGPT the [confirmed locator](templates/PRODUCER.md#game-locator) including the exact State pointer printed by `return`. Use [18–20](PROMPTS.md#return-to-chatgpt). Play the exact candidate and record actual observations. Keep the original checkout for acceptance.
+3. **If revision is needed**, preserve the evidence. Follow [recovery](project-template/Docs/Harness/OPERATIONS.md#recovery) and approve a new revision for changed scope. Leave the existing revision intact.
+4. **If accepted**, use the [acceptance procedure](github/EXCHANGE.md#record-acceptance) to record the decision against the candidate, export the updated return and repeat the publication checks. Then adopt the reviewed module catalog or archive the plan. Acceptance does not release the game.
+5. Take the accepted commit and latest State pointer back to the Project. Use [21–22](PROMPTS.md#return-to-chatgpt) to resume or choose the next milestone. Reuse the existing installation. Check the catalog and bindings before repeating step 4.
+
+## 6. Recover an installation
+
+For an interrupted or unwanted installation, stop active work and inspect the latest install journal. Use the matching token from the **last change**. A no-change preview does not replace that token.
+
+~~~powershell
+Set-Location -LiteralPath $dist
+$token = Read-Host 'Last install transaction token'
+python -B install.py rollback --target $game --confirm $token
+~~~
+
+Rollback checks installed files and backups, preserves later edits by stopping on conflicts, and retains local runtime and backups. Check Git status in the game, especially if the overlay's `.gitignore` was removed. Reconcile already shared changes through normal Git review.
+
+## Upgrade notes
 
 **Upgrading from 1.0 through 1.5.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
@@ -14,7 +292,7 @@ Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio chec
 
 **Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.5.1.
 
-## 1. Check the release
+## Windows release qualification
 
 **For Windows validation**, start at the distribution root in a clean, up-to-date Git checkout. Use native Windows Python 3.12+ and PowerShell Core 7.2 or newer. The optional readiness check reports capability gaps without installing anything.
 
@@ -30,17 +308,9 @@ python -B validate_windows.py --with-browser
 
 The command prints the private evidence directory. Read `validation.md` and `summary.json`. A blocked capability, skipped case or failed assertion leaves sign-off on hold. A denied symlink test requires an approved host with symlink support. Keep Windows protections in place. See the [runbook](evaluations/WINDOWS-1.4.1.md) for an existing offline browser setup.
 
-**For a routine offline release check on any platform**, use these commands. Skip this repeat if the Windows validator just completed.
+## Optional validation
 
-~~~powershell
-$dist = (Get-Location).Path
-python -B verify_release.py
-if ($LASTEXITCODE) { throw 'Inspect the distribution' }
-python -B -m unittest discover -s tests -v
-if ($LASTEXITCODE) { throw 'Inspect the test report' }
-~~~
-
-Resolve failures before installation. Check skips against the [verification record](review/VERIFICATION.md). For a shorter offline rehearsal run `python -B -m unittest discover -s tests -p test_security_flow.py -v` from the distribution. It exercises a denial, a duplicate reward, a failed policy and the corrected candidate. See the [test plan](evaluations/SECURITY-1.4.md). On Windows use a short checkout path and enable Git long-path support where needed.
+Choose an exercise only when it answers a specific question. An existing verified relay needs no repeat for an ordinary milestone.
 
 ### Optional Nakama check on a development LAN
 
@@ -97,162 +367,3 @@ if ($LASTEXITCODE) { throw 'Inspect the CPU timing report' }
 Both clean builds should end at `[11,4,1,20]`. A deliberate cooldown mutation must miss the last shot. The timing report includes process startup and protocol costs. It measures a different workload from game frame time.
 
 The [Three.js flight pilot](examples/flight/README.md) also runs separately using the [pinned browser setup](examples/playtest/README.md). If Windows validation already ran with a browser, inspect its flight directory. Keep generated reports private. For a game milestone, select the relevant [installed target checks](project-template/Docs/Harness/TARGETS.md) and pin builds and expectations before planning. Require fresh results per build. Do not bind the synthetic lab as game evidence.
-
-## 2. Prepare the design Project
-
-Create or refresh a ChatGPT Project for this game. Paste [INSTRUCTIONS.md](chatgpt-project/INSTRUCTIONS.md) into its instructions, add K01 through K14 from [Knowledge](chatgpt-project/Knowledge) and use [STARTERS.md](chatgpt-project/STARTERS.md) for the first task. Give the Project the game repository, accepted revision and decisions. Keep milestone approval in ChatGPT and local execution settings in the harness.
-
-For Nakama work, read the [integration guide](project-template/Docs/Harness/NAKAMA.md) and try the [dedicated server example](examples/nakama/README.md). The opt-in `nakama/1` profile lives inside K13. Other milestones can omit it.
-
-## 3. Install or upgrade one game
-
-From the distribution root set `$dist = (Get-Location).Path` if you skipped the routine check.
-
-Choose a clean game checkout on a named branch. Replace the example with the actual root, project ID and targets. Repeat `--platform` for additional targets. Use `--synthetic` only for a disposable rehearsal.
-
-**Compatibility checks run during installation and upgrade only.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
-
-| Installation choice | Behavior |
-| --- | --- |
-| Automatic | The installer looks for native Codex binaries on PATH and in common Windows desktop locations. Multiple candidates require an explicit selection. Use `--codex` with a full path to avoid picking the wrong version. |
-| Manual | Use `--manual` instead of `--codex` for a manual project. No CLI or account is required. Repeat setup without `--manual` when adding automation. |
-| Synthetic | Offline by default. Add `--auto-codex` or `--codex FULL_PATH` to check a native CLI. |
-
-The BH minimum is CLI 0.171.0. The selected tool must report a ChatGPT login and list `gpt-6.2-sol` with low, medium and high effort in its bundled catalog. An older CLI such as 0.154.0 stops before installation. If the newer desktop CLI is outside PATH, supply its verified full path. Setup never updates the CLI, switches models or edits global configuration.
-
-~~~powershell
-$game = 'D:\Games\Example'
-Get-Command codex.exe -All -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-$cli = Read-Host 'Absolute path to the reviewed native codex.exe'
-$options = @('--target', $game, '--project', 'Example', '--platform', 'native', '--codex', $cli)
-# Optional. Uncomment only to authorize a single live compatibility check during apply.
-# $options += '--probe'
-$preview = python -B install.py preview @options | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw 'Inspect the preview failure' }
-$preview.preflight
-$preview.probe_requested
-$preview.changes
-$preview.token
-~~~
-
-The bundled catalog describes local support. **Only a live request tests service access.** If approved, add `--probe` before preview and keep the same options for apply. Only confirmed apply sends one ephemeral, read-only, medium-effort request in an empty temporary repository. It must return `MODEL_TEST_SUCCESS` and complete token counts. Failure stops setup before writing to the game. This optional request consumes account allowance separately from any plan budget.
-
-Read the file list. Preserve existing instructions or locally edited files when a collision is reported. Resolve the conflict in a reviewed migration and preview again. After approval, apply the exact preview.
-
-~~~powershell
-python -B install.py apply @options --confirm $preview.token
-if ($LASTEXITCODE -ne 0) { throw 'Inspect installation status before continuing' }
-Set-Location -LiteralPath $game
-python -B Tools/BH/bh.py --version
-git status --short
-~~~
-
-Expect `1.5.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
-
-**For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
-
-~~~powershell
-$checked = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight
-if ($checked.mode -ne 'codex') { throw 'Setup did not select an automated CLI' }
-if ((Get-FileHash -LiteralPath $checked.executable -Algorithm SHA256).Hash -ne $checked.sha256) {
-    throw 'Codex changed. Preview and apply again.'
-}
-python -B Tools/BH/bh.py bind codex $checked.executable --timeout 1200
-if ($LASTEXITCODE -ne 0) { throw 'Inspect the binding error' }
-~~~
-
-Review line endings, protected paths and managed changes before committing. Open a fresh Codex session at the game root.
-
-## 4. Choose a plan and budget
-
-Run `python -B Tools/BH/bh.py preflight` and `python -B Tools/BH/bh.py inventory` for local repository and runner integrity. Have the producer approve one K13 milestone. Follow the [GitHub exchange](github/EXCHANGE.md) to validate, import, commit and publish the incoming package. Bind every required [verification runner](profiles/VERIFICATION.md) before planning.
-
-**Optional coverage check** — Use an incoming package before import or the imported path below. The command validates K13 and shows the default review route, direct checks, indirect prerequisites and outstanding human observations. It does not create a plan or run tests. Inspect the listed blockers before proceeding.
-
-~~~powershell
-$package = 'Docs/BH/Milestones/M01/r1/package.json'
-python -B Tools/BH/bh.py test-plan $package
-if ($LASTEXITCODE -ne 0) { throw 'Inspect the K13 validation failure' }
-~~~
-
-Add `--json` for structured output. A missing tick label is a question for the reviewer. Inspect the assertion before declaring missing coverage. See the [quality guide](project-template/Docs/Harness/QUALITY.md) for a worked example.
-
-### Choose the checks for this milestone
-
-Run this read-only command from the game root with the same package path. It reports applicable risks, required check IDs and whether the **package** covers the policy. No target files are scanned.
-
-~~~powershell
-python -B Tools/BH/bh.py security $package
-if ($LASTEXITCODE) { throw 'Inspect policy and package' }
-~~~
-
-| Situation | Before planning |
-| --- | --- |
-| No game policy | An inactive report is advisory. Proceed with ordinary checks or agree on the risks and add a policy first. |
-| Game security in scope | Review the [security example](examples/security/README.md). Commit the game's approved threat model, assertions and file list at `Tools/Tests/Security/policy.json`. Protect that path in K13, map required checks and bind the [security runner](project-template/Docs/Harness/SECURITY.md). Resolve any inactive or incomplete coverage. |
-| Required image, trace or engine report | Follow the [evidence guide](project-template/Docs/Harness/EVIDENCE.md). Pin the target and build with `bind --evidence` and declare every required sidecar. Use the [browser pilot](examples/playtest/README.md) for a separate rehearsal. |
-| Interactive client or engine | Use an isolated copy. Follow the [runner guide](project-template/Docs/Harness/RUNNERS.md) to pin startup, simulation, endpoint and cancellation rules. Verify safe cleanup before accepting results. |
-
-For an enabled policy, bind the built-in check and each project-specific prerequisite before planning. Use the same Python interpreter as the harness. Never use fixture approvals in a game.
-
-~~~powershell
-$py = python -c "import sys; print(sys.executable)"
-$gate = 'Tools/BH/security.py'
-& $py -B Tools/BH/bh.py bind SecurityPolicy $py --input $gate --input Tools/Tests/Security/policy.json '--' -B $gate
-if ($LASTEXITCODE) { throw 'Inspect protected runner inputs' }
-~~~
-
-### Freeze the plan
-
-For an ordinary two-unit feature, the following example gives each unit one initial worker call and leaves one call for a retry or optional review. The sample token limit is illustrative. Use the actual approved package path.
-
-~~~powershell
-$package = 'Docs/BH/Milestones/M01/r1/package.json'
-python -B Tools/BH/bh.py plan $package --max-calls 3 --budget-tokens 100000
-~~~
-
-Check the displayed mode, model, limits, units and evidence obligations. Standard is the ordinary default. Higher-risk work can require Enhanced or Release and a separately attested review. Request `--mode economy` only for low-risk tasks. Changing a frozen choice requires a new approved plan.
-
-**Limits apply before the next launch.** One call can exceed a token limit. Omit a limit to monitor that dimension only. Read [Usage](project-template/Docs/Harness/USAGE.md) before relying on a budget.
-
-## 5. Run and review
-
-After the producer authorizes the displayed plan, record the actual digest, approver and decision source.
-
-~~~powershell
-$plan = Read-Host 'Approved plan digest'
-$producer = Read-Host 'Approver'
-$source = Read-Host 'Decision reference'
-python -B Tools/BH/bh.py approve --plan $plan --by $producer --source $source
-~~~
-
-Choose one execution path from the game root.
-
-| Path | Command after approval | Next action |
-| --- | --- | --- |
-| Manual | `python -B Tools/BH/bh.py begin` | Implement one approved unit at a time. Run `verify` after each unit and once more for final closure. |
-| Automated | `python -B Tools/BH/bh.py auto` | Run bounded worker sessions and local checks. Supply a review separately. |
-| Automated with advisory review | `python -B Tools/BH/bh.py auto --review` | Allow one additional read-only Codex invocation for a verdict. Independent review still requires a separate assessment where mandated. |
-
-~~~powershell
-python -B Tools/BH/bh.py status
-python -B Tools/BH/bh.py usage
-~~~
-
-After verification, inspect the named target and failed assertion. A measured `FAIL` may be repaired within the approved scope and budget. Stop on an unavailable capability (`BLOCKED`) or invalid evidence, timeout or unsafe cleanup (`ERROR`). Correct the environment and obtain fresh evidence. Never change a receipt to pass the check.
-
-At review, record separate conclusions for the approved behavior and the quality of the implementation in the existing verdict evidence. Name the check or counterexample that changed the decision. Keep pending human criteria explicit. Run `python -B Tools/BH/bh.py check` on the final candidate. The coordinator rechecks the declared evidence at review, export and acceptance. Keep the original files locally and inspect redacted references before committing.
-
-Follow [Operations](project-template/Docs/Harness/OPERATIONS.md) for review, return, reconciliation and producer acceptance. Every mode requires fresh evidence and a review. Execution never publishes or accepts automatically.
-
-## 6. Recover an installation
-
-For an interrupted or unwanted installation, stop active work and inspect the latest install journal. Use the matching token from the **last change**. A no-change preview does not replace that token.
-
-~~~powershell
-Set-Location -LiteralPath $dist
-$token = Read-Host 'Last install transaction token'
-python -B install.py rollback --target $game --confirm $token
-~~~
-
-Rollback checks installed files and backups, preserves later edits by stopping on conflicts, and retains local runtime and backups. Check Git status in the game, especially if the overlay's `.gitignore` was removed. Reconcile already shared changes through normal Git review.

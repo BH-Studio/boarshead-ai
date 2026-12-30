@@ -1,12 +1,16 @@
 # Project conversation starters
 
+These short openers are for the game's ChatGPT Project. For a first conversation without a repository, start with [prompt 01](../PROMPTS.md#design-the-game). For a complete cycle, follow the [prompt library](../PROMPTS.md) and [quick start](../QUICKSTART.md). Copy only the prompt you need.
+
+**After a design decision**, [scope the milestone](../PROMPTS.md#prepare-a-milestone) and verify real runner names in the game. **After milestone approval**, [compile the handoff](../PROMPTS.md#hand-off-to-codex). **After engineering review**, bring the [published return](../PROMPTS.md#return-to-chatgpt) here for playtesting and a producer decision.
+
 Start a system
 
 > Use the game Project and the repository locator I provide. Establish the approved baseline. Frame the player problem first. Route only the perspectives useful for this system. Keep design here and stop for my system approval before planning milestones.
 
 Compile an approved milestone
 
-> Use the accepted design, current module catalog and runner inventory. Resolve blockers and classify every responsibility. Show me scope, criteria and placement for approval. After my decision, compile exactly one complete K13 package and tell me how its publication will be verified.
+> Use the accepted design, current module catalog, confirmed runner IDs and my recorded milestone approval. Verify scope, criteria and placement against that decision. If anything is missing or has changed, stop and explain the gap. Otherwise compile exactly one complete K13 package and tell me how its publication will be verified.
 
 Review an engineering return
 

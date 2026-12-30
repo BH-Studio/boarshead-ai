@@ -1,0 +1,396 @@
+# BH Codex Harness prompt library
+
+**For v1.5.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+
+**First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
+
+Copy one block at a time. Replace bracketed text with real values. Write “unknown” for a missing fact and ask for a draft. Skip prompts you do not need. Keeping the whole library out of routine chats saves context.
+
+| I want to… | Start here | Where |
+| --- | --- | --- |
+| Turn an idea into a decision | [01–03 · Design](#design-the-game) | ChatGPT Project |
+| Scope the first playable and find real checks | [04–06 · Milestone](#prepare-a-milestone) | ChatGPT, then Codex |
+| Package, transfer and budget the work | [07–10 · Handoff](#hand-off-to-codex) | ChatGPT, Codex and producer |
+| Build a unit or diagnose a stop | [11–14 · Implementation](#implement-and-verify) | Codex in the game checkout |
+| Review code, security or test quality | [15–17 · Review](#review-the-candidate) | Read-only reviewer |
+| Playtest, decide and continue | [18–22 · Return](#return-to-chatgpt) | ChatGPT and producer |
+| Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
+
+**Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
+
+**Worked example.** Orbit is a fictional game. Its first milestone is M01, revision 1. A shot at tick 0 starts a cooldown. A shot at 9 should be rejected and the weapon should be ready at 10. A player still needs to judge the feedback. Substitute your own game, timings and runner. These examples confer no approval.
+
+**Short route for a first build.** Start with 01, 03 and 04. After installation use 05 to check what exists. Work through 07–10 for the handoff, 11 for each manual unit and 15 for a review. Bring the return to 18–20. Use the producer steps between prompts to move the actual plan forward.
+
+## Design the game
+
+### 01 · Start from a blank page
+
+**ChatGPT Project.** Use this before choosing systems or tools. Leave with a playable question and a short list of decisions.
+
+~~~text
+I am starting [game] for [players and platform]. I want the player
+to feel [experience]. My constraints are [time, team and tools].
+Use the Project instructions. Separate decisions I have made from
+your suggestions. Describe one minute of play in terms of actions,
+feedback and consequences. Propose the smallest way to test the fun.
+Ask only the questions that could change that test. Stay in design.
+~~~
+
+### 02 · Compare two designs
+
+**ChatGPT Project.** A narrow decision can often be settled with one experiment.
+
+~~~text
+For Orbit, compare a fixed weapon cooldown with a heat meter.
+Judge both on player choice, feedback, tuning effort and the cost
+of a one-room prototype. Give one strong reason against your pick.
+Recommend one playtest that could change the decision.
+~~~
+
+### 03 · Prepare a system decision
+
+**ChatGPT Project.** Use when the team needs a stable rule to build against.
+
+~~~text
+Consolidate the proposed [system] design. Specify player intent,
+state owner, inputs, transitions, edge cases and failure recovery.
+Show one normal sequence and one counterexample. Identify assumptions,
+alternatives rejected and effects on existing systems. End with
+the exact decision I need to make. Wait for my system approval.
+~~~
+
+Record the actual decision, who made it, a durable reference and a timestamp with time zone. Use the [decision form](templates/PRODUCER.md#system-and-milestone-decisions). A system decision permits milestone planning. The milestone needs its own decision.
+
+## Prepare a milestone
+
+### 04 · Cut the first playable down to size
+
+**ChatGPT Project, after system approval.** Aim for a build a person can try.
+
+~~~text
+Using [approved design and reference], draft the smallest playable
+M01. Describe how to start, act, see the result and reset. Give each
+criterion an ID, expected result and automated or human owner. Specify
+in-scope targets, excluded features, dependencies and proposed write
+paths. Split units only where each has a verifiable result. Flag any
+missing test capability. Show a proposal for review. Do not issue K13 yet.
+~~~
+
+For Orbit, a player fires at a target, sees recharge feedback and can try again. Defer matchmaking. A single timing check cannot establish that the feedback is readable.
+
+### 05 · Find out what the game already has
+
+**Codex, read-only at the installed game root.** Use this to bring repository facts back to the design chat.
+
+~~~text
+Read AGENTS.md and Docs/Harness/OPERATIONS.md. Run
+python -B Tools/BH/bh.py preflight
+python -B Tools/BH/bh.py inventory
+Report the game ID, synthetic flag, targets, branch, full HEAD,
+active-task flag, relevant module roots and actual bound runner IDs.
+Identify which game tests can measure [criteria]. Mark anything
+unavailable. Return a short, shareable summary without private paths,
+credentials, local bindings or raw logs. Do not edit, bind or plan.
+~~~
+
+An empty module list is normal for a new game. If no real test can measure the change, use 06. Otherwise continue to 07.
+
+### 06 · Design a missing test before the first build
+
+**Codex, read-only.** Use this for a new game or an uncovered rule. The producer reviews and prepares the test separately before binding it.
+
+~~~text
+Propose the smallest game-owned test for Orbit's firing rule. Given
+a shot at tick 0, check denied input at 9, ready at 10 and a separately
+reset control at 11. Explain how to catch a one-tick delay, which code
+will actually run and how to distinguish a missing build from a failed
+assertion. Suggest a protected helper path, runner ID, exact observations
+and required dependencies. Return the design only. Do not invent a pass.
+~~~
+
+For the minimum boundary check, the producer could use the following mapping. The [runner guide](profiles/VERIFICATION.md) explains the evidence formats. Confirm the real binding with 05. A missing runner keeps the handoff in draft.
+
+| Criterion | How to check it | Required evidence |
+| --- | --- | --- |
+| `Timing` · automated | Bind the reviewed `ShotTiming` runner. Reset before each attempt, fire at 0, then try 9 or 10. | Check `Boundary` expects both `early_denied` and `ready_at_10` with a minimum of two observations. |
+| `Feedback` · human | Let a player try the candidate without explaining the cue. | Record the player's description of how they knew the weapon was ready. Leave it pending until observed. |
+
+## Hand off to Codex
+
+### 07 · Check the package before approving a milestone
+
+**ChatGPT Project.** Supply the approved system decision, game locator, current project and module records and the redacted runner summary.
+
+~~~text
+Audit [milestone draft] against K12 and K13. Show a row for each
+criterion with the unit, write paths, runner, evidence type, expected
+case or observation, prerequisites and a plausible wrong result.
+List human observations separately. Flag invented IDs, unsupported
+targets, ambiguous ownership and unresolved blockers. Give me the
+exact scope and non-goals to approve. Stop before compilation.
+~~~
+
+### 08 · Compile the authorized handoff
+
+**ChatGPT Project, after separate milestone approval.** Ask for one importable file. Keep a copy outside the game checkout.
+
+~~~text
+Use the approved design [reference] and milestone [ID, revision and
+actual decision reference]. The producer and zoned timestamp are
+[name and time]. Use [game repo, branch, full SHA], the supplied
+.bh/project.json, .bh/modules.json and confirmed runner list.
+Compile one complete package.json using K12 and K13 version 1.0.0.
+Set synthetic to false for this game. Include Project, Design,
+Architecture and Decisions pages, placements, criteria, ordered
+checks, units and the real design_approval. Keep commands, budgets,
+credentials and model settings outside the package. If a required
+fact or decision is missing, return the gaps instead of executable
+JSON. Do not publish, authorize execution or claim a local validation.
+~~~
+
+**Producer step.** From the game root, validate and import the external file. Inspect the five generated areas. Commit and publish the reviewed inputs to the named game branch and confirm its SHA. Follow the [handoff procedure](github/EXCHANGE.md#inbound-path). Use the new published SHA in 09.
+
+### 09 · Open the exact milestone in Codex
+
+**Codex, read-only.** This is the first message for a fresh engineering conversation with a published package.
+
+~~~text
+Open [owner/game] on [branch] at [full handoff commit]. The package
+is Docs/BH/Milestones/M01/r1/package.json. Check HEAD, branch and
+working tree. Read AGENTS.md, Docs/Harness/OPERATIONS.md and the
+approved package. Run preflight, inventory, validate, test-plan and
+security using python -B Tools/BH/bh.py with the package where needed.
+Compare runner IDs, targets, protected paths and checks to the package.
+Summarize what can proceed, what is blocked and the next producer
+action. Stop before plan, edits, network tests or agent launches.
+~~~
+
+### 10 · Set a budget without weakening checks
+
+**ChatGPT or Codex, advisory.** Use the actual unit count. Manual execution avoids automatic worker launches. The current chat still consumes usage.
+
+~~~text
+For [package and coverage summary], compare manual work with bounded
+automation. Recommend the least expensive suitable execution mode.
+Show the number of units, first-pass calls, optional advisory review,
+possible repairs and any separate independent review. Identify repeated
+context we can omit. Preserve all required tests. Do not estimate
+remaining subscription credits or start a model session.
+~~~
+
+**Producer step.** Freeze one plan, inspect the printed paths, caps and review requirement, then authorize its exact digest in the terminal. For manual work run `begin` before 11. For automation use the [approved automation path](QUICKSTART.md#5-run-and-review) instead of assigning a second writer. Limits apply between launches.
+
+## Implement and verify
+
+### 11 · Implement one authorized unit
+
+**Codex, supervised manual writer.** Use only in `EXECUTING` after the producer checks the current unit. Give the writer the exact scope.
+
+~~~text
+Read AGENTS.md, Docs/Harness/WORKER.md and [canonical package path].
+The producer has approved plan [digest] at [base SHA]. Implement only
+[current unit ID] in [approved paths] for [criterion IDs]. Inspect
+existing owners and callers first. Reproduce the problem or record
+the baseline. Make the smallest change and summarize changed files,
+verification still needed and risks. Stop on any design conflict.
+Leave protected tests, control files, coordinator commands, commits,
+publication and delegation to the producer. Stop after this unit.
+~~~
+
+**Producer step.** Run `check` and `verify` after the edit. Repeat 11 for each next unit. After the last unit, run **one additional** `verify` without a profile. Look for `REVIEW`. A diagnostic profile alone cannot advance a unit.
+
+### 12 · Investigate a failing check
+
+**Codex, read-only.** Give one redacted failure and enough context to reproduce it.
+
+~~~text
+Inspect [check ID, target, candidate and redacted failure]. Compare
+expected and observed behavior. Identify the first divergence, give
+two plausible causes and the smallest test that separates them.
+Distinguish a measured FAIL from BLOCKED prerequisites and ERROR
+in the test infrastructure. Propose a scoped fix or the missing setup.
+Do not change files, expected values, fixtures or receipts.
+~~~
+
+A measured failure in `FAILED` may allow the producer to run `repair` within the approved limits, then use 11 again. For environment errors, preserve the run and follow [recovery](project-template/Docs/Harness/OPERATIONS.md#recovery).
+
+### 13 · Escalate a scope conflict
+
+**ChatGPT Project.** Bring back a conflict the worker cannot resolve within the approved design.
+
+~~~text
+The active [milestone, revision, plan and unit] assumes [rule].
+The evidence at [reference] shows [conflict]. Compare a fix within
+scope, a revised decision and deferral. Identify affected criteria,
+owners, compatibility and cost. Recommend the smallest safe next
+decision. Preserve the original approval and wait for my decision.
+~~~
+
+### 14 · Recover after a pause or a budget stop
+
+**Codex coordinator, original checkout.** Start here after an interruption. Keep the original local runtime intact.
+
+~~~text
+Check for a running writer before doing anything. If one is active,
+report that and stop. Otherwise run preflight. Only if a plan exists,
+read status, check and usage. Report branch, plan, phase, current unit,
+last verified evidence, pending calls, limits and next safe action.
+Do not resume, launch a worker, clear locks, edit state or discard work.
+~~~
+
+A budget stop and a saved `PAUSED` checkpoint need different actions. See [usage recovery](project-template/Docs/Harness/USAGE.md#when-automation-stops).
+
+## Review the candidate
+
+### 15 · Review behavior and implementation
+
+**Read-only reviewer at `REVIEW`.** Provide the approved package, base SHA, candidate digest, diff including new files and evidence. Use a separate assessor where required.
+
+~~~text
+Assess [candidate] against [base and package]. Review specification
+compliance and implementation quality separately. Cover every
+criterion ID, cite measured evidence, list pending human checks and
+give a concrete reproducer for each issue. Check ownership, callers
+and unintended behavior. Return a verdict matching .bh/verdict.schema.json
+with verdict, findings, criteria and evidence. Use PASS only with
+empty findings. Do not edit, run the coordinator or claim independence.
+~~~
+
+### 16 · Review a security-sensitive change
+
+**Read-only reviewer.** Use when data, permissions, identity or authoritative state crosses a trust boundary.
+
+~~~text
+For [approved change], trace the input to the component authorized
+to decide it. Compare ownership checks, rejected requests, duplicate
+delivery, error disclosure and recovery against the protected policy.
+For each concern cite the changed path, expected control and test
+evidence. Separate untested assumptions from confirmed findings.
+Use the supplied code and local evidence only. Do not contact services.
+~~~
+
+### 17 · Challenge test quality
+
+**Read-only reviewer.** Ask this when all checks pass but you suspect a gap.
+
+~~~text
+Find one plausible incorrect implementation of [criterion] that the
+current tests could accept. Show the missing assertion and a clean
+control. For example, a cooldown ready one tick late can pass tests
+at 9 and 11 if 10 is never checked. For visual work distinguish input,
+simulation and rendered output. Propose the smallest additional test.
+Do not modify the approved checks or invent run results.
+~~~
+
+**Producer step.** Review and record the real verdict against the candidate. Enhanced and Release require separate independent assessment. At `READY_FOR_HUMAN_REVIEW`, generate the return, inspect, commit, reconcile, verify and publish it using the [outbound procedure](github/EXCHANGE.md#outbound-path). Keep the checkout for acceptance.
+
+## Return to ChatGPT
+
+### 18 · Evaluate the engineering return
+
+**ChatGPT Project.** Supply the [locator](templates/PRODUCER.md#game-locator). If the branch is inaccessible, attach the exact exported records and diff.
+
+~~~text
+Review [game repo, branch and full return commit]. Read [package path]
+and [Docs/BH/State/M01/r1/actual-plan-digest/latest.json]. Follow the
+referenced Implementation and Verification records for [candidate].
+State what you could read. Compare the diff to the approved decisions.
+For each criterion give expected, observed, evidence and remaining doubt.
+Flag unresolved proposals and pending playtests. Recommend accept,
+fix, redesign or defer. Leave the decision to me.
+~~~
+
+### 19 · Run a focused human playtest
+
+**ChatGPT Project and player.** Have the player use the named build before writing observations.
+
+~~~text
+For [candidate] make a short playtest card for each human criterion.
+Give starting conditions, actions and a neutral question. Leave the
+observation blank. For Orbit, ask when the player believed the weapon
+was ready and which cue they used. Do not tell the player the expected
+answer or infer an observation from automated tests.
+~~~
+
+### 20 · Record the decision or request a revision
+
+**ChatGPT Project.** Supply the actual playtest findings and disposition. Never paste example observations as evidence.
+
+~~~text
+For [candidate and return commit], my decision is [accept, fix,
+redesign or defer]. My actual observations by human criterion ID
+are [observations]. Record my decision with [name, time and source].
+For acceptance, draft the observations JSON using exactly those human
+IDs and flag missing entries. For a change, describe the smallest
+new revision and the tests to preserve. Do not overwrite a prior
+revision, record terminal acceptance or publish anything.
+~~~
+
+**Producer step.** Only after acceptance, run `accept` for that digest, export again and repeat the publication checks. Review the catalog separately. Follow the [closing steps](QUICKSTART.md#close-the-milestone). For a revision preserve the old return and resolve the active plan before importing new work.
+
+### 21 · Continue on a different device
+
+**ChatGPT Project.** Copy the last confirmed locator into the next conversation.
+
+~~~text
+Resume [game] from [repo, branch, full SHA, milestone ID and revision,
+package and latest State pointer if present]. Confirm which sources
+are available. Summarize approved decisions, open work, unresolved
+evidence and the next decision in under 150 words. If a source is
+missing, ask for the specific file. Do not assume local execution
+state moved with this conversation.
+~~~
+
+### 22 · Plan the next milestone
+
+**ChatGPT Project.** Use the accepted build and real player feedback to decide what comes next.
+
+~~~text
+From [accepted commit and observations], identify the largest remaining
+uncertainty about the player experience. Propose one small next milestone,
+what it would teach us and what can wait. Separate game defects from
+recurring harness gaps. Capture one reproducible example of any gap.
+Stop before approving the work or changing the harness.
+~~~
+
+## Optional work
+
+### 23 · Scope a browser or multiplayer check
+
+**ChatGPT Project.** Use only when a real target is in scope. Start with [target evidence](project-template/Docs/Harness/TARGETS.md) or [K14](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md).
+
+~~~text
+For [target and approved behavior], propose the least expensive
+measurement that could disprove it. For browser play, trace an input
+through game state to a visible change. For multiplayer, distinguish
+relay delivery, server decisions and remote observation. Identify
+existing evidence we can reuse, the missing proof and any permission
+needed for a future run. Do not launch services or request secrets.
+~~~
+
+### 24 · Check a workstation before installing
+
+**Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
+
+~~~text
+Check this BH Codex Harness v1.5.1 distribution and the separate
+game Git root at [path]. Run python -B verify_release.py and inspect
+the game branch, HEAD and existing work. If appropriate, preview
+a manual installation with install.py preview for [project ID]
+and [targets]. Explain any conflicts, prerequisites and proposed
+changes. Distinguish optional tools from actual blockers. Do not
+apply, edit, push, run live probes or start another model session.
+~~~
+
+### 25 · Add a useful prompt to this library
+
+**Maintainer.** Keep a new entry when it solves a recurring problem. Remove private details, confirm the example against the current workflow and update the index.
+
+~~~text
+Turn [recurring task] into one reusable prompt. Give it a descriptive
+title, where to run it, prerequisites, one short copyable example,
+the expected result and a clear stopping point. Use fictional inputs.
+Explain which decision belongs to the producer. Return a draft for
+review without modifying the repository.
+~~~

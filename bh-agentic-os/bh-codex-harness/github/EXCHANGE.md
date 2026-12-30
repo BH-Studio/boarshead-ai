@@ -4,15 +4,57 @@ Use an explicit GitHub repository, named branch, commit SHA and package path. Te
 
 ## Inbound path
 
-1. In ChatGPT web, desktop or mobile, finalize the system, get producer approval, compile a milestone and record milestone approval. Use [K12](../chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md) and [K13](../chatgpt-project/Knowledge/K13_MILESTONE.schema.json).
-2. With a write-capable authorized client, put the exact approved package into Docs/BH/Milestones/ID/rN/package.json. With a read-only client, download or transfer the identical package to the producer. Run the importer from a trusted game checkout in either case. It validates and materializes the four knowledge areas. An identical reimport is safe. A conflict needs a new revision.
-3. Inspect and commit the package plus projections in the game repository. Review stage contents before committing. A signed or independently verified commit is preferable when provenance matters. Publish through the game's normal permissions and check the remote commit. Never place credentials in a remote URL, package, prompt or evidence.
-4. On the exact checkout, bind approved runners and use plan. For game mode plan requires a clean Git inventory and the current named branch at the configured remote SHA. A detached checkout, unavailable remote or stale branch stops planning. Synthetic mode is restricted to rehearsals.
-5. Record the exact execution plan approval. Run only authorized units. No publication is part of auto. The producer uses a separate trusted shell for approvals and Git operations.
+1. In the ChatGPT Project, approve the system first. Supply the actual game configuration, module catalog and confirmed runner names. Review each criterion, the scope and exclusions. Record separate milestone approval **before** compiling one [K13](../chatgpt-project/Knowledge/K13_MILESTONE.schema.json) package under [K12](../chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [prompts 07–08](../PROMPTS.md#hand-off-to-codex).
+2. Save the approved JSON outside the game checkout. An authorized publisher can transfer it, or the producer can download it. From the game root, follow [validate and import](../QUICKSTART.md#approve-and-import-the-handoff). If an authorized publisher already put the same package in Git, run validation and the importer on the trusted checkout to ensure the projections exist. An identical reimport is safe. A conflicting revision requires a new approval and revision.
+3. Inspect the generated Markdown and canonical package. Ensure the reviewed overlay, game configuration, catalog, tests and their protected inputs have already been committed. Keep machine-specific bindings, installation and runtime records, credentials and scratch output private.
+4. Commit the five reviewed areas on the game branch. Use the actual ID and revision. This example assumes Orbit M01/r1.
+
+~~~powershell
+$revision = 'M01/r1'
+$areas = @('Milestones','Project','Design','Architecture','Decisions')
+$paths = $areas | ForEach-Object { "Docs/BH/$_/$revision" }
+git add -- @paths
+if ($LASTEXITCODE) { throw 'Inspect the generated paths' }
+git diff --cached --stat
+git diff --cached
+~~~
+
+Review the entire staging area. If correct, create the handoff commit. Skip the commit if that revision and all inputs are already committed.
+
+~~~powershell
+git commit -m "Record approved milestone $revision"
+if ($LASTEXITCODE) { throw 'Check the handoff commit' }
+~~~
+
+### Publish the handoff
+
+Only an authorized publisher performs this step. Use the game's normal permissions. The helper below makes a **real push**. It expects the full reviewed SHA on the configured remote before the push, or `new` for a branch that does not exist there. Stop if the remote has moved. Never place credentials in a remote URL, package, prompt or evidence.
+
+~~~powershell
+$branch = git branch --show-current
+$commit = git rev-parse HEAD
+$expected = Read-Host 'Reviewed remote SHA or new'
+python -B Tools/BH/bh.py publish --branch $branch --commit $commit --expected $expected
+if ($LASTEXITCODE) { throw 'Review the remote and local branch' }
+~~~
+
+Expect `Verified remote` with the intended branch and commit. With another authorized publisher, independently read back the same SHA. Check that the package and all four knowledge areas are present there. Give Codex the [game locator](../templates/PRODUCER.md#game-locator). Never use the studio distribution's commit as the game commit.
+
+A game plan requires a clean checkout on a named branch matching its configured remote. Confirm local bindings before [freezing the plan](../QUICKSTART.md#freeze-the-plan). The producer authorizes the execution digest separately. Leave the implementation uncommitted during execution. The first commit after this base is the reviewed return. Synthetic mode is for rehearsals only.
 
 ## Outbound path
 
-Generate the return, review all new and changed files and inspect evidence summaries for disclosure. A typical reviewed commit includes the scoped implementation and the following generated records.
+From the same trusted game checkout, check the phase. For the normal path wait for `READY_FOR_HUMAN_REVIEW`. An earlier progress return must disclose any missing proof. Export once per phase. If you just ran `return` for the current candidate and phase, use the pointer it printed and skip the following block.
+
+~~~powershell
+python -B Tools/BH/bh.py check
+if ($LASTEXITCODE) { throw 'Review the candidate and evidence' }
+python -B Tools/BH/bh.py return
+if ($LASTEXITCODE) { throw 'Inspect the return failure' }
+git status --short
+~~~
+
+Copy the exact pointer path printed after `Inspect before commit`. Review new and changed files, remove any disclosure risk before publication and preserve the generated records unchanged. If a record is unsafe to share, stop and resolve the source of the issue. A typical reviewed commit includes the scoped implementation and the following generated records.
 
 | Path under Docs/BH | Content |
 | --- | --- |
@@ -26,8 +68,10 @@ Commit the candidate and generated records together. The report records the pre-
 $commit = git rev-parse HEAD
 $branch = git branch --show-current
 python -B Tools/BH/bh.py reconcile --commit $commit
+if ($LASTEXITCODE) { throw 'Check the parent commit and return files' }
 $pointer = Read-Host 'Relative State pointer with forward slashes'
 python -B Tools/BH/bh.py inspect-return $pointer --commit $commit
+if ($LASTEXITCODE) { throw 'Check the committed pointer and bundle' }
 ~~~
 
 Verify each command succeeded. Supply the previously reviewed remote SHA or the explicit word new for a new branch. For normal Git operations use a non-forced push and independently confirm the server ref. An optional gated helper performs a clean-tree check, remote comparison, ancestry check, normal push and read-back.
@@ -35,12 +79,39 @@ Verify each command succeeded. Supply the previously reviewed remote SHA or the 
 ~~~powershell
 $expected = Read-Host 'Reviewed remote commit before this push'
 python -B Tools/BH/bh.py publish --branch $branch --commit $commit --expected $expected
+if ($LASTEXITCODE) { throw 'Stop and check the remote before sending a locator' }
 ~~~
 
 The helper relies on normal Git access and branch policies. It compares the expected SHA before push. A normal non-forced push still requires server-side controls against concurrent writers. On contention stop and review the remote. Never force a shared branch. If publishing via another trusted client, check that the exact commit is visible before sending the locator. Use a PR where the game requires one. Keep the original worktree and head available for the accepted return. Squash merges or rebases require separate reconciliation or a fresh approved plan.
 
 ## ChatGPT read-back
 
-Give ChatGPT the [return locator](../templates/PRODUCER.md), approved package, pointer and commit. If a connection only sees the default branch or lags indexing, provide the exact files or a trusted export plus the authoritative commit and clearly identify anything that could not be checked. A human with a trusted checkout can run inspect-return to compare committed bytes with the pointer. That command checks the bundle, not the physical machine or the truth of the tests.
+Give ChatGPT the [return locator](../templates/PRODUCER.md#game-locator), approved package, pointer and commit. Use [prompts 18–20](../PROMPTS.md#return-to-chatgpt) to compare the build with the approved design and record the player's observations. If a connection only sees the default branch or lags indexing, provide the exact files or a trusted export plus the authoritative commit and clearly identify anything that could not be checked. A human with a trusted checkout can run inspect-return to compare committed bytes with the pointer. That command checks the bundle, not the physical machine or the truth of the tests.
 
-Review each criterion against the actual changes. Ask for a producer disposition. Return acceptance through accept followed by return, a new commit, reconcile and publish. Adopt the catalog only after acceptance. If additional design or fixes are needed, preserve the prior return, explicitly cancel or archive as appropriate, and issue an approved new revision. The publisher is always an explicit role. No connector, scheduled task, webhook or background watcher is presumed.
+Review each criterion against the actual changes. Ask for a producer disposition. If the producer requests changes, preserve the prior return, resolve the current plan through [recovery](../project-template/Docs/Harness/OPERATIONS.md#recovery) and obtain a revised approval where needed.
+
+## Record acceptance
+
+Only proceed after the producer accepts the exact reviewed candidate. Use the original worktree and runtime. The candidate digest comes from `status`, the recorded decision and the verified return. Do not substitute the plan digest, State file hash or Git commit.
+
+For a milestone with human criteria, prepare a private JSON object with exactly those criterion IDs as keys and actual nonempty observations as values. For Orbit the key is `Feedback`. Record what the player actually saw. Omit the observations option when there are no human criteria.
+
+~~~powershell
+$candidate = Read-Host 'Accepted candidate digest'
+$by = Read-Host 'Producer who accepted this candidate'
+$ref = Read-Host 'Reference to the actual acceptance decision'
+$observations = Read-Host 'Private observations JSON path or blank if no human criteria'
+$extra = @()
+if ($observations) { $extra = @('--observations', $observations) }
+python -B Tools/BH/bh.py accept --candidate $candidate --by $by --source $ref @extra
+if ($LASTEXITCODE) { throw 'Check the evidence and decision' }
+~~~
+
+Confirm `ACCEPTED`. Repeat the [outbound path](#outbound-path) including a **second** `return`, a new direct commit, reconciliation, inspection and separately authorized publication. The same State path at the new commit now refers to the accepted result. Use this new commit in the next design chat.
+
+Review the proposed catalog before choosing **one** action.
+
+- For approved catalog changes, run `python -B Tools/BH/bh.py adopt --candidate $candidate`. This archives the plan and writes `.bh/modules.json`. Review and commit the catalog separately. Confirm its published revision before relying on it in another checkout.
+- If no catalog update is needed, run `python -B Tools/BH/bh.py archive`.
+
+Check `preflight` for an inactive plan and inspect `inventory` before the next handoff. Integration and release decisions remain separate.

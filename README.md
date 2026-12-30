@@ -24,6 +24,10 @@ Human judgment remains central. Creative direction, scope, approvals, and final 
 
 ## What’s included
 
+### [BH Codex Harness](./bh-agentic-os/bh-codex-harness/)
+
+Design a game in ChatGPT, hand an approved milestone to Codex and review the playable result. Start with the [quick start](./bh-agentic-os/bh-codex-harness/QUICKSTART.md) and copy an example from the [prompt library](./bh-agentic-os/bh-codex-harness/PROMPTS.md).
+
 ### [Game Systems Director](./BH%20Game%20Design%20Director/)
 A structured workflow for game-system research and design, technical and red-team review, approval gates, milestone planning, and implementation handoffs to Codex.
 

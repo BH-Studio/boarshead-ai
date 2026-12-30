@@ -3,6 +3,8 @@
 
 A portable operating method for a small game studio, not a new application or always-running bot. It separates creative direction and planning from implementation, verifies work independently when useful, and carries durable context between chats. It deliberately complements the existing BH Unity Harness instead of replacing it.
 
+**Building a game with the BH Codex Harness?** Follow the [game quick start](bh-codex-harness/QUICKSTART.md) and [prompt library](bh-codex-harness/PROMPTS.md). The setup below is a separate exercise for the manual Studio OS pilot. Use one set of Project instructions per workflow.
+
 ## Start here (first 30 minutes)
 1. Read [operating model](OPERATING-MODEL.md) and [quickstart](QUICKSTART.md).
 2. Create a disposable ChatGPT Project for a synthetic task; paste [Project Instructions](hosts/CHATGPT-PROJECT-INSTRUCTIONS.md). Keep any active studio or game project unchanged.

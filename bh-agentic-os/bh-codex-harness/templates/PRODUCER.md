@@ -4,6 +4,22 @@ Use these forms in ChatGPT or a trusted producer log. Replace bracketed prompts 
 
 ## Game locator
 
+Use this compact block with [handoff prompt 09](../PROMPTS.md#hand-off-to-codex) or [return prompt 18](../PROMPTS.md#return-to-chatgpt). Use one confirmed revision per block. For a design draft mark missing values as unknown. Never send a local path as a substitute for a readable remote file.
+
+~~~text
+Game ID                  [project ID]
+Repository and branch    [owner/repo] [branch]
+Confirmed Git commit     [full SHA, specify handoff or return]
+Milestone and revision   [M01/r1]
+Package                  Docs/BH/Milestones/M01/r1/package.json
+Plan digest              [full digest when a plan exists]
+Candidate digest         [full digest when returning work]
+State pointer            [actual path printed by return, if present]
+Decision needed          [one sentence]
+~~~
+
+Replace both occurrences of M01/r1. Git identifies the published commit. The plan digest identifies the approved work. The candidate digest identifies the files under review. Use the recorded value for each.
+
 - Game project and repository [stable ID and owner/repository]
 - Named branch and confirmed commit [branch and full SHA]
 - Approved revision and path [ID, revision and package file]

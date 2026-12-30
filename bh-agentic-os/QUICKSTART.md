@@ -1,4 +1,7 @@
 # Quickstart: run the OS manually first
+
+**For a game project using the BH Codex Harness**, start with the [game Project instructions and knowledge files](bh-codex-harness/QUICKSTART.md#2-prepare-the-design-project) and [prompt 01](bh-codex-harness/PROMPTS.md#design-the-game). The steps below set up the separate Studio OS pilot.
+
 ## A. Keep setup reversible
 - Use an ordinary new ChatGPT Project named BH OS Pilot; in Project settings select project-only memory if available and appropriate. Do not replace the live custom GPT or upload private records to the public repo.
 - Paste [Project Instructions](hosts/CHATGPT-PROJECT-INSTRUCTIONS.md) into Project instructions. Upload only this folder's operating model, roles, playbooks, context guide and filled project context; add one relevant skill or template per task. Do not upload all design libraries. For an existing BH Systems Director pilot, follow its exact versioned setup; do not combine competing instruction controllers blindly.

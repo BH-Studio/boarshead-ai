@@ -6,7 +6,19 @@ Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
 Design a game in a ChatGPT Project, approve a milestone and implement it in the game's Git repository. The harness keeps implementation, measured verification, review and producer acceptance separate. It ships without a game, engine, server or running service.
 
-[Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
+[Quick start](QUICKSTART.md) · [Prompt library](PROMPTS.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
+
+## Start here
+
+| What you have | Next action | Manual pages |
+| --- | --- | --- |
+| An idea | [Set up one ChatGPT Project](QUICKSTART.md#2-prepare-the-design-project) and paste [prompt 01](PROMPTS.md#design-the-game). Decide what the player should experience. | 10–11, 15–21 |
+| A design you want to try | [Install into the game](QUICKSTART.md#3-install-or-upgrade-one-game), [identify a real test](QUICKSTART.md#establish-a-real-check) and [draft the first milestone](PROMPTS.md#prepare-a-milestone). | 7–9, 23–24, 57 |
+| An approved milestone | [Compile and publish the package](PROMPTS.md#hand-off-to-codex). Review the exact plan and budget before you authorize work. | 22–26, 49–53 |
+| An authorized plan | [Implement and verify](PROMPTS.md#implement-and-verify) in the game checkout. Preserve progress if a check stops. | 27–31, 37–40 |
+| A candidate | [Review the changes](PROMPTS.md#review-the-candidate), [return to ChatGPT](PROMPTS.md#return-to-chatgpt), play the build and decide what happens next. | 32–36 |
+
+For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
 ## What's new in 1.5.1
 
@@ -46,7 +58,7 @@ No private server settings are bundled. The optional launcher and client run on 
 
 The [installer](install.py) checks native CLI selection, version, ChatGPT sign-in, the bundled model and its reasoning levels when setting up automation. If multiple installations are detected, select the reviewed full path. The optional `--probe` flag authorizes one live compatibility request on confirmed apply. Manual installs and the offline lab remain available.
 
-The [compatibility code](codex_install.py) stays in the studio distribution. Normal chats and game commands never run it. The [Raven benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) uses a one-time 1.2.1 installation check with the original 1.2.0 workload. Start on pages 57–59 of the manual for an existing workstation.
+The [compatibility code](codex_install.py) stays in the studio distribution. Normal chats and game commands never run it. The [deferred token benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) uses a one-time 1.2.1 installation check with the original 1.2.0 workload. Start on pages 57–59 of the manual for an existing workstation.
 
 ## Execution controls in 1.2
 
@@ -77,6 +89,7 @@ A game starts with engine-free C++ as its implementation direction. The platform
 
 | Location | Purpose |
 | --- | --- |
+| [PROMPTS.md](PROMPTS.md) | Copyable ChatGPT and Codex prompts with examples, decision points and recovery steps |
 | [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
 | [project-template](project-template/AGENTS.md) | Game overlay, 13 local skills, 10 role definitions, CLI and operating guide |
 | [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
