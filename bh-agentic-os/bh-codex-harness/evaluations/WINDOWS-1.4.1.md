@@ -1,10 +1,10 @@
-# Windows validation · 1.5.0
+# Windows validation · 1.5.1
 
 Use this release check for a Windows workstation or a disposable native Windows runner. It runs on demand. It never invokes a live model, opens an existing game, touches the live Nakama server or starts the live token benchmark. The five PowerShell checks use a script wrapper and a disposable HTTP/WebSocket fixture on loopback.
 
 ## Prepare
 
-Use native Windows Python 3.12+ with assertions enabled, Git and PowerShell Core 7.2 or newer. Start in a clean, trusted clone of the studio repo with the 1.4.1 commit available locally. The upgrade rehearsal reads that commit from local history. A shallow copy may need to fetch it separately. Keep the checkout path short and close unrelated Git operations. The test suite creates temporary sibling directories. Grant ordinary user write access to the parent directory. No elevated shell, global tool update or security policy change is required.
+Use native Windows Python 3.12+ with assertions enabled, Git and PowerShell Core 7.2 or newer. Start in a clean, trusted clone of the studio repo with the 1.5.0 commit available locally. The upgrade rehearsal reads that commit from local history. A shallow copy may need to fetch it separately. Keep the checkout path short and close unrelated Git operations. The test suite creates temporary sibling directories. Grant ordinary user write access to the parent directory. No elevated shell, global tool update or security policy change is required.
 
 From the repository root run the following in PowerShell.
 
@@ -37,9 +37,9 @@ Omitting both browser options runs all independent non-browser checks and record
 | --- | --- |
 | Release and source | Installer file hashes, stable record format, version and clean harness tree. Verify the commit in the report against the intended revision. The local tool never updates Git or checks remote freshness. |
 | Host | The installed PowerShell must execute without profiles. Native Windows and link capabilities must be available. Initial browser readiness is separate from the temporary browser environment. |
-| Suite | All 113 [original test IDs](windows_baseline.json) plus the 42 additions, including 13 from 1.4.1 and 29 from 1.5.0. The report separates these groups. Missing, duplicate, failing, errored or skipped cases prevent a full pass. Inspect the five PowerShell results explicitly. |
+| Suite | All 113 [original test IDs](windows_baseline.json) plus the 69 additions, including 13 from 1.4.1, 29 from 1.5.0 and 27 from 1.5.1. The report separates the original and added groups. All 182 names must match the [current inventory](release_tests.json). Missing, duplicate, failing, errored or skipped cases prevent a full pass. Inspect the five PowerShell results explicitly. |
 | [Windows controls](windows_controls.py) | Check live process handles during timeout and final Job Object handle closure. Verify no surviving descendants, the unrelated control's survival, stable handle counts after twenty cycles and junction rejection. These four results are outside the suite count. |
-| [Upgrade](upgrade_check.py) | Install the exact 1.4.1 distribution from local history. Customize protected paths, limits, catalog and a binary. Apply 1.5.0, validate the old K13 package, preview a second time and restore the original files byte for byte. |
+| [Upgrade](upgrade_check.py) | Install the exact 1.5.0 distribution from local history. Customize protected paths, limits, catalog and a binary. Apply 1.5.1, validate the old K13 package, preview a second time and restore the original files byte for byte. |
 | [Browser](../examples/playtest/README.md) | Complete a clean and a deliberately defective plan. The defective plan must fail the three seeded controls and block the dependent case. The clean candidate must reach REVIEW and reject both altered and missing evidence. The flight pilot must catch loss of thrust release, incorrect roll and frozen rendering. Both clean cases must pass. |
 
 Read `validation.md`, `summary.json`, `test-results.csv` and `evidence-manifest.json` in the result directory. The manifest inventories every other evidence file and is checked after writing. Hashes establish consistency within the retained run. Keep verbose logs, captures and environment details on the validation host. Share only the reviewed, redacted outcome.
@@ -47,3 +47,5 @@ Read `validation.md`, `summary.json`, `test-results.csv` and `evidence-manifest.
 A complete pass returns **GO** and exit 0. A missing requirement, failed assertion, infrastructure fault, unavailable old revision or skipped test results in **HOLD**. The tool stops early on a failed release check or unsupported host. Inspect the phase, correct the environment in scope and rerun in a fresh folder. If symlink creation is denied with WinError 1314, validate that case on an approved symlink-capable host. Hard links and junctions remain independently testable. Do not weaken Windows protections to obtain a green result.
 
 A hosted Windows pass applies to that tested image and source. It does not certify a particular workstation installation or live game services. See the [release evidence](../review/VERIFICATION.md) for the recorded scope.
+
+See the [separate Nakama test plan](NAKAMA-1.5.1.md) for opt-in service checks. Windows regression testing exercises only local fixtures. No server key is required.

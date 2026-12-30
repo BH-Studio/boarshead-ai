@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.5.0
+# Operating a BH game checkout · 1.5.1
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -82,3 +82,5 @@ Run `bh review FILE --candidate DIGEST --by NAME --source REF`. Add `--independe
 Use a separate machine to review a committed return if helpful. Continue execution only with the original trusted runtime, pins and candidate bytes. Keep local backups private.
 
 See [target validation](TARGETS.md) for optional cross-target measurements and exact engine report checks.
+
+For supervised Nakama development checks, follow [LAN validation](NAKAMA-LAN.md). Ordinary chats and the coordinator never launch that procedure.

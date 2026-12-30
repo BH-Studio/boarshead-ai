@@ -76,3 +76,7 @@ Use the approved revision and exact candidate. Compare the design with the actua
 ## Authority evidence in 1.5
 
 For combat, scope a match with isolated identities, a single command ID, remote observation, one durable server damage event, reconnect and a duplicate retry. Verify convergence for every peer. Separate headless, simulated and rendered counts for 2, 4–5 and 20 participants. Run load, controlled network impairment and clean recovery separately. The harness includes a small simulation. A provider test requires a separately approved disposable environment and direct server evidence.
+
+## Optional development service check · 1.5.1
+
+Identify the environment class and owner without publishing a private address, key or user identifier. A supervised operator can verify health first, then two disposable accounts, session refresh, relayed traffic, rejoin and duplicate handling by the receiver. Require a verified cleanup result. Record scope, run digest, observed status and deferred proof only. Keep provider and game acceptance separate. A relayed match cannot certify authoritative damage or durable rewards.
