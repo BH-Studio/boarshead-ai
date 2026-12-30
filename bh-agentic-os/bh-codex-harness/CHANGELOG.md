@@ -1,5 +1,12 @@
 # Changes
 
+## 1.5.1 · Supervised Nakama LAN validation
+
+- Added an explicit local profile, health-only mode and separately confirmed two-peer exercise. Restricted access to the approved game API on one literal private address or loopback. The general runner policy is unchanged.
+- Added account ownership checks, session refresh, bidirectional relay, disconnect and rejoin, receiver duplicate suppression, self-deletion and absence checks. Uncertain cleanup holds the result.
+- Added private evidence and offline verification, a [PowerShell launcher](validate_nakama.ps1), 27 offline tests and a [test plan](evaluations/NAKAMA-1.5.1.md). The 182-test inventory retains all 155 cases from 1.5.0.
+- Updated the [quick start](QUICKSTART.md), [manual](BH-Codex-Harness-Manual.pdf), K14 and operator guides. No changes to model routing, background behavior, K13 or the deferred token study.
+
 ## 1.5.0 · Cross-target validation
 
 - Added native C++17 and WebAssembly exact replay, an independent reference, mutation testing, optional installed bindings and a separate native CPU time check.

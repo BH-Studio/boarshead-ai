@@ -1,6 +1,6 @@
 # Integrating a game with Nakama
 
-This is the Nakama supplement for BH Codex Harness 1.5.0. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
+This is the Nakama supplement for BH Codex Harness 1.5.1. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
 
 ## 1. Prepare the two workspaces
 
@@ -14,7 +14,7 @@ python -B Tools/BH/bh.py preflight
 python -B Tools/BH/bh.py inventory
 ~~~
 
-Expect CLI 1.5.0 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
+Expect CLI 1.5.1 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
 
 ## 2. Design one authority per mode
 
@@ -83,7 +83,11 @@ The C++ client must service both callback pumps and explicitly handle token refr
 3. For dedicated work, provide the real allocator or approved local implementation and matching C++ process. Confirm the active build, ready state, seat lifetime, transport endpoint and result writer. For Nakama authority, verify that the intended match handler loaded and produced an authoritative match. For relay, verify host policy.
 4. Use isolated identities and fresh fixtures. Supply test configuration privately at runtime. Keep signing, runtime, console and database keys separate from the client-facing socket key. Never use production credentials or include secrets in commands, Git or returns. Use a controlled runner for live work. Nested Codex workers do not launch services or run network probes.
 
-### Optional two-peer relay probe
+### Supervised LAN validation
+
+Use the [LAN procedure](NAKAMA-LAN.md) for a remote development host or for a fresh disposable lab with account cleanup. Start with health. Only the confirmed run creates two identities, tests reconnect and receiver deduplication and requests deletion of its own accounts. It stays outside automatic verification. The coordinator's loopback binding and key forwarding rules remain unchanged.
+
+### Optional legacy loopback relay probe
 
 Use only when explicitly authorized to create disposable users. This PowerShell 7.2+ probe uses HTTP and WebSockets on 127.0.0.1, default port 7350. Require a reviewed instance allowing custom authentication, session refresh, WebSocket bearer authentication and direct relayed matches. Verify the port is the intended private instance with no forward to another environment. The probe creates two random accounts on every attempt. Logout does not delete accounts. Discard the entire lab and its test data through the approved cleanup process afterward.
 

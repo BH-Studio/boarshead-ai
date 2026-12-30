@@ -1,4 +1,4 @@
-# Target validation · 1.5.0
+# Target validation · 1.5.1
 
 Use [targets.py](../../Tools/BH/targets.py) only in a reviewed local runner. All helpers are optional. The producer selects an immutable build, target, mode, exact expected results and required capabilities before approving the plan. A test report cannot supply its own pass criteria. Keep K13 checks at version 1.0.0 with kind `observations`. Use a separate check for each editor, packaged player, browser and server.
 

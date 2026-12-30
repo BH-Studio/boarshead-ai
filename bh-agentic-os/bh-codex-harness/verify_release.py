@@ -64,6 +64,11 @@ def verify():
           <= set(names), "missing security exercise or test plan")
     check(len((ROOT / "chatgpt-project/INSTRUCTIONS.md").read_text(encoding="utf8")) <= 8000,
           "project instructions exceed 8000 characters")
+    check({"Tools/BH/nakama_lan.py", "Tools/BH/nakama_wire.py", "Tools/BH/Test-NakamaRelay.ps1",
+           "Docs/Harness/NAKAMA-LAN.md"} <= set(found)
+          and {"tests/test_nakama_lan.py", "tests/test_nakama_wire.py", "validate_nakama.ps1",
+               "evaluations/NAKAMA-1.5.1.md"} <= set(names), "missing Nakama validation components")
+    check(not any(Path(n).name == "validate_nakama.ps1" for n in found), "launcher must stay outside game")
     required_targets = {"Docs/Harness/TARGETS.md", "Tools/BH/targets.py"}
     labs = {"examples/parity/sim.cpp", "examples/parity/host.cjs", "examples/parity/parity.py",
             "examples/parity/scenario.json", "examples/parity/run.py", "examples/parity/timing.py",
@@ -75,7 +80,7 @@ def verify():
     check(not any(Path(n).name in {"sim.cpp", "host.cjs", "client.js", "parity.py", "timing.py"}
                   for n in found), "target fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 155
+    check(inventory == sorted(set(inventory)) and len(inventory) == 182
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -113,7 +118,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.5.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.5.1" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

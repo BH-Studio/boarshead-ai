@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.5.0 · Cross-target validation**
+**Version 1.5.1 · Supervised Nakama LAN validation**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -8,7 +8,13 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 [Quick start](QUICKSTART.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
-## What's new in 1.5.0
+## What's new in 1.5.1
+
+Use the [quick start](QUICKSTART.md) and [operator procedure](project-template/Docs/Harness/NAKAMA-LAN.md) to check a single approved private game endpoint. Health is read-only. A separately confirmed exercise creates two temporary accounts, verifies identity and refresh, performs a relayed exchange, reconnects a peer and checks client deduplication. Cleanup requires proof that the test accounts were removed. The [test plan](evaluations/NAKAMA-1.5.1.md) and [results](review/VERIFICATION.md) separate lab success from actual workstation and game behavior.
+
+No private server settings are bundled. The optional launcher and client run on demand. K13, normal chats, automatic runners and existing loopback bindings remain unchanged. For an existing game, refresh the K14 multiplayer supplement when applicable.
+
+## Cross-target validation from 1.5.0
 
 - Run the [portable replay](examples/parity/README.md). Compile one original C++17 fixture to native and WebAssembly. Compare exact state and consumed actions against an independent reference. Require the seeded cooldown defect to fail. Use the optional CPU timing control separately.
 - Test [Three.js flight controls](examples/flight/README.md) with browser focus, pointer lock, orientation and visible roll. Both browser pilots run in the on-demand Windows validator.

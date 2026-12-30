@@ -1,16 +1,18 @@
-# Quick start · BH Codex Harness 1.5.0
+# Quick start · BH Codex Harness 1.5.1
 
 Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio checkout. Use Python 3.12+ and Git. PowerShell 7 supports the wrapper scripts. Keep the game in a separate Git repository. The [offline rehearsal](examples/lab/README.md) walks through a working two-unit milestone without a model account.
 
-**Upgrading from 1.0 through 1.4.1?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.5.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
-**New in 1.5.0** — Run a portable C++ replay, check Three.js flight controls or convert approved engine and multiplayer reports into observations. See [manual pages 69–74](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/TARGETS-1.5.md). The helpers run only when selected. Everyday chats need no additional model calls, browser, compiler or game service.
+**New in 1.5.1** — Run a [supervised Nakama health or relay check](project-template/Docs/Harness/NAKAMA-LAN.md) against one approved development endpoint. The optional test verifies reconnect, client-side duplicate handling and removal of its own test accounts. See [manual pages 75–77](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/NAKAMA-1.5.1.md). Your approved profile stays outside the repository. No automatic server connection or model session is added.
+
+**From 1.5.0** — Run a portable C++ replay, check Three.js flight controls or convert approved engine and multiplayer reports into observations. See [manual pages 69–74](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/TARGETS-1.5.md). The helpers run only when selected. Everyday chats need no additional model calls, browser, compiler or game service.
 
 **Existing ChatGPT Project** — Refresh the [Project instructions](chatgpt-project/INSTRUCTIONS.md), [K12 handoff guide](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md) and, for multiplayer, [K14](chatgpt-project/Knowledge/K14_NAKAMA_MULTIPLAYER.md). Keep K13 unchanged. Pages 63–68 cover the inherited security, evidence and Windows controls.
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.5.0.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.5.1.
 
 ## 1. Check the release
 
@@ -20,7 +22,7 @@ Start in PowerShell at `bh-agentic-os/bh-codex-harness` in a trusted studio chec
 python -B readiness.py
 ~~~
 
-To run Windows validation, including the 155-test suite and both browser pilots, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
+To run Windows validation, including the 182-test suite and both browser pilots, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
 
 ~~~powershell
 python -B validate_windows.py --with-browser
@@ -39,6 +41,37 @@ if ($LASTEXITCODE) { throw 'Inspect the test report' }
 ~~~
 
 Resolve failures before installation. Check skips against the [verification record](review/VERIFICATION.md). For a shorter offline rehearsal run `python -B -m unittest discover -s tests -p test_security_flow.py -v` from the distribution. It exercises a denial, a duplicate reward, a failed policy and the corrected candidate. See the [test plan](evaluations/SECURITY-1.4.md). On Windows use a short checkout path and enable Git long-path support where needed.
+
+### Optional Nakama check on a development LAN
+
+Start in the distribution directory with PowerShell 7.2+ and Python 3.12+. Confirm the intended server privately. This path uses unencrypted HTTP and WebSockets, so restrict it to an isolated, trusted development network. Use only the authorized game API on port 7350. Keep the profile and result directories private and outside Git.
+
+~~~powershell
+$hostIp = Read-Host 'Approved private IPv4 address'
+$lab = Join-Path $HOME ('bh-lan-' + [guid]::NewGuid().ToString('N'))
+$profilePath = "$lab.json"
+@{version=1; host=$hostIp; port=7350; allow_plaintext=$true} |
+  ConvertTo-Json | Set-Content -LiteralPath $profilePath -Encoding utf8NoBOM
+$target = @('-ProfilePath', $profilePath, '-Endpoint', "$($hostIp):7350")
+pwsh -NoProfile -File ./validate_nakama.ps1 @target -OutDirectory "$lab-health"
+if ($LASTEXITCODE) { throw 'Stop and inspect health evidence' }
+~~~
+
+The [PowerShell launcher](validate_nakama.ps1) records the console digest in a separate .sha256 file and rechecks the evidence immediately. **Health is read-only.** It cannot establish authentication or gameplay.
+
+For one full trial obtain authorization for two temporary accounts and their self-deletion. Use a private interactive terminal and a test-only socket.server_key. Never paste it into chat, a file or a command. Install the client in an isolated environment before providing the key.
+
+~~~powershell
+python -I -B -m venv "$lab-venv"
+if ($LASTEXITCODE) { throw 'Temporary environment setup failed' }
+$py = Join-Path "$lab-venv" 'Scripts/python.exe'
+& $py -I -B -m pip --isolated install --disable-pip-version-check --only-binary=:all: 'websockets==16.0'
+if ($LASTEXITCODE) { throw 'Client setup failed' }
+pwsh -NoProfile -File ./validate_nakama.ps1 @target -Python $py -OutDirectory "$lab-relay" -ConfirmDisposable
+if ($LASTEXITCODE) { throw 'Hold and inspect private evidence. Do not retry automatically.' }
+~~~
+
+Expect two creations, two confirmed removals, three socket connections, two deliveries of the repeated command and one receiver application. Inspect the private status and cleanup even on failure. If cleanup is uncertain, stop and preserve the journal for the service owner. Use the [operator guide](project-template/Docs/Harness/NAKAMA-LAN.md) for offline digest verification and pre-provisioned environments. The existing loopback probe has different cleanup behavior. Neither probe certifies gameplay.
 
 ### Try the 1.5 controls before installing
 
@@ -114,7 +147,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.5.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.5.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. The local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 

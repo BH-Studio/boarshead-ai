@@ -1,8 +1,8 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.5.0](CHANGELOG.md) · Updated December 29, 2026**
+**Current release · [1.5.1](CHANGELOG.md) · Updated December 29, 2026**
 
-**Current status** — 1.5.0 delivers [cross-target checks](evaluations/TARGETS-1.5.md). See the [release record](review/VERIFICATION.md) for tested builds and limitations. The [live token study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains paused independently.
+**Current status** — 1.5.1 adds [supervised development server checks](evaluations/NAKAMA-1.5.1.md) to the [cross-target checks](evaluations/TARGETS-1.5.md). See the [release record](review/VERIFICATION.md) for tested builds and limitations. The [live token study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains paused independently.
 
 **Next work** — Select a disposable game build with one approved scenario. Measure a known-bad and corrected version on each available target, then verify one authoritative match on an isolated server. Preserve producer control of any live test. Prioritize a portable client and server before broader engine coverage.
 
@@ -13,8 +13,9 @@
 | 1.4.0 · Released | Security assurance and evidence integrity | Local policy, evidence and cancellation controls exercised. Windows follow-up in 1.4.1. |
 | 1.4.1 · Released | CRLF-safe rollback rehearsal, local readiness and repeatable Windows validation | Recheck host capabilities after toolchain or permission changes. Keep game and live-service claims separate. |
 | 1.5.0 · Released | Portable simulation, engine builds, multiplayer and performance | Demonstrate each claimed behavior on the named build and target |
+| 1.5.1 · Released | Optional Nakama LAN validation and account cleanup | Qualify the intended LAN and verify game authority separately |
 
-The producer decides which pilots to promote. No release dates, new accounts, hosted scans or purchases are assumed. See the [quick start](QUICKSTART.md) for what ships today.
+The producer decides which pilots to promote. The confirmed relay is the only new step that creates test accounts. No hosted scan or purchase is assumed. See the [quick start](QUICKSTART.md) for what ships today.
 
 ## What the Genex review changed
 
@@ -72,6 +73,10 @@ Use the [operator procedure](evaluations/WINDOWS-1.4.1.md) when qualifying a Win
 | [Three.js flight](examples/flight/README.md) focus, pointer lock, thrust and full roll checks | Check an unmodified client, operating-system input and named hardware. |
 | [Engine converters](project-template/Docs/Harness/TARGETS.md) and six-axis assertions | Verify actual Unity Play Mode, player, Unreal Automation, PIE and packaged runs independently. |
 | [Peer and recovery controls](examples/targets/README.md) for a simulated exchange and virtual snapshot delay | Repeat against a disposable Nakama integration. Capture server-side outcomes and separately count rendered clients. Set game-specific budgets before measuring real load. |
+
+## 1.5.1 · Development server validation
+
+The [LAN workflow](project-template/Docs/Harness/NAKAMA-LAN.md) verifies health and a real two-client relay when the operator explicitly enables it. Keep addresses and credentials local. Require reconnect, identification of duplicate deliveries, cleanup and original evidence hashes. The next game-specific milestone still needs a controlled authoritative host, independent clients, retry-safe state changes and observable gameplay.
 
 ### Field qualification criteria
 

@@ -54,3 +54,9 @@ For a narrowly scoped specialist review, give an independent reviewer a specific
 - [NUnit result XML](https://docs.nunit.org/articles/nunit/technical-notes/usage/Test-Result-XML-Format.html) and [Unity Test Framework callbacks](https://docs.unity3d.com/kr/Packages/com.unity.test-framework%402.0/api/UnityEditor.TestTools.html) inform exact case names and status handling.
 - Epic's [test result](https://dev.epicgames.com/documentation/unreal-engine/API/Developer/AutomationController/FAutomatedTestResult) and [pass totals](https://dev.epicgames.com/documentation/unreal-engine/API/Developer/AutomationController/FAutomatedTestPassResults) inform the Automation JSON subset.
 - BH ships strict local report contracts and original disposable fixtures. Check actual exported fields for the selected engine version before enabling a production adapter. No engine source or SDK is bundled.
+
+## 1.5.1 · Nakama transport
+
+- Heroic Labs [API routes](https://github.com/heroiclabs/nakama/blob/v3.37.0/apigrpc/apigrpc.proto), [custom authentication](https://github.com/heroiclabs/nakama/blob/v3.37.0/server/api_authenticate.go) and [self-service account management](https://github.com/heroiclabs/nakama/blob/v3.37.0/server/api_account.go) inform identity checks and cleanup.
+- The Nakama [socket handler](https://github.com/heroiclabs/nakama/blob/v3.37.0/server/socket_ws.go) and [match routing](https://github.com/heroiclabs/nakama/blob/v3.37.0/server/pipeline_match.go) inform the bearer handshake and relayed exchange. The optional client uses [websockets 16.0](https://websockets.readthedocs.io/en/16.0/reference/sync/client.html).
+- This check uses a temporary client dependency. No server executable, account settings or SDK is distributed with the game overlay.
