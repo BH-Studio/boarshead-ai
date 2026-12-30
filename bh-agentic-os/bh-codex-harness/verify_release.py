@@ -30,7 +30,7 @@ def verify():
     for p in files:
         raw = p.read_bytes()
         check(not p.is_symlink() and p.resolve().is_relative_to(ROOT), "unexpected link " + str(p))
-        check(p == ROOT / "examples/parity/sim.cpp" or
+        check(p in (ROOT / "examples/parity/sim.cpp", ROOT / "examples/fleet/fleet.cpp") or
               p.suffix.lower() not in {".cpp", ".cc", ".cxx", ".h", ".hpp", ".exe", ".dll", ".so"},
               "unexpected game or native file " + str(p))
         if p.is_relative_to(TEMPLATE):
@@ -87,8 +87,14 @@ def verify():
     check(required_targets <= set(found) and labs <= set(names), "missing target validation components")
     check(not any(Path(n).name in {"sim.cpp", "host.cjs", "client.js", "parity.py", "timing.py"}
                   for n in found), "target fixture in payload")
+    controls = {"examples/fleet/" + n for n in ("fleet.cpp", "run.py", "README.md")}
+    controls.update("examples/combat/" + n for n in ("client.js", "run.py", "README.md"))
+    controls.update({"tests/test_fleet.py", "tests/test_combat.py", "tests/test_browser_check.py",
+                     "evaluations/GAMEPLAY-1.6.1.md"})
+    check(controls <= set(names) and {"Tools/BH/browser_check.py", "Docs/Harness/BROWSER.md"} <= set(found),
+          "missing game automation or pattern controls")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 202
+    check(inventory == sorted(set(inventory)) and len(inventory) == 225
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -126,7 +132,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 14 and {"bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.6.0" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.1" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

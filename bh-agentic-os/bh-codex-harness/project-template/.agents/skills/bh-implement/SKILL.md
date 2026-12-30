@@ -11,4 +11,4 @@ Inspect the exact unit paths and knowledge. Trace existing usage and establish a
 
 For Nakama inspect relevant sections of Docs/Harness/NAKAMA.md, then use bh-nakama-client or bh-nakama-server. Connect actual game entry points and service-facing tests. Only implement the approved authority model. Keep the C++ game server separate from embedded runtime code.
 
-For gameplay decisions use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md). For C++ changes apply its [engineering checks](../bh-game-programming-patterns/references/CPP.md) to the touched code. Keep rationale and actual results in the existing worker summary.
+For gameplay decisions use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md). Apply the relevant [SOLID questions and engineering checks](../bh-game-programming-patterns/references/CPP.md) to changed C++. Keep Three.js presentation outside simulation decisions. Record rationale and actual results in the existing worker summary.

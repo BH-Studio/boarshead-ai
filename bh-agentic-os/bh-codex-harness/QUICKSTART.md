@@ -1,4 +1,4 @@
-# Quick start · BH Codex Harness 1.6.0
+# Quick start · BH Codex Harness 1.6.1
 
 **Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
 
@@ -34,7 +34,7 @@ Resolve failures before installation. Check skips against the [verification reco
 2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
 3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
 
-**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.0. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
 
 ## 3. Install or upgrade one game
 
@@ -87,7 +87,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.6.0`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.6.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -280,9 +280,11 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 ## Upgrade notes
 
-**Upgrading from 1.0 through 1.5.1?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.6.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
-**New in 1.6.0** — Use [prompts 26 and 27](PROMPTS.md#choose-and-test-a-pattern) to select a design and check its failure modes. Try the [C++ and replay exercises](#try-the-16-engineering-checks) from the distribution. See [manual pages 78–80](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/ENGINEERING-1.6.md). Existing milestones keep their approved checks. Adding a required check needs a reviewed plan.
+**New in 1.6.1** — For an existing 1.6.0 ChatGPT Project refresh K08, K09 and K12. The same K13 format applies. Preview the new overlay before applying it. Review any active bindings and renew changed pins before approving a new plan. Use [prompts 28 and 29](PROMPTS.md#verify-gameplay-and-design) and [manual pages 81–84](BH-Codex-Harness-Manual.pdf). The [fleet and browser exercises](#try-the-fleet-and-browser-exercises) stay optional.
+
+**From 1.6.0** — Use [prompts 26 and 27](PROMPTS.md#choose-and-test-a-pattern) to select a design and check its failure modes. Try the [C++ and replay exercises](#try-the-16-engineering-checks) from the distribution. See [manual pages 78–80](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/ENGINEERING-1.6.md). Existing milestones keep their approved checks. Adding a required check needs a reviewed plan.
 
 **From 1.5.1** — Run a [supervised Nakama health or relay check](project-template/Docs/Harness/NAKAMA-LAN.md) against one approved development endpoint. The optional test verifies reconnect, client-side duplicate handling and removal of its own test accounts. See [manual pages 75–77](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/NAKAMA-1.5.1.md). Your approved profile stays outside the repository. No automatic server connection or model session is added.
 
@@ -292,7 +294,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.0.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.
 
 ## Windows release qualification
 
@@ -302,7 +304,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 python -B readiness.py
 ~~~
 
-To run Windows validation, including the 202-test suite and both browser pilots, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
+To run Windows validation, including the 225-test suite and all three browser pilots, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
 
 ~~~powershell
 python -B validate_windows.py --with-browser
@@ -313,6 +315,21 @@ The command prints the private evidence directory. Read `validation.md` and `sum
 ## Optional validation
 
 Choose an exercise only when it answers a specific question. An existing verified relay needs no repeat for an ordinary milestone.
+
+### Try the fleet and browser exercises
+
+From the distribution root use a trusted C++17 compiler and linker. Run `python -B examples/fleet/run.py --compiler clang++` or select `g++`. Check the [expected clean and faulty outcomes](examples/fleet/README.md).
+
+For a standalone browser run, use the [isolated setup](examples/playtest/README.md) to obtain the Python and Chromium paths. Then run this in PowerShell.
+
+~~~powershell
+$out = Join-Path $env:TEMP ('bh-combat-' + [guid]::NewGuid().ToString('N'))
+& $py -B examples/combat/run.py --browser $browser --out $out
+if ($LASTEXITCODE) { throw 'Inspect the combat evidence' }
+Get-Content -Raw -LiteralPath (Join-Path $out 'summary.json')
+~~~
+
+Inspect the [combat matrix](examples/combat/README.md). Two clean cases must pass and all five faults must produce their exact failures. Bind a [game-owned browser check](project-template/Docs/Harness/BROWSER.md) separately. Synthetic results do not establish game acceptance.
 
 ### Try the 1.6 engineering checks
 

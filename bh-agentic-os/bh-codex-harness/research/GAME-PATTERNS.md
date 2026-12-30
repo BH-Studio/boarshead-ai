@@ -2,6 +2,18 @@
 
 **Reviewed December 30, 2026.** These are sources of ideas for the [pattern guide](../project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) and [engineering tests](../evaluations/ENGINEERING-1.6.md). BH owns the instructions, checks and fixtures in this release. No external skill, installer or service is invoked at runtime.
 
+## 1.6.1 · Engine-free C++ decisions
+
+Unity Technologies, *Level up your code with design patterns and SOLID*, Unity 6 Preview Edition (2024), informed the [SOLID checks](../project-template/.agents/skills/bh-game-programming-patterns/references/CPP.md) and [gameplay decisions](../project-template/.agents/skills/bh-game-programming-patterns/references/GAMEPLAY.md). These are original BH exercises. The PDF, sample assets and Unity code are excluded.
+
+| Book pages | BH adaptation |
+| --- | --- |
+| 12–47, 51–56, 121–136 | Verify contracts against callers. Use a creation function and stable type IDs. Keep mutable hull per ship. Select a scoring function independently from eligibility and tie-breaking. |
+| 57–72, 93–120 | Keep ownership per match. Let the HUD present committed results. A culled effect cannot decide whether a projectile hits. |
+| 137–147 | Check consumer-specific cache invalidation, snapshot lifetime, modifier order and host boundaries. Require evidence before adopting an optimization. |
+
+## Earlier engineering references
+
 Read the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) with the project's language version and target constraints. For diagnostic coverage consult [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), [AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) and [UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html). For simulation see [fixed steps](https://gafferongames.com/post/fix_your_timestep/) and [cross-platform determinism](https://box2d.org/posts/2024/08/determinism/). Our replay pilot measures discrete integers. It makes no claim about floating-point parity.
 
 | Reviewed skill | What BH uses or leaves out |
@@ -17,7 +29,7 @@ Read the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCor
 | [gameplay-recording-replay](https://www.skills.sh/testland/qa/gameplay-recording-replay) · [revision](https://github.com/testland/qa/blob/cfa6817f796fccdc1e7e70aecf3233a848ff83e5/plugins/qa-game/skills/gameplay-recording-replay/SKILL.md) | Separate a simulation replay from recorded network playback. |
 | [game-state-sync](https://www.skills.sh/fcsouza/agent-skills/game-state-sync) · [revision](https://github.com/fcsouza/agent-skills/blob/776c147ce31553a5b973821885b804d335d2227f/skills/game-state-sync/SKILL.md) | Distinguish acknowledged commands, client prediction and authoritative outcomes. Keep the approved topology. |
 | [multiplayer-state-machine-coverage](https://www.skills.sh/testland/qa/multiplayer-state-machine-coverage) · [revision](https://github.com/testland/qa/blob/cfa6817f796fccdc1e7e70aecf3233a848ff83e5/plugins/qa-game/skills/multiplayer-state-machine-coverage/SKILL.md) | Cross connection transitions with faults in the Nakama verification matrix. No new live test. |
-| [threejs-testing](https://www.skills.sh/cesartevisual/threejs-skills/threejs-testing) · [revision](https://github.com/cesartevisual/threejs-skills/blob/5cfa51613fe0182dcca3a9369eb87ea51c4918a0/skills/threejs-testing/SKILL.md) | Separate input, state and visual evidence. Extend gameplay automation in 1.6.1. |
+| [threejs-testing](https://www.skills.sh/cesartevisual/threejs-skills/threejs-testing) · [revision](https://github.com/cesartevisual/threejs-skills/blob/5cfa51613fe0182dcca3a9369eb87ea51c4918a0/skills/threejs-testing/SKILL.md) | Separate input, state and visual evidence. The 1.6.1 combat pilot checks each separately. |
 | [blender-export-pipelines](https://www.skills.sh/el4cteo/blender-skills/blender-export-pipelines) · [revision](https://github.com/el4cteo/blender-skills/blob/b41afe28b202d88502666979493aaf093e3fccef/skills/blender-export-pipelines/SKILL.md) | Defer to an asset milestone with an actual receiving client. |
 | [unity-csharp-scripting](https://www.skills.sh/gamedev-skills/awesome-gamedev-agent-skills/unity-csharp-scripting) · [revision](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unity/unity-csharp-scripting/SKILL.md) | Defer to a Unity adapter. |
 | [unreal-cpp-gameplay](https://www.skills.sh/gamedev-skills/awesome-gamedev-agent-skills/unreal-cpp-gameplay) · [revision](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unreal/unreal-cpp-gameplay/SKILL.md) | Defer to an Unreal adapter. |

@@ -33,8 +33,11 @@ def build(m):
         focus.append("Exercise the receiving module with a changed upstream result and an unchanged control.")
 
     if cpp_scope(m["units"]):
-        focus.append("C++ scope: inspect state ownership, lifetimes and resets. Which approved build, diagnostics "
+        focus.append("C++ scope: apply relevant SOLID questions to state ownership, lifetimes and resets. Which approved build, diagnostics "
                      "and regression case would catch the failure? See Docs/Harness/CPP.md.")
+    if "web" in m["targets"]:
+        focus.append("Browser: compare real input, simulation, camera and pixels at one fixed tick. "
+                     "Test hidden effects, late HUD attachment and restart. See Docs/Harness/BROWSER.md.")
     if any(TICK.search(c["requirement"]) or TICK.search(c["expected"]) for c in m["criteria"]
            if c["kind"] == "automated"):
         focus.append("Replay: reset independently, count eligible transitions and compare each target to "

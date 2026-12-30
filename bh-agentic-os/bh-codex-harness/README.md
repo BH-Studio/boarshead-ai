@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.0 · Game programming patterns, portable C++ and gameplay replay**
+**Version 1.6.1 · SOLID, engine-free patterns and Three.js gameplay automation**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -20,7 +20,15 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.0
+## What's new in 1.6.1
+
+- **Choose an engine-free design.** The [pattern skill](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) and [five SOLID review questions](project-template/.agents/skills/bh-game-programming-patterns/references/CPP.md) now cover creation, shared definitions, interchangeable algorithms, modifiers, adapters, snapshots and HUD ownership. Try [prompts 28 and 29](PROMPTS.md#verify-gameplay-and-design).
+- **Exercise two C++ targeting strategies.** The [fleet lab](examples/fleet/README.md) tests independent ship state and hit resolution with no HUD, a visible tracer, a hidden tracer and a late display. Eight separate faulty builds must give the predicted results.
+- **Follow a shot through Three.js.** The [combat lab](examples/combat/README.md) checks input, simulation, camera and actual pixels through restart. The [installed browser helper](project-template/Docs/Harness/BROWSER.md) lets a protected game adapter reuse the driver and publish evidence using K13 observations.
+
+Read [manual pages 81–84](BH-Codex-Harness-Manual.pdf), the [test plan](evaluations/GAMEPLAY-1.6.1.md) and [results](review/VERIFICATION.md). Browser packages stay optional. No new model route or automatic launch.
+
+## Engineering and replay from 1.6.0
 
 - **Choose a pattern for a specific problem.** The [game programming guide](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) asks who owns the state, what resets it, whether a simpler design would work and which failure a test should expose. Try [prompts 26 and 27](PROMPTS.md#choose-and-test-a-pattern).
 - **Check C++ on the selected toolchain.** Run the [diagnostic exercises](examples/engineering/README.md) with clean and faulty controls. For a self-contained C++17 file, bind [compiler warnings and optional clang-tidy checks](project-template/Docs/Harness/CPP.md) to an approved plan.
@@ -74,7 +82,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. For 1.6.0, refresh the ChatGPT Project instructions, K08, K09 and K12. Include K14 for multiplayer. The K13 format stays at 1.0.0.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. For 1.6.1, refresh the ChatGPT Project instructions, K08, K09 and K12. Include K14 for multiplayer. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 

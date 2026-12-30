@@ -271,7 +271,7 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
     }[policy["mode"]]
     unit_id = unit.get("id") if isinstance(unit, dict) else unit
     if cpp_scope(u for u in m["units"] if role == "verdict" or u["id"] == unit_id):
-        mission += (" Consult bh-game-programming-patterns and its C++ reference. Trace ownership and reset. "
+        mission += (" Consult bh-game-programming-patterns and its C++ reference. Apply relevant SOLID questions. Trace ownership and reset. "
                     "Justify new abstractions with a concrete failure or measurement.")
     if nakama_selected(m):
         mission += (" Read relevant sections of Docs/Harness/NAKAMA.md and the exact Architecture/NakamaIntegration page. "
