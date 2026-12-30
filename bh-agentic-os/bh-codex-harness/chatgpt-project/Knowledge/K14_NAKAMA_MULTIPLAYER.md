@@ -72,3 +72,7 @@ Use the approved revision and exact candidate. Compare the design with the actua
 ## Official references
 
 [Multiplayer models](https://heroiclabs.com/docs/nakama/concepts/multiplayer/) · [Dedicated sessions](https://heroiclabs.com/docs/nakama/concepts/multiplayer/session-based/) · [Matchmaker](https://heroiclabs.com/docs/nakama/concepts/multiplayer/matchmaker/) · [C++ SDK](https://github.com/heroiclabs/nakama-cpp) · [Sessions](https://heroiclabs.com/docs/nakama/concepts/session/) · [Runtime](https://heroiclabs.com/docs/nakama/server-framework/introduction/) · [Storage](https://heroiclabs.com/docs/nakama/concepts/storage/)
+
+## Authority evidence in 1.5
+
+For combat, scope a match with isolated identities, a single command ID, remote observation, one durable server damage event, reconnect and a duplicate retry. Verify convergence for every peer. Separate headless, simulated and rendered counts for 2, 4–5 and 20 participants. Run load, controlled network impairment and clean recovery separately. The harness includes a small simulation. A provider test requires a separately approved disposable environment and direct server evidence.

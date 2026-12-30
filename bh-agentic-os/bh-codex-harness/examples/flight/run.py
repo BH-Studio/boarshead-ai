@@ -62,6 +62,18 @@ def marker(png):
     return [sum(axis)/len(points) for axis in zip(*points)] + [len(points)] if points else []
 
 
+def recheck(directory, expected, session):
+    """Recheck the retained trace and its three captures after browser cleanup."""
+    raw = (directory / "trace.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, "Flight trace changed")
+    trace = json.loads(raw)
+    require(trace["case"] == directory.name and trace["session"] == session, "Wrong flight session")
+    labels = ("start", "roll", "end")
+    require([f["label"] for f in trace["frames"]] == list(labels), "Wrong flight captures")
+    for label, frame in zip(labels, trace["frames"]):
+        require(sha(directory / (label + ".png")) == frame["sha256"], "Flight capture changed")
+
+
 def exercise(browser, out, mode, three, client):
     context = browser.new_context(viewport={"width": 400, "height": 256}, offline=True,
                                   device_scale_factor=1, service_workers="block")
@@ -151,7 +163,8 @@ def main():
                 trace = exercise(browser, directory, "clean" if case == "repeat" else case,
                                  three.decode("utf8"), client.decode("utf8"))
                 trace.update(session=summary["session"], case=case)
-                summary["gpu"] = trace["held"]["gpu"]
+                gpu = trace["held"]["gpu"]
+                require(summary.setdefault("gpu", gpu) == gpu, "Renderer changed during pilot")
                 save(directory / "trace.json", trace)
                 summary["traces"][case] = sha(directory / "trace.json")
                 failures = [name for name, ok in assertions(trace).items() if not ok]
@@ -162,6 +175,10 @@ def main():
                           [f["marker"] for f in trace["frames"]], flush=True)
         finally:
             browser.close()
+    for case, expected in summary["traces"].items():
+        recheck(out / case, expected, summary["session"])
+    require(sha(args.browser) == summary["browser_sha256"], "Browser changed during pilot")
+    summary["captures_rechecked"] = True
     summary["status"] = "PASS" if summary["cases"] == EXPECTED else "FAIL"
     save(out / "summary.json", summary)
     return int(summary["status"] != "PASS")

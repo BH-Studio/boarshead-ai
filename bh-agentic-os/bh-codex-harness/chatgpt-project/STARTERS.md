@@ -35,3 +35,7 @@ Continue on another device
 ## Prepare an economical execution plan
 
 > Review the proposed units for repeated context and avoidable handoffs. Keep each outcome independently testable. Identify the minimum safe mode and explain the risk. Estimate first-pass worker sessions, optional review and repair reserve separately. Keep limits and model settings out of the K13 JSON. Show me which checks and approvals remain mandatory.
+
+## Scope target validation in 1.5
+
+Map this milestone to the fewest decisive local checks. Identify the named builds, targets, exact cases, clock, input paths, cleanup, negative controls and budgets. Keep unavailable builds explicit. Separate fixture evidence from real service, hardware and player outcomes. Keep the current K13 format.

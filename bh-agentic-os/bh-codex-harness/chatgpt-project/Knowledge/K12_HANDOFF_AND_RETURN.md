@@ -13,7 +13,7 @@ Obtain the current game repository snapshot, .bh/project.json and .bh/modules.js
 5. Units are ordered verifiable changes. Reference earlier dependencies, approved module IDs, nonoverlapping or deliberately serialized writable paths, and test IDs. No inferred globs. Every check is assigned. Protect tools, decisions, credentials, third-party content and unrelated work. Include exact design_approval with by, source and at as a zoned ISO timestamp. Design approval never grants execution permission.
 6. Validate and import from outside the game checkout. The publisher reviews the generated diff then commits the handoff. Check repository, branch, commit, package path, project ID and revision. Transfer this locator into the next chat. Retire a bad revision by supersession, keeping history.
 
-## Test design in 1.4
+## Test design in 1.5
 
 Before freezing a plan, inspect the local `test-plan FILE` map if needed. Trace each approved criterion to a unit, measured check, prerequisites and target. Record pending human observations separately. Compare a clean control with an independently reset case at the exact boundary. A missing label prompts inspection. Only the runner and measured evidence establish behavior. Protect assertions and fixtures from implementation edits.
 
@@ -49,3 +49,7 @@ Close a long session with the confirmed locator, last approved decisions, pendin
 ## Nakama supplement
 
 For an approved Nakama milestone use K14 to add the Architecture/NakamaIntegration entry within knowledge. Preserve K13's existing fields. Put the detailed sequence, ownership and protocol in sibling pages. Reject unsupported runtime choices and withhold a full-integration claim when only partial evidence is available. For unrelated projects leave the extension absent.
+
+## Cross-target handoff
+
+Identify each build, clock, input path, target and decisive observation separately. For deterministic claims, pin the seed and tick-indexed actions. Require initial state, consumed actions, actual steps, final state and cleanup. For flight, cover focus loss, pointer reacquisition, full orientation and an asymmetric visible landmark. For engine reports, supply exact case names and qualify editor and player separately. For performance, freeze the environment, workload, warm-up, limits and comparison method. Treat missing capabilities as unverified. Apply the optional helpers in Docs/Harness/TARGETS.md only when relevant.

@@ -58,3 +58,7 @@ Use reviewed adapters to translate native tool exits. Return 0 on complete succe
 | Persistence | Current save, older supported version, corrupt input, migration failure and rollback |
 
 Use isolated environments for external integrations. No console, storefront, engine, service or device passes are bundled. Record human findings with the precise candidate and producer decision after playtesting.
+
+## Optional target checks in 1.5
+
+Use the [adapter guide](../project-template/Docs/Harness/TARGETS.md) and the [qualification matrix](../evaluations/TARGETS-1.5.md) when the criterion spans builds, multiplayer, engine reports or performance. Do not add unrelated pilots to each unit.

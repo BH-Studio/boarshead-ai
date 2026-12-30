@@ -1,5 +1,13 @@
 # Changes
 
+## 1.5.0 · Cross-target validation
+
+- Added native C++17 and WebAssembly exact replay, an independent reference, mutation testing, optional installed bindings and a separate native CPU time check.
+- Added Three.js focus, thrust release, pointer lock and orientation checks with 15 verified frames. Included these in on-demand Windows validation.
+- Added the [target API](project-template/Docs/Harness/TARGETS.md), exact engine case conversion, multiplayer and performance controls and a [fixture lab](examples/targets/README.md). Evidence uses the existing declarations and K13 1.0.0.
+- Added 29 regression cases and a fixed inventory for all 155 tests. Upgrades rehearse 1.4.1 to 1.5.0. Updated Project sources, [quick start](QUICKSTART.md), [manual](BH-Codex-Harness-Manual.pdf), [roadmap](ROADMAP.md) and [test plan](evaluations/TARGETS-1.5.md).
+- No change to per-chat execution, model routing or the deferred live token study. Production game builds and live services need independent qualification.
+
 ## 1.4.1 · Windows compatibility and release checks
 
 - Repaired a regression test that copied CRLF bytes over a normalized LF installation. Added a control proving even a newline-only edit still blocks rollback until the original bytes are restored.

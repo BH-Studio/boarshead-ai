@@ -1,4 +1,4 @@
-"""Rehearse an offline upgrade from the frozen 1.4.0 distribution in local Git history."""
+"""Rehearse an offline upgrade from the frozen 1.4.1 distribution in local Git history."""
 import io
 import json
 from pathlib import Path
@@ -8,8 +8,8 @@ import tarfile
 import tempfile
 
 DIST = Path(__file__).resolve().parents[1]
-PREVIOUS = "5d33013ee5109d0100c27abfc6d540026064e3e3:bh-agentic-os/bh-codex-harness"
-TREE = "3a64e3a5753900a8b14c216dc27c55cf7e239ba8"
+PREVIOUS = "1e1833810cc33d21d5e1a2bb7ead0da779686d73:bh-agentic-os/bh-codex-harness"
+TREE = "b19556b5f4229970d0e61a3905b860ce56615de8"
 
 
 def require(ok, why):
@@ -53,7 +53,7 @@ def rehearse(old, game):
     subprocess.run(["git", "init", "-q", "-b", "lab"], cwd=game, check=True, timeout=30)
     options = ("--target", game, "--project", "Lab", "--synthetic")
     cli = game / "Tools/BH/bh.py"
-    install(old, "1.4.0")
+    install(old, "1.4.1")
     config = game / ".bh/project.json"
     data = json.loads(config.read_bytes())
     data["protected"].append("PrivateAssets")
@@ -63,7 +63,7 @@ def rehearse(old, game):
     catalog.write_text(json.dumps(json.loads(catalog.read_bytes()), indent=4), encoding="utf8")
     (game / "user.dat").write_bytes(b"\xaf\x00\x01custom data\n")
     before = snapshot()
-    preview = install(DIST, "1.4.1")
+    preview = install(DIST, "1.5.0")
     after = snapshot()
     require(all(before[f] == after[f] for f in (".bh/project.json", ".bh/modules.json", "user.dat")),
             "User changes lost")
@@ -71,7 +71,7 @@ def rehearse(old, game):
     installer = DIST / "install.py"
     require(not json.loads(run(installer, "preview", *options))["changes"], "Non-idempotent update")
     run(installer, "rollback", "--target", game, "--confirm", preview["token"])
-    require(run(cli, "--version") == "1.4.0" and snapshot() == before, "Incomplete rollback")
+    require(run(cli, "--version") == "1.4.1" and snapshot() == before, "Incomplete rollback")
     return dict(status="PASS", changed=len(preview["changes"]), restored=len(before))
 
 
@@ -81,6 +81,6 @@ if __name__ == "__main__":
         try:
             restore_distribution(previous)
         except (FileNotFoundError, subprocess.CalledProcessError):
-            print(json.dumps(dict(status="BLOCKED", reason="Local 1.4.0 history or Git unavailable")))
+            print(json.dumps(dict(status="BLOCKED", reason="Local 1.4.1 history or Git unavailable")))
             sys.exit(2)
         print(json.dumps(rehearse(previous, Path(tmp) / "Game")))

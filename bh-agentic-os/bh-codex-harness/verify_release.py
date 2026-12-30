@@ -30,7 +30,8 @@ def verify():
     for p in files:
         raw = p.read_bytes()
         check(not p.is_symlink() and p.resolve().is_relative_to(ROOT), "unexpected link " + str(p))
-        check(p.suffix.lower() not in {".cpp", ".cc", ".cxx", ".h", ".hpp", ".exe", ".dll", ".so"},
+        check(p == ROOT / "examples/parity/sim.cpp" or
+              p.suffix.lower() not in {".cpp", ".cc", ".cxx", ".h", ".hpp", ".exe", ".dll", ".so"},
               "unexpected game or native file " + str(p))
         if p.is_relative_to(TEMPLATE):
             found[p.relative_to(TEMPLATE).as_posix()] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
@@ -63,6 +64,19 @@ def verify():
           <= set(names), "missing security exercise or test plan")
     check(len((ROOT / "chatgpt-project/INSTRUCTIONS.md").read_text(encoding="utf8")) <= 8000,
           "project instructions exceed 8000 characters")
+    required_targets = {"Docs/Harness/TARGETS.md", "Tools/BH/targets.py"}
+    labs = {"examples/parity/sim.cpp", "examples/parity/host.cjs", "examples/parity/parity.py",
+            "examples/parity/scenario.json", "examples/parity/run.py", "examples/parity/timing.py",
+            "examples/flight/client.js", "examples/flight/run.py", "examples/targets/run.py",
+            "examples/flight/README.md", "examples/parity/README.md", "examples/targets/README.md",
+            "tests/test_flight.py", "tests/test_parity.py", "tests/test_targets.py",
+            "evaluations/TARGETS-1.5.md", "evaluations/release_tests.json"}
+    check(required_targets <= set(found) and labs <= set(names), "missing target validation components")
+    check(not any(Path(n).name in {"sim.cpp", "host.cjs", "client.js", "parity.py", "timing.py"}
+                  for n in found), "target fixture in payload")
+    inventory = read("evaluations/release_tests.json")
+    check(inventory == sorted(set(inventory)) and len(inventory) == 155
+          and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
               "evaluations/WINDOWS-1.4.1.md"}
@@ -99,7 +113,7 @@ def verify():
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
     check(len(skills) == 13 and {"bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.4.1" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.5.0" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()
