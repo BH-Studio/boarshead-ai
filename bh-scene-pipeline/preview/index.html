@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="inventory-pin" content="INVENTORY_PIN">
+  <title>Docking bay · BH Scene Pipeline</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap" nonce="IMPORT_NONCE">
+    {"imports":{"three":"/three/build/three.module.js"}}
+  </script>
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 32 32" aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M16 2 30 10 16 18 2 10Z M2 16 16 24 30 16 M2 22 16 30 30 22"/>
+    </svg>
+    <strong>BH Scene Pipeline</strong>
+    <span>0.1.0</span>
+    <output id="status">Loading bundle…</output>
+  </header>
+  <section>
+    <div id="view">
+      <canvas width="1280" height="1040" aria-label="Orthographic view of the docking bay"></canvas>
+      <div id="labels"></div>
+      <small>Orthographic &nbsp; / &nbsp; 1 m grid</small>
+    </div>
+    <aside>
+      <div>
+        <h1>Docking bay</h1>
+        <div id="source"></div>
+      </div>
+      <div>
+        <h2>Scene</h2>
+        <dl id="counts"></dl>
+      </div>
+      <div>
+        <h2>Landmarks · metres</h2>
+        <dl id="markers"></dl>
+      </div>
+      <div>
+        <h2>Segment probes</h2>
+        <dl id="probes"></dl>
+      </div>
+      <div>
+        <h2>Overlays</h2>
+        <label><input type="checkbox" id="names" checked> Placement IDs</label>
+        <label><input type="checkbox" id="boxes"> Collision boxes</label>
+      </div>
+    </aside>
+  </section>
+  <footer>Inventory SHA-256 <code id="digest"></code></footer>
+</main>
+</body>
+</html>

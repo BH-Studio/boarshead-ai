@@ -1,0 +1,40 @@
+:root { color-scheme: dark; --muted:#93aabf; --line:#273744; --aqua:#66ebd7; --pink:#ff68ae }
+* { box-sizing:border-box }
+body { margin:0; background:#091119; color:#e2edf6; font:15px/1.45 system-ui,sans-serif }
+main { margin:auto; max-width:min(1320px, calc(123vh + 152px)); padding:0 3vw }
+header, footer, section { display:flex; align-items:center }
+header { height:76px; gap:12px }
+svg, output { color:var(--aqua) }
+header strong { font-size:18px; letter-spacing:-.5px }
+output { margin-left:auto; text-align:right }
+output.error { color:var(--pink) }
+aside, section { background:#101c27 }
+section { border:1px solid var(--line); align-items:stretch; border-radius:12px; overflow:hidden }
+#view { flex:1; align-self:center; position:relative; background:radial-gradient(ellipse at 50% 36%,#172c40,transparent 72%) }
+canvas { display:block; width:100% }
+small, header span, footer, h2, #source { color:var(--muted); font-size:12px }
+small { position:absolute; left:20px; bottom:14px }
+aside { width:274px; border-left:1px solid var(--line); padding:0 22px }
+aside > div { padding:15px 0 }
+aside > div + div { border-top:1px solid var(--line) }
+h1 { margin:0; font-size:25px; letter-spacing:-.8px }
+h2 { text-transform:uppercase; letter-spacing:1.4px; font-size:11px; margin:0 0 10px }
+dl, code, #labels { font:13px/1.7 ui-monospace,Consolas,monospace }
+dl { display:grid; grid-template-columns:auto 1fr; margin:0 }
+dd { margin:0; text-align:right }
+#labels span { position:absolute; transform:translate(-50%,50%); white-space:nowrap; letter-spacing:.2px; text-shadow:0 0 5px #08121e }
+#labels .hidden { display:none }
+.spawn { color:var(--pink) }
+.dock { color:var(--aqua) }
+label { display:flex; gap:8px; align-items:center; font-size:14px; cursor:pointer; padding:3px 0 }
+input { accent-color:var(--aqua); margin:0; width:16px; height:16px }
+footer { padding:16px 0; gap:12px; flex-wrap:wrap }
+code { overflow-wrap:anywhere; font-size:12px }
+@media(max-width:850px) {
+  section { display:block }
+  aside { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); width:auto; gap:14px; border:none }
+  #labels { font-size:10px }
+  header span { display:none }
+  small { font-size:10px; left:8px; bottom:6px }
+  output { font-size:12px }
+}
