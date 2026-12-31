@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.1.1 · December 31, 2026
+
+- Add three scoped skills, [screen and component briefs](project-template/Docs/Harness/UI-SPEC.md), input ownership and a UI handoff using existing K13 pages. Refresh the Project instructions and K01, K08, K09 and K12.
+- Add [UI evidence](project-template/Docs/Harness/UI.md), the [Vesper exercise](examples/ui/README.md), a verified local axe-core 4.14.1 scanner for browser setups and expanded Windows qualification.
+- Run [the UI checks](evaluations/UI-1.6.1.1.md) on demand. No new model route, server, production dependency or game runtime. Review changes to bound files before rebinding.
+
 ## 1.6.1 · Engine-free patterns and browser gameplay
 
 - Expanded the [pattern guide](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) with Factory, Type Object, Flyweight, Strategy, Decorator, Adapter, MVP and Double Buffer. Added SOLID review questions and tests for lifetime, substitution and display independence. Updated K08, K09 and K12.

@@ -113,3 +113,9 @@ Use existing K13 criteria, checks and knowledge pages. For each gameplay rule, s
 - **Presentation independence.** Where relevant, repeat an action with a hidden effect, no HUD and a HUD attached after the result. The committed outcome must agree. A late view shows current values without duplicating transient feedback. Keep readability and feel for human playtesting.
 
 Keep approved expectations separate from implementation. Use an authorized disposable copy to prove a check detects the wrong behavior. Leave unapproved execution or missing runner choices with the producer.
+
+## UI acceptance
+
+Require a table of approved input, expected state, displayed text, independent visual measurement and next focus. Compare a correct bar paired with intentionally stale text against a consistent control. Check bounds and overlap, hidden and disabled actions, labels, keyboard traversal and return, controller paths, saved changes after reload and input leakage during overlays. A dialog must not send a flight action. Test every approved layout boundary and report actual devices separately from emulation.
+
+Name surfaces behind the HUD that could mask the warning. Check readability, non-color cues, motion comfort and recognition under time pressure with players. Inspect automated accessibility violations and unresolved rules separately. A clean DOM scan cannot prove canvas content, hardware behavior or human comprehension.

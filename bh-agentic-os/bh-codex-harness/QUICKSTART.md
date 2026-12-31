@@ -1,4 +1,4 @@
-# Quick start · BH Codex Harness 1.6.1
+# Quick start · BH Codex Harness 1.6.1.1
 
 **Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
 
@@ -18,7 +18,8 @@ For development on Windows x64, start here once per PC. Open a regular PowerShel
 
 ~~~powershell
 Set-Location .\bh-agentic-os\bh-codex-harness
-.\Install-BH-HarnessTools.ps1 -Install
+$report = Join-Path $env:TEMP ("bh-tools-" + [guid]::NewGuid() + ".json")
+.\Install-BH-HarnessTools.ps1 -Install -ReportPath $report
 if ($LASTEXITCODE) { throw 'Review the reported blockers before continuing.' }
 ~~~
 
@@ -27,6 +28,8 @@ if ($LASTEXITCODE) { throw 'Review the reported blockers before continuing.' }
 Setup inventories the workstation, installs missing tools, then checks the result. It reuses compatible newer versions and Visual Studio components. It can add missing C++ components to an existing Visual Studio. It accepts WinGet agreements and downloads missing lab dependencies. If a newer dependency conflicts with an exact pin, setup preserves it and reports the conflict. Read the [coverage, options and recovery steps](workstation/README.md) before changing an existing setup.
 
 **PASS** means the requested checks passed. **HOLD** means inspect the private JSON report, resolve the listed issues and rerun. For manual game setup, use `-Install -SkipCodex`. For automation, save the reported native `codex.exe` path for `--codex` in [step 3](#3-install-or-upgrade-one-game). This step leaves the game untouched and makes no live model or multiplayer calls. Continue with step 1 from the same harness folder. On other platforms, begin at step 1.
+
+Browser setup also verifies or provisions the local axe-core 4.14.1 scanner. Keep `$report` for [the UI exercise](#try-the-ui-exercise). For a UI-only rehearsal without a signed-in CLI use `-SkipCodex`. A full scan requires the approved file. See [workstation setup](workstation/README.md) for reuse and conflict handling.
 
 ## 1. Check the release
 
@@ -50,7 +53,7 @@ Resolve failures before installation. Check skips against the [verification reco
 2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
 3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
 
-**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.1. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
 
 ## 3. Install or upgrade one game
 
@@ -103,7 +106,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.6.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.6.1.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -298,6 +301,8 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Upgrading from 1.0 through 1.6.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
+**New in 1.6.1.1** — Update the ChatGPT Project instructions and replace K01, K08, K09 and K12. Keep all 14 knowledge files and K13 version 1.0.0. Preview and apply the upgrade from step 3. Review any edited managed files before retrying, then rebind changed tool inputs. The new skills load on demand. Existing game checks retain their meaning.
+
 **New in 1.6.1** — For an existing 1.6.0 ChatGPT Project refresh K08, K09 and K12. The same K13 format applies. Preview the new overlay before applying it. Review any active bindings and renew changed pins before approving a new plan. Use [prompts 28 and 29](PROMPTS.md#verify-gameplay-and-design) and [manual pages 81–84](BH-Codex-Harness-Manual.pdf). The [fleet and browser exercises](#try-the-fleet-and-browser-exercises) stay optional.
 
 **From 1.6.0** — Use [prompts 26 and 27](PROMPTS.md#choose-and-test-a-pattern) to select a design and check its failure modes. Try the [C++ and replay exercises](#try-the-16-engineering-checks) from the distribution. See [manual pages 78–80](BH-Codex-Harness-Manual.pdf) and the [validation plan](evaluations/ENGINEERING-1.6.md). Existing milestones keep their approved checks. Adding a required check needs a reviewed plan.
@@ -310,7 +315,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.1.
 
 ## Windows release qualification
 
@@ -320,7 +325,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 python -B readiness.py
 ~~~
 
-To run Windows validation, including the 225-test suite and all three browser pilots, use the following single command. The browser option allows downloads of pinned packages and Chromium into temporary storage. The game fixture runs offline. No live Nakama server is required.
+To run Windows validation, including the 250-test suite and all four browser pilots, use the following single command. The browser option allows downloads of pinned packages, Chromium and axe-core into temporary storage. The game fixture runs offline. No live Nakama server is required.
 
 ~~~powershell
 python -B validate_windows.py --with-browser
@@ -331,6 +336,24 @@ The command prints the private evidence directory. Read `validation.md` and `sum
 ## Optional validation
 
 Choose an exercise only when it answers a specific question. An existing verified relay needs no repeat for an ordinary milestone.
+
+### Try the UI exercise
+
+Open [Vesper](examples/ui/index.html) locally in a browser to try the HUD. Press H to take damage. The gauge and number must agree. Escape opens the flight menu. Change HUD scale and high contrast, return to flight, then reload and check the saved preferences. Use the [pilot instructions](examples/ui/README.md) for details.
+
+For the automated demonstration, start in the distribution with the report from step 0. In a new terminal set `$report` to its printed JSON path. Use the reported paths only after reviewing them.
+
+~~~powershell
+$tools = (Get-Content -Raw -LiteralPath $report | ConvertFrom-Json).Tools
+$out = Join-Path $env:TEMP ("bh-ui-" + [guid]::NewGuid())
+& $tools.BrowserPython -B examples/ui/run.py --browser $tools.Chromium --axe $tools.Axe --out $out
+if ($LASTEXITCODE) { throw 'Inspect the UI evidence' }
+Get-Content -Raw -LiteralPath (Join-Path $out 'summary.json')
+~~~
+
+Expect `PASS`, 90 verified PNGs, `axe_checked` true and exactly the [six deliberate faults](evaluations/UI-1.6.1.1.md). Inspect any incomplete scan items manually. Simulated pad commands exercise the menu logic. Test a physical device separately.
+
+For a real game use [prompts 30–32](PROMPTS.md#design-and-test-ui), the [screen brief](project-template/Docs/Harness/UI-SPEC.md) and the [UI adapter](project-template/Docs/Harness/UI.md). Approve the displayed text, state, visual and human checks separately. See [manual pages 85–90](BH-Codex-Harness-Manual.pdf).
 
 ### Try the fleet and browser exercises
 

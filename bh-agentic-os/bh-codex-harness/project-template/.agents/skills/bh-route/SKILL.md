@@ -12,3 +12,5 @@ Read the game instructions, status, milestone and current unit. Separate investi
 Route Nakama work by responsibility using Docs/Harness/NAKAMA.md. Load bh-nakama-client for client and host wiring, bh-nakama-server for authority or runtime work, and bh-nakama-verify for evidence. For a missing design profile request a producer decision. Leave unrelated work unchanged.
 
 For a gameplay decision involving ownership, timing, input, replay, reuse or performance, route to [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md). Keep unrelated work on its existing route.
+
+Route approved interfaces to [bh-game-ui](../bh-game-ui/SKILL.md), input ownership to [bh-input-systems](../bh-input-systems/SKILL.md) and measured UI checks to [bh-ui-verify](../bh-ui-verify/SKILL.md). Use the approved scope even when directory names are generic.

@@ -5,6 +5,7 @@ Set-StrictMode -Version Latest
 . "$PSScriptRoot\Tools.ps1"
 . "$PSScriptRoot\VisualStudio.ps1"
 . "$PSScriptRoot\Labs.ps1"
+. "$PSScriptRoot\Axe.ps1"
 . "$PSScriptRoot\Codex.ps1"
 $original = $env:Path
 $BrowserBasePython = $null
@@ -102,6 +103,40 @@ try {
     $codexPrefix = $temp
     Resolve-BHCodex $true
     Confirm (!$attempts.Count -and $results['Codex CLI preflight'] -eq 'BLOCKED') 'A CLI shim blocks a duplicate npm install'
+    & {
+        # Local synthetic file pin and mocked installer, scoped to this block.
+        $lab = Join-Path $temp '1.6.1.1'
+        $prior = Join-Path $temp '1.6.1\ui\axe-core'
+        $later = Join-Path $temp '1.6.1.2\ui\axe-core'
+        $source = Join-Path $temp 'sample.js'
+        Set-Content -LiteralPath $source -Value 'fixture'
+        $axeHash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+        function Install-BHAxe($Destination) {
+            $attempts.Add('axe-core')
+            $null = New-Item -ItemType Directory -Path $Destination -Force
+            Copy-Item -LiteralPath $source -Destination "$Destination\axe.min.js"
+        }
+        $held = $false
+        try { Resolve-BHAxe $lab @() '' $false } catch { $held = $_.Exception.Message -like 'Missing axe-core*' }
+        Confirm ($held -and !$attempts.Count) 'Missing axe-core never downloads during inventory'
+        $null = New-Item -ItemType Directory -Path $later -Force
+        Set-Content -LiteralPath "$later\package.json" -Value '{"name":"axe-core","version":"99.0.0"}'
+        $held = $false
+        try { Resolve-BHAxe $lab @($later) '' $true } catch { $held = $_.Exception.Message -match 'preserved' }
+        Confirm ($held -and !$attempts.Count) 'Preserve newer axe-core and block a duplicate'
+        $null = New-Item -ItemType Directory -Path $prior -Force
+        Copy-Item -LiteralPath $source -Destination "$prior\axe.min.js"
+        $places = @(Get-BHAxePackages $lab $temp '' '')
+        $selected = Resolve-BHAxe $lab @($later,$prior) '' $true
+        Confirm ($prior -in $places -and $later -in $places -and $selected -eq (Join-Path $prior 'axe.min.js') -and !$attempts.Count) 'Reuse previous release and detect four-part caches'
+        Set-Content -LiteralPath "$prior\axe.min.js" -Value 'changed'
+        $held = $false
+        try { Resolve-BHAxe $lab @() "$prior\axe.min.js" $true } catch { $held = $_.Exception.Message -match 'verified' }
+        Confirm ($held -and !$attempts.Count) 'Reject modified explicit scanner even when provisioning'
+        $first = Resolve-BHAxe $lab @() '' $true
+        $second = Resolve-BHAxe $lab @() '' $true
+        Confirm ($attempts.Count -eq 1 -and $first -eq $second) 'Provision missing scanner once and reuse it'
+    }
     Write-Host "$($checks.Count) workstation regression checks passed."
 } finally {
     $env:Path = $original

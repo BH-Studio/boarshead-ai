@@ -163,7 +163,7 @@ class Harness(unittest.TestCase):
         for path in roles:
             self.assertEqual(tomllib.loads(path.read_text())["name"], path.stem)
         skills = list(self.root.glob(".agents/skills/*/SKILL.md"))
-        self.assertEqual(len(skills), 14)
+        self.assertEqual(len(skills), 17)
         for path in skills:
             self.assertIn("name: " + path.parent.name, path.read_text(encoding="utf8"))
 

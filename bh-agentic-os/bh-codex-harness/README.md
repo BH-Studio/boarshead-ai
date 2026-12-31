@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.1 · SOLID, engine-free patterns and Three.js gameplay automation**
+**Version 1.6.1.1 · Game UI, input and accessibility verification**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -21,7 +21,11 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.1
+## What's new in 1.6.1.1
+
+Use [prompts 30–32](PROMPTS.md#design-and-test-ui) to design a [screen](project-template/Docs/Harness/UI-SPEC.md), assign input ownership and challenge UI evidence. [Run the flight HUD](QUICKSTART.md#try-the-ui-exercise) to see how the new checks distinguish stale text from a correct simulation. The Windows installer reuses compatible tools and can provision the pinned scanner. Read [manual pages 85–90](BH-Codex-Harness-Manual.pdf), [UI-0 through UI-6](evaluations/UI-1.6.1.1.md) and [verification results](review/VERIFICATION.md).
+
+## Released in 1.6.1
 
 - **Choose an engine-free design.** The [pattern skill](project-template/.agents/skills/bh-game-programming-patterns/SKILL.md) and [five SOLID review questions](project-template/.agents/skills/bh-game-programming-patterns/references/CPP.md) now cover creation, shared definitions, interchangeable algorithms, modifiers, adapters, snapshots and HUD ownership. Try [prompts 28 and 29](PROMPTS.md#verify-gameplay-and-design).
 - **Exercise two C++ targeting strategies.** The [fleet lab](examples/fleet/README.md) tests independent ship state and hit resolution with no HUD, a visible tracer, a hidden tracer and a late display. Eight separate faulty builds must give the predicted results.
@@ -83,7 +87,7 @@ The [compatibility code](codex_install.py) stays in the studio distribution. Nor
 - Set optional token and invocation limits. Check `usage` for a current plan or `usage --history` for local history. These reports cover harness-launched Codex sessions. Check your account separately for remaining subscription capacity.
 - Keep routine work small with a [short worker brief](project-template/Docs/Harness/WORKER.md). The [operator guide](project-template/Docs/Harness/OPERATIONS.md) covers the full cycle. The [usage guide](project-template/Docs/Harness/USAGE.md) explains metering, review costs and how to finish work after a limit is reached.
 
-The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. For 1.6.1, refresh the ChatGPT Project instructions, K08, K09 and K12. Include K14 for multiplayer. The K13 format stays at 1.0.0.
+The installer preserves existing project and module seeds and local bindings on upgrade. Finish or archive active work before installing. Bind the selected CLI after upgrading and reopen Codex. For 1.6.1.1, refresh the ChatGPT Project instructions, K01, K08, K09 and K12. Include K14 for multiplayer. The K13 format stays at 1.0.0.
 
 ## Nakama multiplayer
 
@@ -108,7 +112,7 @@ A game starts with engine-free C++ as its implementation direction. The platform
 | --- | --- |
 | [PROMPTS.md](PROMPTS.md) | Copyable ChatGPT and Codex prompts with examples, decision points and recovery steps |
 | [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
-| [project-template](project-template/AGENTS.md) | Game overlay, 14 local skills, 10 role definitions, CLI and operating guide |
+| [project-template](project-template/AGENTS.md) | Game overlay, 17 local skills, 10 role definitions, CLI and operating guide |
 | [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
 | [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
 | [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |

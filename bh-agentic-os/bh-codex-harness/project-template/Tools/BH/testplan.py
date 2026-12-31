@@ -4,7 +4,7 @@ import re
 
 from common import digest
 from efficiency import select
-from rules import cpp_scope, task
+from rules import interface_scope, cpp_scope, task
 
 # Hints are derived solely from explicit tick references, never hidden fixture outcomes.
 TICK = re.compile(r"\btick[\s:=_-]*(\d{1,9})\b|\b(\d{1,9})[ -]ticks?\b", re.I)
@@ -32,6 +32,13 @@ def build(m):
     if any(len(u["modules"]) > 1 for u in m["units"]):
         focus.append("Exercise the receiving module with a changed upstream result and an unchanged control.")
 
+    ui, inputs = interface_scope(m["units"])
+    if ui:
+        focus.append("Compare named UI text, bar pixels and committed state. Check focus return, clipping, "
+                     "scale and non-color cues. See Docs/Harness/UI.md.")
+    if ui or inputs:
+        focus.append("Who consumes a held action when a menu opens, closes or loses focus? "
+                     "Separate simulated navigation from physical input evidence.")
     if cpp_scope(m["units"]):
         focus.append("C++ scope: apply relevant SOLID questions to state ownership, lifetimes and resets. Which approved build, diagnostics "
                      "and regression case would catch the failure? See Docs/Harness/CPP.md.")

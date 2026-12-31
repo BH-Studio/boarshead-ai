@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -16,6 +16,7 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Playtest, decide and continue | [18–22 · Return](#return-to-chatgpt) | ChatGPT and producer |
 | Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
 | Choose a pattern and challenge the evidence | [26–27 · Engineering](#choose-and-test-a-pattern) | ChatGPT, then read-only Codex |
+| Design, implement and review an interface | [30–32 · UI](#design-and-test-ui) | ChatGPT, Codex and reviewer |
 | Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
 **Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
@@ -376,7 +377,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.1 distribution and the separate
+Check this BH Codex Harness v1.6.1.1 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview for [project ID]
@@ -463,4 +464,49 @@ the match. Distinguish stale or incomplete evidence from a measured
 gameplay failure. Report the smallest reproduction, the likely owner
 and what still needs human playtesting. Do not run a live service,
 edit files or advance the plan.
+~~~
+
+## Design and test UI
+
+### 30 · Specify one screen in ChatGPT
+
+Use before system approval. Bring the existing style guide, devices, layout constraints and a scene if available.
+
+~~~text
+Use Uma UI to design [screen] for [player decision and scenario].
+Draft a Design/Interface screen brief and an Architecture/InterfaceAdapter
+page. Specify states, theme roles, exact displayed examples, focus path,
+input owner, shortcuts, cancellation, error recovery and persistence.
+Account for [viewports, language, motion and devices]. Include a value
+that changes while the screen is open. Separate player judgment from
+state, text and visual tests. Flag decisions and wait for my approval.
+~~~
+
+### 31 · Implement one approved screen in Codex
+
+Use only for an authorized manual unit. Automated units use the normal coordinator.
+
+~~~text
+Implement [unit] within the approved paths using bh-game-ui.
+Consult bh-input-systems for focus, shortcuts and device changes.
+Read the approved interface contract, reuse existing components
+and trace the authoritative value to the rendered text and gauge.
+Check initial, changed and restored states and background input.
+Stop on design conflicts. Leave bindings and approved checks intact.
+Report changed paths, evidence, unsupported devices and limitations.
+~~~
+
+### 32 · Challenge the interface evidence
+
+Use in read-only Codex review before playtesting.
+
+~~~text
+Use bh-ui-verify on [candidate, criterion IDs and evidence].
+Compare visible text, graphic, committed state and focus at the same
+checkpoint. Check that opening a modal suppresses fire without stopping
+online updates and that closing it restores the intended control.
+Review layout bounds, alternate cues, persisted settings, scan results
+and the exact detected faults. Distinguish simulation, hardware and
+player observations. Identify a wrong result that could still pass.
+Do not edit, publish, run services or make acceptance decisions.
 ~~~

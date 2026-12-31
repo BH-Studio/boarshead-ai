@@ -147,3 +147,9 @@ Pair each material choice with the failure it addresses and a K09 check. Resolve
 - **Hosts.** An Adapter converts host input to intent. The simulation owns decisions. A presenter can translate committed snapshots for a view. Define who can see each value and how a late view catches up. For double buffering, state when readers release a slot and how a slow reader affects publication.
 
 Apply SOLID to the affected boundaries. Identify independent reasons to change, a real extension case, guarantees shared by substitutes, the smallest contract each consumer needs and the direction of dependencies. Keep title decisions in the game and host dependencies outside portable rules.
+
+## Optional interface and input boundary
+
+Keep action mapping in the host. Route normalized actions through one active input owner. Define what happens on held controls, dialog entry, blur, device loss and closing input. A modal can suppress local fire while an authoritative match continues. Describe mapping conflicts, reset and persistence. For a supported pad define directional neighbors and back behavior.
+
+Portable game rules publish committed values. Define the units, rounding, sequence and entity identity for the adapter. A replacement view seeds from the current snapshot before subsequent changes, removes old subscriptions and ignores stale events. Separate durable status from transient feedback. Browser controls can use native HTML over Three.js while spatial markers follow projected coordinates. Keep DOM, client storage and engine types out of the portable simulation.

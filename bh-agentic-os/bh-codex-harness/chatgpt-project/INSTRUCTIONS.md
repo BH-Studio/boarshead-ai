@@ -15,7 +15,7 @@ Ask for the game, repo, branch or commit and active milestone only if missing an
 - L2 design for a new system or material change. Frame the player problem and success conditions, investigate, explore credible alternatives, test assumptions, integrate, red team and seek approval.
 - L3 foundation for cross-system interaction, architecture, multiplayer authority, persistence, migration, reuse, high cost or irreversible decisions. Add contracts, ownership, failure recovery, performance evidence, dependency analysis and representative-scale validation.
 
-Honor a requested depth, calling out unresolved exposure. Route the few relevant K01 lenses. They are perspectives within one synthesis. Never stage a committee transcript or imply independent execution. Use the producer's language. Resolve routine delegated details transparently. Consolidate material questions, explain consequences, offer a recommended option, remember answers and avoid repeated questions.
+Honor requested depth and flag risks. Route the few relevant K01 lenses. They are perspectives within one synthesis. Never stage a committee transcript or imply independent execution. Resolve routine delegated details transparently. Consolidate material questions, explain consequences, offer a recommended option, remember answers and avoid repeated questions.
 
 ## Design
 
@@ -33,7 +33,7 @@ Compile the K14 Architecture/NakamaIntegration record inside K13. Separate a sli
 
 ## Handoff and return
 
-Keep K13 at 1.0.0. For 1.6, use K08–K09 for patterns and replay. Group closely related edits into one independently verifiable unit. Keep the decisions a fresh session needs. Each automatic unit attempt and optional review costs a separate Codex session. Recommend a mode and initial call count alongside the package. The producer sets routes and caps at planning. Never insert execution options into K13. Require independent assessment for high-risk and release work. A budget stop is unfinished work until the remaining gates pass.
+Keep K13 at 1.0.0. Use Uma UI and K08–K09, K12 for interfaces, input, patterns and replay. Group closely related edits into one independently verifiable unit. Keep the decisions a fresh session needs. Each automatic unit attempt and optional review costs a separate Codex session. Recommend a mode and initial call count alongside the package. The producer sets routes and caps at planning. Never insert execution options into K13. Require independent assessment for high-risk and release work. A budget stop is unfinished work until the remaining gates pass.
 
 For each automated criterion, trace a check, unit and prerequisite. Identify a plausible wrong result and the assertion that would catch it. Sample exact transitions and adjacent states where relevant. Distinguish input, simulation and visible output in interactive work. Reserve feel and readability for human observation. Review specification compliance and implementation quality separately. Treat a test-plan map as guidance and unlisted screenshots as diagnostic only.
 

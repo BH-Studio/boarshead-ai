@@ -19,9 +19,9 @@ import readiness
 
 DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
-VERSION = "1.6.1"
+VERSION = "1.6.1.1"
 BASELINE = 113
-RELEASE_TESTS = 225
+RELEASE_TESTS = 250
 
 
 def save(path, obj):
@@ -154,7 +154,46 @@ def combat_valid(data, binary_sha):
             and set(data.get("traces", {})) == set(expected))
 
 
-def browser(out, provision, binary):
+AXE_SHA256 = "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c"
+
+
+def ui_valid(data, binary_sha):
+    from examples.ui import run as pilot
+    audits = data.get("audits", {})
+    for name in ("clean", "repeat", "portrait", "wide"):
+        records = audits.get(name, {})
+        if set(records) != {"start", "menu", "preferences"} or any(
+                item.get("violations") != [] or not isinstance(item.get("incomplete"), list)
+                for item in records.values()):
+            return False
+    return (data.get("status") == "PASS" and data.get("cases") == pilot.EXPECTED
+            and data.get("captures_rechecked") is True and data.get("model_calls") == 0
+            and data.get("captures") == len(pilot.EXPECTED) * len(pilot.checkpoints(True))
+            and data.get("browser_sha256") == binary_sha and data.get("packages") == pilot.PACKAGES
+            and data.get("client_sha256") == pilot.fixture_hash()
+            and data.get("driver_sha256") == sha(DIST / "project-template/Tools/BH/ui_check.py")
+            and data.get("axe_checked") is True and data.get("axe_sha256") == AXE_SHA256
+            and set(data.get("traces", {})) == set(pilot.EXPECTED))
+
+
+def temporary_axe(directory):
+    # Only --with-browser opts in to downloads. Read one file from the archive.
+    import io
+    import tarfile
+    import urllib.request
+    url = "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz"
+    with urllib.request.urlopen(url, timeout=45) as response:
+        content = response.read(2_000_001)
+    if hashlib.sha256(content).hexdigest() != "e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745":
+        raise ValueError("Unexpected axe-core package")
+    with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as archive:
+        script = archive.extractfile("package/axe.min.js").read(2_000_000)
+    target = directory / "axe.min.js"
+    target.write_bytes(script)
+    return target
+
+
+def browser(out, provision, binary, axe=None):
     if not provision and not binary:
         return dict(status="BLOCKED", reason="Browser pilot omitted")
     with tempfile.TemporaryDirectory(prefix="bh-web-") as directory:
@@ -177,6 +216,13 @@ def browser(out, provision, binary):
                       "with sync_playwright() as driver:\n    driver.request.new_context().dispose()\n    print(driver.chromium.executable_path)")
             binary = Path(subprocess.check_output([py, "-I", "-X", "utf8", "-c", script],
                           stderr=subprocess.DEVNULL, env=env, timeout=30).decode("utf8").strip())
+            if axe is None:
+                try:
+                    axe = temporary_axe(temp)
+                except (OSError, ValueError):
+                    return dict(status="BLOCKED", reason="Pinned axe-core package unavailable or changed")
+        if not axe or not axe.is_file() or sha(axe) != AXE_SHA256:
+            return dict(status="BLOCKED", reason="Supply --axe with the pinned axe-core 4.14.1 script")
         check = out / "browser-readiness.json"
         rc = command([py, "-B", DIST / "readiness.py", "--json", "--browser", binary], check, env=env)
         caps = json.loads(check.read_bytes())["checks"]
@@ -211,7 +257,16 @@ def browser(out, provision, binary):
         battle = json.loads((combat / "summary.json").read_bytes())
         if not combat_valid(battle, info["browser_sha256"]):
             return dict(status="FAIL", reason="Incomplete combat controls")
-        return dict(status="PASS", flight=result["cases"], version=trace["browser"], packages=info["packages"],
+        ui = out / "ui"
+        code = command([py, "-B", DIST / "examples/ui/run.py", "--browser", binary,
+                        "--axe", axe.resolve(), "--out", ui], out / "ui.log", env=env, timeout=480)
+        if code:
+            return dict(status="BLOCKED" if code == 2 else "FAIL", reason="UI controls did not complete")
+        interface = json.loads((ui / "summary.json").read_bytes())
+        if not ui_valid(interface, info["browser_sha256"]):
+            return dict(status="FAIL", reason="Incomplete UI or accessibility controls")
+        return dict(status="PASS", ui=interface["cases"], ui_captures=interface["captures"], ui_audits=interface["audits"],
+                    axe_sha256=AXE_SHA256, flight=result["cases"], version=trace["browser"], packages=info["packages"],
                     combat=battle["cases"], combat_captures=battle["captures"],
                     digest=info["browser_sha256"], matrix=info["matrix"]["checks"],
                     closure=info["closure"]["phase"], captures_rechecked=True)
@@ -229,11 +284,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--with-browser", action="store_true", help="Download pinned packages and Chromium in scratch")
     mode.add_argument("--browser", type=Path, help="Existing trusted local browser with dependencies already installed")
+    parser.add_argument("--axe", type=Path, help="Pinned local axe-core 4.14.1 script for the UI suite")
     parser.add_argument("--out", type=Path, help="New private folder outside the repository")
     args = parser.parse_args()
     if sys.platform != "win32" or sys.version_info < (3, 12) or not __debug__:
         parser.error("BLOCKED. Run with native Windows Python 3.12+ and assertions enabled.")
-    out = (args.out or Path.home() / "Documents/Codex" / ("BH141-Win-" + uuid.uuid4().hex[:10])).resolve()
+    out = (args.out or Path.home() / "Documents/Codex" / ("BH1611-Win-" + uuid.uuid4().hex[:10])).resolve()
     repo = DIST.parents[1] if DIST.parent.name == "bh-agentic-os" else DIST
     if out.exists() or out.is_relative_to(repo):
         parser.error("Choose a new private evidence directory outside the checkout.")
@@ -281,12 +337,12 @@ def main():
     stage("suite", lambda: regression(out))
     for name in ("windows_controls", "upgrade_check"):
         stage(name, lambda: supplemental(name, out))
-    stage("browser", lambda: browser(out, args.with_browser, args.browser))
+    stage("browser", lambda: browser(out, args.with_browser, args.browser, args.axe))
     stage("source", lambda: dict(status="PASS" if initial and initial["clean"] and initial == identity()
                                   else "BLOCKED", initial=initial))
     verdict = disposition(phases)
     save(out / "summary.json", dict(version=VERSION, phases=phases, verdict=verdict))
-    lines = ["# BH Harness 1.6.1 Windows validation", "", "**" + verdict + "**", "",
+    lines = ["# BH Harness 1.6.1.1 Windows validation", "", "**" + verdict + "**", "",
              "| Phase | Result | Seconds |", "| --- | --- | --- |"]
     lines.extend(f"| {key} | {row['status']} | {row['seconds']} |" for key, row in phases.items())
     lines += ["", "See summary.json for counts, test-results.csv for test IDs and suite.log for details.",

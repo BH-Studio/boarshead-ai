@@ -6,6 +6,8 @@ Review the BH workstation. Add -Install to supply missing development tools.
 Run this from a trusted Windows checkout. Windows PowerShell can bootstrap
 PowerShell 7. The main checks run in a fresh process to contain PATH and
 developer shell changes. See workstation/README.md for options and exit codes.
+Browser setup includes the pinned offline axe-core UI scanner. Use -AxePath
+to select a local copy or -SkipBrowser to omit the browser lab.
 .EXAMPLE
 .\Install-BH-HarnessTools.ps1 -Install
 #>
@@ -21,6 +23,7 @@ param(
     [string]$HarnessRoot = $PSScriptRoot,
     [string]$PythonPath,
     [string]$BrowserBasePython,
+    [string]$AxePath,
     [string]$CodexPath,
     [string]$LlvmBin,
     [string]$ReportPath
@@ -34,6 +37,7 @@ if (($Install -or $RelayTools) -and $PSHOME -match 'OpenAI\.CodexPrimaryRuntime'
     throw 'Use a separate Windows terminal outside the embedded Codex runtime.'
 }
 if ($SkipBrowser -and $ValidateWindows) { throw 'Windows qualification requires the browser lab.' }
+if ($SkipBrowser -and $AxePath) { throw 'Choose -SkipBrowser or -AxePath.' }
 if ($SkipCodex -and $CodexPath) { throw 'Choose -SkipCodex or -CodexPath.' }
 if ($ReportPath -and (Test-Path -LiteralPath $ReportPath)) { throw 'Choose an unused report filename.' }
 

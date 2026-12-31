@@ -1,14 +1,29 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.6.1](CHANGELOG.md) · Updated December 30, 2026**
+**Current release · [1.6.1.1](CHANGELOG.md) · Updated December 31, 2026**
+
+## Delivered · 1.6.1.1 game UI and interaction
+
+| Stage | Delivered | Proof |
+| --- | --- | --- |
+| UI-0 | [Reference review](research/GAME-UI.md) and the missed stale label case | Independent state, text and visual expectations |
+| UI-1 | Uma UI, ownership, accessibility and acceptance guidance in K01, K08, K09 and K12 | Existing K13 Design and Architecture pages |
+| UI-2 | Three on-demand skills for UI, input and verification | Unit-scoped prompts and whole-candidate review |
+| UI-3 | [Screen and component contract](project-template/Docs/Harness/UI-SPEC.md) | Define theme roles, focus, return path and supported layouts |
+| UI-4 | [Playwright UI checks](project-template/Docs/Harness/UI.md) and optional local axe-core | Verify named controls, input, layout, state and captured evidence |
+| UI-5 | [Vesper flight exercise](examples/ui/README.md) | Desktop, portrait and ultrawide layouts with synthetic controller navigation |
+| UI-6 | [Release checks](evaluations/UI-1.6.1.1.md), [results](review/VERIFICATION.md) and [workstation setup](workstation/README.md) | Six deliberate failures, regression suite, provisioning, upgrade and rollback |
+
+**Next game trial.** Use a real client for one HUD and a settings overlay. Compare the authoritative value, visible number and graphical fill after a hit. With the overlay open, confirm the server keeps updating and local controls stop issuing flight commands. Inspect the first frame after reconnect and the player's ability to recognize critical damage in a bright scene. Include keyboard, physical controller, touch and assistive technology evidence only for tested targets. Keep style and widgets game-owned. Consider a shared BHF-UI module after two independent uses demonstrate common requirements.
+
 
 ## Now · First game trial and 1.6.2 authoritative multiplayer
 
-Use the [1.6.1 controls](evaluations/GAMEPLAY-1.6.1.md) on an approved game build. Keep live services, the headless server and client builds independently identified. Follow the 1.6.2 sequence below for the first two-client trial.
+Pair the [1.6.1.1 UI checks](evaluations/UI-1.6.1.1.md) with the [1.6.1 controls](evaluations/GAMEPLAY-1.6.1.md) on an approved game build. Keep live services, the headless server and client builds independently identified. Follow the 1.6.2 sequence below for the first two-client trial.
 
 ## In parallel · Scene authoring and export
 
-The proposed 1.6.1.1 feasibility work moves to [BH Scene Pipeline v0.1.0](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-scene-pipeline/ROADMAP.md). It has its own release schedule. Unreal Editor owns world layout and Blender prepares individual assets. The pipeline will export visual files, placement data, gameplay markers and collision for the game to consume. This work can proceed alongside 1.6.2.
+Scene feasibility work lives in [BH Scene Pipeline v0.1.0](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-scene-pipeline/ROADMAP.md). It has its own release schedule. Unreal Editor owns world layout and Blender prepares individual assets. The pipeline will export visual files, placement data, gameplay markers and collision for the game to consume. This work can proceed alongside 1.6.2.
 
 The game chooses an approved scene revision. Its adapter verifies the exact build and scene inventory it opens, then supplies measured observations through the existing [evidence contract](project-template/Docs/Harness/EVIDENCE.md). Keep editor dependencies and asset conversion outside harness installation, startup and game verification. Follow the [ownership rules](architecture/BOUNDARIES.md) before sharing an adapter.
 
@@ -42,6 +57,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | --- | --- | --- |
 | 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 · Released | Engine-free patterns, SOLID and Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
+| 1.6.1.1 · Released | Game interface design, input ownership and UI evidence | Catch a stale numeric HUD even when simulation is correct. Verify focus, labels, overlap, persistence and gameplay isolation. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
 | 1.6.4 | Performance and scale | Set frame time, server tick and memory budgets on named hardware. Exercise 4–5 player squads, then 20-player simulations. Report rendered and simulated clients separately. Prove the check detects a deliberate budget violation. |

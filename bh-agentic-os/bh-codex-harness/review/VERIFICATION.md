@@ -1,5 +1,37 @@
 # Release assurance
 
+## 1.6.1.1 · Game UI, interaction and accessibility
+
+**December 31, 2026 · GO for the harness. Game acceptance remains open.** The [Windows run](https://github.com/BH-Studio/boarshead-ai/actions/runs/53010600823) qualified [candidate 1e10e9d5](https://github.com/BH-Studio/boarshead-ai/commit/1e10e9d5a58a1cc1dd477e0f625b9e89df9699a1), harness tree `8eac2fd4c5ffe02c84aeb1ba8a4ec8cc3e1954e7`. Documentation was finalized after that run. The qualification workflow stays on the validation branch. Follow the [UI-0 through UI-6 test plan](../evaluations/UI-1.6.1.1.md) to repeat the checks.
+
+### What the pilot detected
+
+The [Vesper pilot](../examples/ui/README.md) measured the visible hull percentage and simulation state independently. After a hit the clean version reported 90% and a hull of 90. In the stale variant only the label stayed at 100%. All six deliberate defects produced the following exact results on Linux and Windows.
+
+| Fault | Failed observations |
+| --- | --- |
+| Incorrect hull label | `impact.text` |
+| Overlapping buttons | `menu.spacing` |
+| Missing accessible name | `menu.restart` and `menu.spacing`. The second control could no longer be resolved. |
+| Focus returned to the wrong control | `resume.focus` |
+| A keypress in Settings fired a pulse | `preferences.shots` |
+| Reload lost both preferences | `reload.contrast` and `reload.scale` |
+
+### Measurements
+
+| Scope | Result |
+| --- | --- |
+| UI-0 to UI-3 · Design and handoff | Reviewed the [references](../research/GAME-UI.md) and [screen brief](../project-template/Docs/Harness/UI-SPEC.md) against the flight, menu, settings and return states. The instructions fit the 8,000 character limit. All 14 sources remain in the Project and K13 stays at 1.0.0. Tests covered scoped writer hints, reviewer visibility and unchanged plan authority. |
+| UI-4 · Automation | 15 driver tests covered malformed plans, targets, field types, geometry, state drift, scanner integrity, changed captures and publication after shutdown. Five pilot tests and five routing and qualification tests complete the 25 additions to the [inventory](../evaluations/release_tests.json). |
+| UI-5 · Browser | Playwright 1.62.0 and Pillow 13.0.0 with Chromium 143.0.7499.0 on Linux and 151.0.7922.34 on Windows. Each run passed 31 observations in each of four clean cases at 960 × 540 twice, 390 × 844 and 1260 × 540. All ten cases had nine checkpoints. After shutdown the pilot verified all 90 PNGs and trace digests per run. The Windows flight and Three.js combat pilots also passed their expected matrices, including 63 combat frames. |
+| UI-5 · Accessibility and devices | The pinned axe-core 4.14.1 script returned zero violations and zero incomplete rules across 12 scans per full run covering HUD, menu and settings. A separate Linux run without axe passed 28 observations per clean case with `axe_checked=false`. An additional Chromium touch emulation at 390 × 844 passed nine assertions across fire, damage, settings, return and restart. Controller inputs used simulated intents. |
+| UI-6 · Regressions | **250 passed, zero skipped** on local Linux with Python 3.12.16 and PowerShell 7.4.19 in 104.275 s. The same **250 passed, zero skipped** on hosted Windows Server 2025 with Python 3.12.10, PowerShell 7.6.11 and Git 2.56.1 in 183.969 s. Release checks covered 223 distribution files and 76 install payload files. |
+| UI-6 · Workstation | All 19 Windows setup regression checks passed, including preservation of newer conflicting dependencies. Windows PowerShell ran inventory first. Two `-Install -SkipCodex -SkipSmokeTests` runs provisioned the lab and ran Vesper between installs. The first requested axe-core. The second requested no products and reused all paths with the scanner timestamp unchanged. The runner already had the base development tools. Fresh Visual Studio installation and Codex authentication were outside this run. |
+| UI-6 · Upgrade and cleanup | Upgraded a disposable 1.6.1 installation from `022493aa` with 19 changes and restored all 71 originals byte for byte. Symlink, junction and hard-link prerequisites passed. Job closure and timeout left zero owned survivors and preserved the unrelated control. Handles stayed at 143 across 20 cycles. |
+| UI-6 · Documentation | Checked the [manual](../BH-Codex-Harness-Manual.pdf) for 90 pages, 110 outline entries, 433 internal links and 99 repository links. Reviewed the illustrated walkthrough on pages 85–90 and verified the local Markdown links. |
+
+**Scope.** This exercise used an offline synthetic interface and hosted Windows. It made zero live model calls and contacted no game service. It leaves the token study deferred. A real game still needs its own build and adapter, player feedback on visibility and comprehension, physical input and assistive technology checks, and network and hardware timing measurements where applicable. No workstation-specific acceptance is implied.
+
 ## 1.6.1 · Engine-free C++ patterns, SOLID and Three.js gameplay automation
 
 **December 30, 2026 · GO for the harness. The first game trial remains open.** The [hosted run](https://github.com/BH-Studio/boarshead-ai/actions/runs/52820167667) tested [candidate 39078b3e](https://github.com/BH-Studio/boarshead-ai/commit/39078b3ea87c8a3b835d37d6e1902d7eebc321bc), harness tree `271c0ccc21fc26ce5691b70de8b5d1b68626aa44`. Only this record changed in the harness after qualification. The temporary validation workflow stays outside the release. See [G1–G7](../evaluations/GAMEPLAY-1.6.1.md) for the reproduction plan.

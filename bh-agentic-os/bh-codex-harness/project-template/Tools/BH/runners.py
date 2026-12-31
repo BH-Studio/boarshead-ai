@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from nakama_contract import selected as nakama_selected
 from efficiency import select
-from rules import cpp_scope
+from rules import interface_scope, cpp_scope
 from common import (BH, ROOT, RUN, VERSION, Stop, contract, digest, head, now,
                     parse, read, relative, require, safe, save, sha)
 
@@ -270,7 +270,15 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
         "release": " Check all affected targets, migration, rollback, build identity and residual release risks."
     }[policy["mode"]]
     unit_id = unit.get("id") if isinstance(unit, dict) else unit
-    if cpp_scope(u for u in m["units"] if role == "verdict" or u["id"] == unit_id):
+    scope = [u for u in m["units"] if role == "verdict" or u["id"] == unit_id]
+    ui, inputs = interface_scope(scope)
+    if ui:
+        mission += (" Use bh-ui-verify to challenge labels, focus, layout and input isolation against the approved UI."
+                    if role == "verdict" else
+                    " Use bh-game-ui for approved screens. Check rendered text separately from state and graphics.")
+    if inputs:
+        mission += " Use bh-input-systems for action ownership, device changes and held input."
+    if cpp_scope(scope):
         mission += (" Consult bh-game-programming-patterns and its C++ reference. Apply relevant SOLID questions. Trace ownership and reset. "
                     "Justify new abstractions with a concrete failure or measurement.")
     if nakama_selected(m):

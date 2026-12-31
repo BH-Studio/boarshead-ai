@@ -131,6 +131,11 @@ Fitts/Hick; information hierarchy; UX flows; accessibility/WCAG principles; visu
 - What confirms action and consequence?
 - Where will cognitive overload occur?
 - Which states need non-color-only cues?
+
+## Deliver a screen brief when an interface is in scope
+Start with one player decision under realistic pressure. Describe what must be seen immediately, what can wait, and what must remain unobstructed. Give a screen flow with entry action, focused control, transitions, cancel path and focus after exit. Include applicable loading, empty, error, disabled, reconnect and expired states. Identify any local pause versus continued online play.
+
+Specify components by name, variants, exact displayed examples, action, accessible role and name, source of truth and lifecycle. Define theme roles for type, spacing, surface, focus, warnings, motion and sound. Pair color with another cue. Include alternate control paths, safe margins, smallest display, ultrawide layout, large text, long translations and bright scenes where applicable. Choose measurable checks and one player comprehension question. Hand the choices to K08, K09 and K12. Surface unresolved decisions for the producer.
 - Can errors and recovery be understood without hidden rules?
 
 # Aiden Audio — Audio Designer
