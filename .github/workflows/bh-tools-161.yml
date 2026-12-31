@@ -1,0 +1,76 @@
+name: BH workstation prerequisite checks
+on:
+  push:
+    branches: ['validation/bh-1.6.1-workstation']
+permissions: {}
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact public distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git init -q .
+          git config core.longpaths true
+          git config core.autocrlf true
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin $env:GITHUB_SHA
+          git checkout --detach -q FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+      - name: Parse and check distribution
+        shell: pwsh
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in (Get-Item .\Install-BH-HarnessTools.ps1,.\workstation\*.ps1)) {
+            $e=$null
+            $null=[Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$null,[ref]$e)
+            if ($e) { $e | Format-List; throw $f.Name }
+          }
+          python -B verify_release.py
+          if ($LASTEXITCODE) { throw 'Distribution verification' }
+          if (Test-Path workstation\Test-Workstation.ps1) { & .\workstation\Test-Workstation.ps1 }
+      - name: Review in Windows PowerShell
+        shell: pwsh
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          $f = "$env:RUNNER_TEMP\inventory review.json"
+          powershell.exe -NoProfile -File .\Install-BH-HarnessTools.ps1 -SkipCodex -ReportPath $f
+          if ($LASTEXITCODE -notin 0,2) { throw 'Exit status' }
+          $r = Get-Content -Raw $f | ConvertFrom-Json
+          if ($r.RequestedProducts.Count -or $r.Install -or !$r.Tools.Python -or !$r.Tools.Git -or ($r.Checks | Where-Object Status -eq 'FAIL')) { throw 'Inventory failed' }
+          if (!$r.Tools.LLVM -or !$r.Tools.VisualStudio -or !$r.Tools.CMake -or !$r.Tools.Node -or !$r.Tools.Ninja) { throw 'Do not provision on missing VS, CMake, Ninja or Node.' }
+          git status --short
+          exit 0
+      - name: Provision missing labs and test C++ controls
+        shell: pwsh
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          $f = "$env:RUNNER_TEMP\after.json"
+          pwsh -NoProfile -File .\Install-BH-HarnessTools.ps1 -Install -SkipCodex -ReportPath $f
+          if ($LASTEXITCODE -notin 0,2) { throw 'Invalid provision result' }
+          $r=Get-Content -Raw $f | ConvertFrom-Json
+          if (!$r.Ready -or $r.RequestedProducts.Count) { $r.Blockers; throw 'Expected complete lab with no new system package.' }
+          if (git status --porcelain) { throw 'Repository touched' }
+          exit 0
+      - name: Re-run with the same workstation
+        shell: pwsh
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          $f = "$env:RUNNER_TEMP\again.json"
+          $before=Get-Content -Raw "$env:RUNNER_TEMP\after.json" | ConvertFrom-Json
+          $files=@($before.Tools.BrowserPython,$before.Tools.RelayPython,$before.Tools.Chromium)
+          $ts=@(Get-Item -LiteralPath $files | ForEach-Object LastWriteTimeUtc)
+          pwsh -NoProfile -File .\Install-BH-HarnessTools.ps1 -Install -SkipCodex -SkipSmokeTests -ReportPath $f
+          if ($LASTEXITCODE) { throw 'Repeat failed' }
+          $r=Get-Content -Raw $f | ConvertFrom-Json
+          if (!$r.Ready -or $r.RequestedProducts.Count -or (Compare-Object $ts @(Get-Item -LiteralPath $files | ForEach-Object LastWriteTimeUtc))) { throw 'Unexpected changes' }
+          if (($r.Tools | ConvertTo-Json) -ne ($before.Tools | ConvertTo-Json)) { throw 'Different paths chosen' }
+          if (git status --porcelain) { throw 'Repository touched' }
+          'Repeated setup reused the same tools.'
