@@ -13,6 +13,7 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 | What you have | Next action | Manual pages |
 | --- | --- | --- |
 | An idea | [Set up one ChatGPT Project](QUICKSTART.md#2-prepare-the-design-project) and paste [prompt 01](PROMPTS.md#design-the-game). Decide what the player should experience. | 10–11, 15–21 |
+| A Windows development PC | [Check and install workstation tools](QUICKSTART.md#0-prepare-a-windows-workstation) once before setting up a game. | [Workstation guide](workstation/README.md) |
 | A design you want to try | [Install into the game](QUICKSTART.md#3-install-or-upgrade-one-game), [identify a real test](QUICKSTART.md#establish-a-real-check) and [draft the first milestone](PROMPTS.md#prepare-a-milestone). | 7–9, 23–24, 57 |
 | An approved milestone | [Compile and publish the package](PROMPTS.md#hand-off-to-codex). Review the exact plan and budget before you authorize work. | 22–26, 49–53 |
 | An authorized plan | [Implement and verify](PROMPTS.md#implement-and-verify) in the game checkout. Preserve progress if a check stops. | 27–31, 37–40 |

@@ -12,6 +12,22 @@
 
 Use the [prompt library](PROMPTS.md) for what to say. Run the PowerShell examples in a trusted terminal. Replace sample IDs and paths, check the result of each command and stop on errors. The game needs its own Git repository. Keep the studio distribution outside it.
 
+## 0. Prepare a Windows workstation
+
+For development on Windows x64, start here once per PC. Open a regular PowerShell terminal as your normal user at the root of a trusted, full `boarshead-ai` checkout. Keep the [tools script](Install-BH-HarnessTools.ps1) with its [workstation folder](workstation/README.md) and the repository's sibling benchmark fixtures.
+
+~~~powershell
+Set-Location .\bh-agentic-os\bh-codex-harness
+.\Install-BH-HarnessTools.ps1 -Install
+if ($LASTEXITCODE) { throw 'Review the reported blockers before continuing.' }
+~~~
+
+**To preview first**, run `.\Install-BH-HarnessTools.ps1` without switches from that harness folder. Windows PowerShell 5.1 can start setup. With `-Install`, WinGet can supply a missing PowerShell 7 before the full review. Use a separate terminal outside Codex, approve expected installer prompts, and reopen the terminal and editors after new tools are installed.
+
+Setup inventories the workstation, installs missing tools, then checks the result. It reuses compatible newer versions and Visual Studio components. It can add missing C++ components to an existing Visual Studio. It accepts WinGet agreements and downloads missing lab dependencies. If a newer dependency conflicts with an exact pin, setup preserves it and reports the conflict. Read the [coverage, options and recovery steps](workstation/README.md) before changing an existing setup.
+
+**PASS** means the requested checks passed. **HOLD** means inspect the private JSON report, resolve the listed issues and rerun. For manual game setup, use `-Install -SkipCodex`. For automation, save the reported native `codex.exe` path for `--codex` in [step 3](#3-install-or-upgrade-one-game). This step leaves the game untouched and makes no live model or multiplayer calls. Continue with step 1 from the same harness folder. On other platforms, begin at step 1.
+
 ## 1. Check the release
 
 Before installation, open PowerShell 7 in `bh-agentic-os/bh-codex-harness`. Use Python 3.12+ with assertions enabled and Git. The test suite creates disposable repositories next to this folder. If this release is already verified, continue to setup. The [Windows validator](#windows-release-qualification), [LAN checks](#optional-nakama-check-on-a-development-lan) and [target pilots](#try-the-15-controls-before-installing) are separate exercises. Skip them for a routine first milestone.
@@ -42,7 +58,7 @@ For a new game, start with a game repository containing a first commit such as a
 
 In the distribution root, replace the example path, stable project ID and target. Repeat `--platform` for more targets. Use `--synthetic` only in a disposable rehearsal. For an upgrade, preserve the project ID and synthetic setting, finish or archive active work and read the [upgrade notes](#upgrade-notes).
 
-**Compatibility checks run during installation and upgrade only.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
+**Codex compatibility is checked during workstation review and game installation or upgrade.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
 
 | Installation choice | Behavior |
 | --- | --- |
