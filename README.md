@@ -24,6 +24,10 @@ Human judgment remains central. Creative direction, scope, approvals, and final 
 
 ## What’s included
 
+### [BH Game Systems Research](./bh-game-systems-research/)
+
+A pre-design research Project for comparing marketplace assets, existing game systems and player experiences. Review and refine a feature specification before handing it to the game's BH Codex Harness Project. Start with the [setup guide](./bh-game-systems-research/README.md).
+
 ### [BH Codex Harness](./bh-agentic-os/bh-codex-harness/)
 
 Design a game in ChatGPT, hand an approved milestone to Codex and review the playable result. Start with the [quick start](./bh-agentic-os/bh-codex-harness/QUICKSTART.md) and copy an example from the [prompt library](./bh-agentic-os/bh-codex-harness/PROMPTS.md).
