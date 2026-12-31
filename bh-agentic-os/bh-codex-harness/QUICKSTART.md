@@ -301,7 +301,9 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 ## Upgrade notes
 
-**Upgrading from 1.0 through 1.6.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.6.1.1?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+
+**Direct upgrade from 1.6.1.** Use the original managed checkout. Preview the current distribution directly, then apply the reviewed changes in step 3. Include K01 along with the 1.6.1.2 Project updates below. A fresh clone normally lacks the private `.bh/install/managed.json` receipt. If the installer flags a collision, use the original managed checkout or review an explicit migration. Keep existing edits and avoid inventing a receipt.
 
 **New in 1.6.1.2** — Refresh the Project instructions, K08, K09 and K12. Preview and apply the upgrade to each participating checkout separately. Existing project and module records are preserved. Keep K13 at 1.0.0. Back up any private exchange records before changing worktrees. Read [the handoff guide](project-template/Docs/Harness/COORDINATION.md).
 

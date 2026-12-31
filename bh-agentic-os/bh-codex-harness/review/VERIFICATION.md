@@ -1,5 +1,22 @@
 # Release assurance
 
+## 1.6.1.2 · Multi-repository coordination
+
+**December 31, 2026.** The [Windows qualification](https://github.com/BH-Studio/boarshead-ai/actions/runs/53016118140) used [candidate daed2800](https://github.com/BH-Studio/boarshead-ai/commit/daed28002c1c1b65fe24437a3969f8487b71e098), harness tree `638332d1058373a8585be203ec0d6bc1bb5999ef`. The validation workflow stays on its own branch. Only the roadmap, upgrade notes and this report were finalized afterwards. Follow [MR-0 through MR-6](../evaluations/COORDINATION-1.6.1.2.md) to repeat the checks.
+
+| Scope | Result |
+| --- | --- |
+| Registry and ownership | 12 registry tests covered schema, identities, paths, dependency direction, cycles, combined search, reverse impact and version drift. Checks ran on supplied snapshots without contacting remote repositories. |
+| Transfer | 13 rejection tests challenged wrong destinations, role and origin mismatch, unexpected fixture mode, duplicate and oversized input, collision, missing dependencies, invalid promotion, stale replies and modified histories. Rejected transfers preserved both local queues. |
+| Integration | 11 coordination and routing tests covered delivery, decline, rejection, evidence scope, pins and prompts. The [offline rehearsal](../examples/coordination/README.md) installed two Git repositories, verified the exact delivered revision after a later faulty commit and returned an identical receipt digest on both sides. |
+| Linux | Python 3.12.16 and Git 2.56.1 ran 286 tests. **281 passed, 5 PowerShell checks skipped**. All 36 new tests passed. |
+| Windows | **286 passed, zero skipped** on hosted Windows Server 2025 with Python 3.12.10, PowerShell 7.6.11 and Git 2.56.1. Regression took 354.687 seconds. Process cleanup, junction checks, browser controls and the 19-change upgrade with 77 restored files all passed. The validator checked 301 evidence files and returned GO. |
+| Workstation | All 19 setup controls passed on the hosted runner. Two installation passes with Codex and smoke tests disabled reused compatible tools and the local scanner. The UI pilot between passes detected all six deliberate faults. |
+| Upgrade | On Linux, moving from 1.6.1.1 changed 19 files. The second application had zero changes. Rollback restored all 77 original files, including the customized configuration, catalog and binary user file. A separate direct upgrade of a managed 1.6.1 fixture with native and web targets changed 28 files and restored its original 70 files on rollback. |
+| Distribution | 236 files, 81 install payload files, 18 skills, 10 roles, 14 Project sources and unchanged K13 version 1.0.0. The [manual](../BH-Codex-Harness-Manual.pdf) has 95 pages, 116 bookmarks and 558 links. Pages 91–95 cover the two-repository exchange. |
+
+**Scope.** The exchange is supervised. The CLI checks declared results, committed files and a precise consumer pin. It cannot establish who approved a packet, which dependency a real build resolved or whether an asserted test actually ran. Review underlying evidence and approvals separately. No live agent dispatch, GitHub issue synchronization, customer deployment or game acceptance was exercised.
+
 ## 1.6.1.1 · Game UI, interaction and accessibility
 
 **December 31, 2026 · GO for the harness. Game acceptance remains open.** The [Windows run](https://github.com/BH-Studio/boarshead-ai/actions/runs/53010600823) qualified [candidate 1e10e9d5](https://github.com/BH-Studio/boarshead-ai/commit/1e10e9d5a58a1cc1dd477e0f625b9e89df9699a1), harness tree `8eac2fd4c5ffe02c84aeb1ba8a4ec8cc3e1954e7`. Documentation was finalized after that run. The qualification workflow stays on the validation branch. Follow the [UI-0 through UI-6 test plan](../evaluations/UI-1.6.1.1.md) to repeat the checks.
