@@ -56,11 +56,17 @@ function Get-BHProducts {
         Get-ItemProperty -Path "$key\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
             Where-Object { $_.PSObject.Properties['DisplayName'] } | Select-Object DisplayName,InstallLocation
     }
-    # A Store alias by itself can be a download stub. Count only registered runtimes.
+    # An ordinary python.exe Store alias can be a download stub. If Windows
+    # cannot distinguish it from a runtime, require manual selection.
     $appx = Run-Capture "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" @(
         '-NoProfile','-NonInteractive','-Command',
-        'Get-AppxPackage -Name PythonSoftwareFoundation.Python.3* | ForEach-Object { $_.InstallLocation }')
-    if (!$appx.Code -and $appx.Text) {
+        'Get-AppxPackage -Name PythonSoftwareFoundation.Python.3* -ErrorAction Stop | ForEach-Object { $_.InstallLocation }')
+    if ($appx.Code) {
+        if (Get-Command python.exe -CommandType Application -All -ErrorAction SilentlyContinue |
+            Where-Object { $_.Source -match '\\Microsoft\\WindowsApps\\python\.exe$' }) {
+            [pscustomobject]@{DisplayName='Python Store runtime (unresolved alias)';InstallLocation=$null}
+        }
+    } elseif ($appx.Text) {
         foreach ($folder in ($appx.Text -split '\r?\n')) {
             [pscustomobject]@{DisplayName='Python Store runtime';InstallLocation=$folder}
         }
@@ -173,7 +179,8 @@ function Find-BHTool([hashtable]$Spec) {
     }
     if ($Spec['Explicit']) { $paths = @($Spec.Explicit) }
     $files = @(foreach ($p in $paths) {
-        if (!$p -or $p -match '\\Microsoft\\WindowsApps\\[^\\]+\.exe$|OpenAI\.CodexPrimaryRuntime') { continue }
+        if (!$p -or $p -match 'OpenAI\.CodexPrimaryRuntime') { continue }
+        if ($Spec.Name -eq 'Python' -and $p -match '\\Microsoft\\WindowsApps\\[^\\]+\.exe$') { continue }
         if (Test-Path -LiteralPath $p -PathType Leaf) { (Resolve-Path -LiteralPath $p).Path }
     })
     $good = @(foreach ($p in ($files | Select-Object -Unique)) {

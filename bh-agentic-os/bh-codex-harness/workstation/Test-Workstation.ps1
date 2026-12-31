@@ -24,7 +24,9 @@ function Install-WinGet($Id,$Override) {
 }
 function Run-Checked { throw 'Unexpected package manager call' }
 function Run-Capture($Tool,$Arguments) {
-    if ($Tool -like '*broken.exe' -or $Tool -like '*wasm-ld.exe') { return [pscustomobject]@{Code=1;Text=''} }
+    if ($Tool -like '*broken.exe' -or $Tool -like '*wasm-ld.exe' -or $Tool -like '*powershell.exe') {
+        return [pscustomobject]@{Code=1;Text=''}
+    }
     if ($Tool -like '*python*.exe') {
         $v = if ($Tool -like '*python315.exe') { '3.15.1' } else { '3.12.9' }
         return [pscustomobject]@{Code=0;Text=(@{exe=$Tool;version=$v} | ConvertTo-Json -Compress)}
@@ -44,6 +46,18 @@ try {
     $spec.Explicit = "$temp\nonexistent.exe"
     $null = Resolve-BHTool $spec $true $true
     Confirm ($results.Python -eq 'BLOCKED') 'Invalid explicit path blocks fallback'
+    $aliasFolder = Join-Path $temp 'Microsoft\WindowsApps'
+    $null = New-Item -ItemType Directory -Path $aliasFolder -Force
+    $null = New-Item -ItemType File -Path "$aliasFolder\python.exe"
+    $env:Path = "$aliasFolder;$env:Path"
+    $products = @(Get-BHProducts | Where-Object { $_.DisplayName -like '*unresolved alias*' })
+    $spec.Remove('Explicit')
+    $spec.Known = @("$aliasFolder\python.exe")
+    $spec.Product = '^Python Store runtime'
+    $state = Find-BHTool $spec
+    Confirm ($state.Present -and !$state.Candidates.Count) 'Unresolved Windows Store alias blocks an additional Python'
+    $products = @()
+    $env:Path = $original
     $spec = @{Name='Fixture';File='bh-absent.exe';Product='^Fixture';Id='Fixture.Missing';Known=@("$temp\broken.exe","$temp\working.exe")}
     $candidate = Resolve-BHTool $spec $true $true
     Confirm ($candidate.Exe -eq "$temp\working.exe") 'Probe alternatives after a broken first candidate'
