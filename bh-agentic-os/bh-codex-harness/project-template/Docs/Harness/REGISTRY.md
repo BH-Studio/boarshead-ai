@@ -68,3 +68,26 @@ Use a regular UTF-8 JSON file up to 1 MiB. Supply exactly the fields shown. Dupl
 For each framework module, use layer `framework` for a foundation and `module` for an optional reusable capability. List up to 64 module IDs in `depends`. Foundations can depend only on other foundations. Modules can depend on either shared layer. Dependencies must resolve without cycles. Register 1 to 64 unique capability labels and up to 64 declared targets per module. Keep labels and target names printable and trimmed, at most 128 characters each. Each capability has one owner across the snapshot. Declared targets still require verification on actual builds.
 
 Use three decimal version components, each up to nine digits without leading zeros, and a full 40-character lowercase hexadecimal Git commit. Branch names, tags, abbreviated commits and all-zero IDs fail validation. Treat a changed commit at the same version as a discrepancy to investigate. Confirm approval, migration and rollback before adopting a change.
+
+## Planned modules in 1.1.0
+
+Use `"version": "1.1.0"` and add a required top-level `planned` array. All other fields retain their 1.0.0 meaning. A 1.0.0 snapshot has no such field. Use 1.6.1.3 or newer on both sides for the new format. Each planned row has exactly the five fields below. This fictional row could accompany the earlier Orbit example.
+
+~~~json
+{"id":"Clock","owner":"BHF-Orbit","path":"Time/Clock","layer":"module","capabilities":["integer tick"]}
+~~~
+
+Up to 512 plans may reserve names, locations and search labels. IDs and capabilities are unique across both collections. Roots may not overlap within an owner. A plan has no API, target, dependency, version or commit. It cannot be pinned, used in a dependency graph or queried for impact. Inspect `source` in search and classify results. A `planned` result has `available: false`. Start a scoped [creation request](COORDINATION.md#requests-for-planned-work) if needed. The ability to find a registered implementation is separate from target qualification or adoption.
+
+## Review an owner and compare snapshots
+
+~~~powershell
+$master = Read-Host 'Approved foundation snapshot path'
+$mirror = Read-Host 'Owner snapshot path'
+python -B Tools/BH/bh.py registry compare $master $mirror
+python -B Tools/BH/bh.py registry owner $master BHF-Orbit
+~~~
+
+Supply one or more mirror files after the master. Each file must validate. Comparison uses the same canonical JSON digest as the handoff. Whitespace and object key order can differ. Array order matters. A mismatch stops the command. Compare against the latest reviewed foundation revision and reconcile differences before opening a new exchange. For an open request always use the original snapshot. Owner output separates registered modules from plans. Both commands read only the named files.
+
+Use `Registry/BH-Framework-Registry.json` in the foundation repository as the studio master. Publish matching copies at that path in the participating framework repositories. Review changes once in the master, copy the approved file in each owner checkout, then compare again. Keep the actual catalog, repository names and consumer pins private. The installed `.bh/modules.json` remains a separate local file.

@@ -41,8 +41,9 @@ def _label(value):
 
 def validate(data):
     """Verify the current versions and the graph. Older consumer pins remain visible."""
-    _fields(data, "version repositories modules pins", "registry")
-    require(data["version"] == "1.0.0", "unknown registry version")
+    modern = isinstance(data, dict) and data.get("version") == "1.1.0"
+    _fields(data, "version repositories modules pins" + (" planned" if modern else ""), "registry")
+    require(modern or data["version"] == "1.0.0", "unknown registry version")
     repos = _rows(data, "repositories", 256, 1)
     for repo in repos:
         _fields(repo, "id role repository", "repository")
@@ -76,6 +77,24 @@ def validate(data):
     shared = index(modules)
     graph({key: dict(m, roots=["Studio/" + m["owner"] + "/" + m["path"]])
            for key, m in shared.items()})
+
+    if modern:
+        plans = _rows(data, "planned", 512)
+        for plan in plans:
+            _fields(plan, "id owner path layer capabilities", "planned module")
+            check_id(plan["id"])
+            owner = check_id(plan["owner"])
+            require(owner in by_id and by_id[owner]["role"] == "framework", "expected framework owner")
+            require(plan["layer"] in ("framework", "module"), "unsupported planned layer")
+            root = relative(plan["path"])
+            require(not any(intersect(root, r) for r in RESERVED), "reserved planned root")
+            for cap in _rows(plan, "capabilities", 64, 1):
+                _label(cap)
+        # Plans participate in ownership checks only. The earlier graph excludes
+        # them so a real dependency or a game pin cannot resolve to a plan.
+        combined = index(modules + plans)
+        graph({key: dict(m, depends=[], roots=["Studio/" + m["owner"] + "/" + m["path"]])
+               for key, m in combined.items()})
 
     seen = set()
     for pin in _rows(data, "pins", 4096):
@@ -115,19 +134,24 @@ def search(data, query, local):
     graph(index(local))
     repositories = index(data["repositories"])
     candidates = []
-    for source, modules in (("local", local), ("registry", data["modules"])):
+    for source, modules in (("local", local), ("registry", data["modules"]), ("planned", data.get("planned", []))):
         for m in modules:
             score, cap = max((_score(needle, label), label) for label in m["capabilities"])
-            row = dict(source=source, id=m["id"], layer=m["layer"], version=m["version"],
+            row = dict(source=source, id=m["id"], layer=m["layer"],
                        capability=cap, matched_on="capability")
             by_name = _score(needle, m["id"])
             if by_name > score:
                 row["matched_on"], score = "id", by_name
             if score < 0.55:
                 continue
-            if source == "registry":
+            if source != "planned":
+                row["version"] = m["version"]
+            if source == "planned":
                 row.update(owner=m["owner"], repository=repositories[m["owner"]]["repository"],
-                           api=m["api"], commit=m["commit"], targets=m["targets"])
+                           path=m["path"], action="request creation", available=False)
+            elif source == "registry":
+                row.update(owner=m["owner"], repository=repositories[m["owner"]]["repository"],
+                           path=m["path"], api=m["api"], commit=m["commit"], targets=m["targets"])
             else:
                 row.update(public_contract=m["public_contract"])
             row.update(match="exact" if score == 1 else "approximate", score=round(score, 4))
@@ -139,6 +163,7 @@ def search(data, query, local):
 def impact(data, module_id):
     """Conservatively include games using any module downstream in today's graph."""
     modules = index(data["modules"])
+    require(module_id not in index(data.get("planned", [])), "planned module has no published impact")
     require(check_id(module_id) in modules, "unknown module for impact")
     affected = {module_id}
     while True:

@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.1.3 · December 31, 2026
+
+- Add planned ownership to private registry format 1.1.0. Keep legacy 1.0.0 snapshots and the K13, project and FMR formats unchanged.
+- Add read-only `registry owner` and `registry compare`. Show planned search results separately and reject premature pins, unresolved dependencies, collisions and misrouted requests.
+- Add seven tests, bringing the release inventory to 293. Refresh the installer, ChatGPT guidance, operator manual and [upgrade notes](QUICKSTART.md#upgrade-notes).
+
 ## 1.6.1.2 · December 31, 2026
 
 - Add the [registry](project-template/Docs/Harness/REGISTRY.md), discovery across catalogs, reverse impact, drift and reviewable snapshot proposals.

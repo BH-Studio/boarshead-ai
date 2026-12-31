@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.1.2 · Multi-repository coordination**
+**Version 1.6.1.3 · Framework discovery and routing**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -21,7 +21,11 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.1.2
+## What's new in 1.6.1.3
+
+[Find the owner of a capability](QUICKSTART.md#coordinate-framework-work) before proposing a module. Search results distinguish planned work from code with a pinned revision. Inspect one owner's catalog or compare two private copies before exchanging a request. See [registry formats](project-template/Docs/Harness/REGISTRY.md), [prompt 36](PROMPTS.md#route-planned-work) and manual pages 96–97. Existing 1.0.0 registries remain readable.
+
+## Released in 1.6.1.2
 
 [Coordinate a framework change](QUICKSTART.md#coordinate-framework-work) in two checkouts. Search the [shared registry](project-template/Docs/Harness/REGISTRY.md), route a [Framework Module Request](project-template/Docs/Harness/COORDINATION.md) to its owner and verify the exact dependency in the game. The [offline rehearsal](examples/coordination/README.md) introduces a faulty later revision to test the consumer pin. Start with [prompts 33–35](PROMPTS.md#coordinate-a-framework-change) or manual pages 91–95. See [release checks](evaluations/COORDINATION-1.6.1.2.md).
 

@@ -1,4 +1,4 @@
-# Optional browser pilot · BH 1.6.1.2
+# Optional browser pilot · BH 1.6.1.3
 
 Exercise **input → WebAssembly state → rendered pixels** in Chromium. The fixture runs two synthetic K13 plans in separate temporary Git repositories. It never opens an existing game, contacts Codex, calls a model or grants acceptance. Normal harness installation and tests work without the browser dependencies.
 

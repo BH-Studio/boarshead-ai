@@ -25,7 +25,7 @@ if ($SkipBrowser -and $AxePath) { throw 'Choose -SkipBrowser or -AxePath.' }
 if ($SkipCodex -and $CodexPath) { throw 'Choose -SkipCodex or -CodexPath, not both.' }
 if (($Install -or $RelayTools) -and $PSHOME -match 'OpenAI\.CodexPrimaryRuntime') { throw 'Run provisioning from normal installed PowerShell 7 outside the Codex app sandbox.' }
 if ($ReportPath -and (Test-Path -LiteralPath $ReportPath)) { throw 'Report path already exists; select a new filename before proceeding.' }
-$version='1.6.1.2'
+$version='1.6.1.3'
 $root=$null
 if (Test-Path -LiteralPath $HarnessRoot -PathType Container) {
     foreach ($candidate in @($HarnessRoot,(Join-Path $HarnessRoot 'bh-agentic-os\bh-codex-harness'),(Join-Path $HarnessRoot 'bh-codex-harness'))) {

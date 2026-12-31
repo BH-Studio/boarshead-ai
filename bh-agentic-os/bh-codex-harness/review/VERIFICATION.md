@@ -1,5 +1,19 @@
 # Release assurance
 
+## 1.6.1.3 · Framework registry and planned work
+
+**December 31, 2026** — The release check passed on Linux with Python 3.12.16 and Git 2.56.1. The distribution contains 237 files and 81 managed payload files. The release inventory has 293 tests.
+
+| Check | Observed result |
+| --- | --- |
+| Regression suite | 288 passed and five PowerShell tests skipped on the first run. All five passed separately with PowerShell 7.4.19, covering all 293 cases across both runs. The relay uses a loopback fixture. |
+| [New coverage](../tests/test_planned.py) | Seven tests passed, including rejected phantom pins, ownership collisions, divergent copies and a planned creation through provider delivery and snapshot proposal. |
+| Installed CLI | Compared six mirrors against a private master and checked owner summaries, exact capability discovery and impact. The catalog and its pins stay outside this distribution. |
+| Upgrade | A disposable rehearsal with the previous 1.6.1.2 distribution changed 12 managed files. Repeat preview returned no changes. Rollback restored 82 files byte for byte. The Windows rehearsal still uses the frozen 1.6.1.1 baseline. |
+| Documentation | Checked relative links and inspected the updated contents, cover and two new operator pages. |
+
+**Still open.** Native Windows validation of this revision, live game adoption, service and platform checks remain separate. Earlier release evidence applies only to its recorded revisions. Run the [Windows procedure](../evaluations/WINDOWS-1.4.1.md) before claiming Windows qualification.
+
 ## 1.6.1.2 · Multi-repository coordination
 
 **December 31, 2026.** The [Windows qualification](https://github.com/BH-Studio/boarshead-ai/actions/runs/53016118140) used [candidate daed2800](https://github.com/BH-Studio/boarshead-ai/commit/daed28002c1c1b65fe24437a3969f8487b71e098), harness tree `638332d1058373a8585be203ec0d6bc1bb5999ef`. The validation workflow stays on its own branch. Only the roadmap, upgrade notes and this report were finalized afterwards. Follow [MR-0 through MR-6](../evaluations/COORDINATION-1.6.1.2.md) to repeat the checks.

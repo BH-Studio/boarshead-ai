@@ -14,7 +14,7 @@ FORMAT = "1.0.0"
 
 
 def commands(sub):
-    for name, actions in (("registry", ("check", "search", "impact")),
+    for name, actions in (("registry", ("check", "search", "impact", "compare", "owner")),
                           ("fmr", ("request", "receive", "list", "show", "evidence", "deliver", "decline",
                                    "integrate", "reject", "propose"))):
         group = sub.add_parser(name, help="offline module discovery" if name == "registry"
@@ -26,6 +26,10 @@ def commands(sub):
                 p.add_argument("registry", type=Path)
             if action in ("impact", "search"):
                 p.add_argument("query", metavar="MODULE" if action == "impact" else "CAPABILITY")
+            if action == "compare":
+                p.add_argument("copies", type=Path, nargs="+", metavar="SNAPSHOT")
+            if action == "owner":
+                p.add_argument("owner", metavar="PROJECT")
             if action in ("request", "receive"):
                 p.add_argument("file", type=Path)
             if action == "receive":
@@ -49,7 +53,7 @@ def commands(sub):
 def describe(snapshot):
     index_by_id = index(snapshot["modules"])
     return dict(sha256=digest(snapshot), repositories=len(snapshot["repositories"]),
-                modules=len(snapshot["modules"]), pins=len(snapshot["pins"]),
+                modules=len(snapshot["modules"]), planned=len(snapshot.get("planned", [])), pins=len(snapshot["pins"]),
                 drift=[p for p in snapshot["pins"] if any(
                     p[k] != index_by_id[p["module"]][k] for k in ("version", "commit"))])
 
@@ -196,6 +200,15 @@ def proposal(snapshot, data):
     else:
         require(old is None, "registered module exists, inspect reuse or extension")
     module = {k: q[k] for k in ("owner", "path", "layer", "depends", "targets")}
+    plans = index(snapshot.get("planned", []))
+    plan = plans.get(q["module"])
+    if plan:
+        require(all(plan[k] == q[k] for k in ("owner", "path", "layer")),
+                "planned owner, path or layer differs")
+        require(q["capability"].casefold() in {c.casefold() for c in plan["capabilities"]},
+                "choose a registered planned capability")
+        # Only publish the requested capability. Other discovery keywords
+        # are not evidence of additional behavior.
     caps = list(old["capabilities"]) if old else []
     if q["capability"].casefold() not in {v.casefold() for v in caps}:
         caps.append(q["capability"])
@@ -210,7 +223,10 @@ def proposal(snapshot, data):
     if data["outcome"] and data["outcome"]["status"] == "integrated":
         pins = [p for p in pins if (p["consumer"], p["module"]) != (game, q["module"])]
         pins.append(dict(consumer=game, **pin(data)))
-    return registry.validate(dict(snapshot, modules=list(modules.values()), pins=pins))
+    result = dict(snapshot, modules=list(modules.values()), pins=pins)
+    if plan:
+        result["planned"] = [p for p in plans.values() if p != plan]
+    return registry.validate(result)
 
 
 def phase(data):
@@ -267,7 +283,7 @@ def request(a, cfg, snapshot):
     if q["kind"] == "create":
         require(not any(m["id"].casefold() == q["module"].casefold() for m in current),
                 "local module already exists")
-        require(not any(c["match"] == "exact" for c in matches), "exact match, inspect reuse or promotion")
+        require(not any(c["match"] == "exact" and c["source"] != "planned" for c in matches), "exact match, inspect reuse or promotion")
     if q["kind"] == "promote":
         require(any(c["source"] == "local" and c["id"] == q["module"] and c["match"] == "exact"
                     and c["matched_on"] == "capability"
@@ -366,6 +382,17 @@ def run(a, cfg):
         if a.command == "registry":
             if a.action == "check":
                 return describe(snapshot)
+            if a.action == "compare":
+                expected = digest(snapshot)
+                for path in a.copies:
+                    require(digest(registry.load(path)) == expected, "registry drift in " + str(path))
+                return dict(sha256=expected, matching_copies=len(a.copies))
+            if a.action == "owner":
+                repo = index(snapshot["repositories"]).get(a.owner)
+                require(repo and repo["role"] == "framework", "unknown framework owner")
+                return dict(repository=repo, **{
+                    key: [m for m in snapshot.get(key, []) if m["owner"] == a.owner]
+                    for key in ("modules", "planned")})
             if a.action == "impact":
                 return registry.impact(snapshot, a.query)
             return registry.search(snapshot, a.query, catalog())

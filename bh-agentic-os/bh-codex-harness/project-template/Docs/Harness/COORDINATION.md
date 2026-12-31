@@ -127,3 +127,9 @@ If the game fails integration, restore the last approved pin through a reviewed 
 ## Operating limits
 
 All queue writes stay under the current project's ignored runtime with the existing coordinator lock. No background process, automatic agent assignment, cross-checkout writes, issue posting or network sync occurs. The queue is per checkout. Back it up privately. Use a private issue or a reviewed handoff log to track IDs and ownership across machines. Keep the original registry for receiving packets even after newer versions are available. A proposed snapshot always starts from that original. Check concurrent edits before saving it. The CLI validates structure, transitions and consistency. The producer verifies provenance, dependency resolution, compatibility, testing and the decision to ship.
+
+## Requests for planned work
+
+Before starting, [compare the snapshots](REGISTRY.md#planned-modules-in-110). Use `create` for a planned module and `extend` for a published one. A planned creation must match its ID, owner, layer, path and one capability. A promotion still needs evidence of reuse. Only published modules can be dependencies. The planned match itself does not block creation. An exact existing implementation still requires review.
+
+A proposed snapshot replaces that plan with the delivered module. Only the requested capability is carried forward. Review any additional labels against evidence. Only successful integration adds a consumer pin. Preserve unrelated plans and pins. Reconcile concurrent changes against the latest master and refresh the approved mirrors separately. The CLI writes no registry files.

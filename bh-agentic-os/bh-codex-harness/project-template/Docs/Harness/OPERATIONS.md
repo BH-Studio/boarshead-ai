@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1.2
+# Operating a BH game checkout · 1.6.1.3
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
