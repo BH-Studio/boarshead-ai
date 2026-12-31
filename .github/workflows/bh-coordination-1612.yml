@@ -1,0 +1,100 @@
+name: BH 1.6.1.2 Windows coordination qualification
+on:
+  push:
+    branches: ['validation/bh-1612-coordination']
+permissions: {}
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact public distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git init -q .
+          git config core.longpaths true
+          git config core.autocrlf true
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin $env:GITHUB_SHA
+          git checkout --detach -q FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+          git fetch --depth=1 --filter=blob:none --no-tags origin 812306f28ee3ec24bc79526ef9a60e3d289b9236
+          git archive --format=tar --output="$env:RUNNER_TEMP/old.tar" 812306f28ee3ec24bc79526ef9a60e3d289b9236:bh-agentic-os/bh-codex-harness install.py codex_install.py release.json project-template examples/lab/package.json
+      - name: Verify coordination, regression, upgrade, browser, UI and evidence
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: pwsh
+        run: |
+          python -B examples/coordination/run.py
+          if ($LASTEXITCODE) { throw 'Coordination rehearsal failed' }
+          $out="$env:RUNNER_TEMP/qual"
+          python -B validate_windows.py --with-browser --out $out
+          $rc=$LASTEXITCODE
+          Get-Content "$out/validation.md"
+          Get-Content "$out/summary.json" -Raw
+          if ($rc) {
+            foreach($f in 'release.log','suite.log','upgrade_check.json','browser.log','combat.log','flight.log','ui.log','packages.log','chromium.log') {
+              if (Test-Path "$out/$f") { Get-Content "$out/$f" -Tail 18 }
+            }
+            throw 'Validation unresolved'
+          }
+          if (git status --porcelain) { throw 'Unexpected changes' }
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact public distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git init -q .
+          git config core.longpaths true
+          git config core.autocrlf true
+          git sparse-checkout init --cone
+          git sparse-checkout set bh-agentic-os/bh-codex-harness bh-agentic-os/benchmarks/bh-codex-harness/v1.3.0
+          git remote add origin https://github.com/BH-Studio/boarshead-ai.git
+          git fetch --depth=1 --filter=blob:none --no-tags origin $env:GITHUB_SHA
+          git checkout --detach -q FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          git rev-parse HEAD:bh-agentic-os/bh-codex-harness
+      - name: Run offline installer controls and prerequisite inventory
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: pwsh
+        run: |
+          & .\workstation\Test-Workstation.ps1
+          $f = "$env:RUNNER_TEMP\before.json"
+          powershell.exe -NoProfile -File .\Install-BH-HarnessTools.ps1 -SkipCodex -ReportPath $f
+          if ($LASTEXITCODE -notin 0,2) { throw 'Inventory exit' }
+          $r=Get-Content -Raw $f | ConvertFrom-Json
+          foreach($name in 'PowerShell','Python','Git','VisualStudio','Node','LLVM','CMake','Ninja') {
+            if (!$r.Tools.$name) { throw "Do not provision on missing $name" }
+          }
+          if ($r.RequestedProducts.Count -or $r.Install -or ($r.Checks | Where-Object Status -eq 'FAIL')) { throw 'Inventory failed' }
+          exit 0
+      - name: Install labs, exercise UI and verify repeat setup
+        working-directory: bh-agentic-os/bh-codex-harness
+        shell: pwsh
+        run: |
+          foreach ($n in 1,2) {
+            $f="$env:RUNNER_TEMP\report$n.json"
+            pwsh -NoProfile -File .\Install-BH-HarnessTools.ps1 -Install -SkipCodex -SkipSmokeTests -ReportPath $f
+            if ($LASTEXITCODE) { throw "Setup run $n" }
+            $r=Get-Content -Raw $f | ConvertFrom-Json
+            if (!$r.Ready -or !$r.Tools.Axe) { throw 'Incomplete setup' }
+            if ($n -eq 1) {
+              $tools=$r.Tools
+              if ($r.RequestedProducts -ne 'axe-core@4.14.1') { throw 'Unexpected product' }
+              $time=(Get-Item $tools.Axe).LastWriteTimeUtc
+              & $tools.BrowserPython -B examples/ui/run.py --browser $tools.Chromium --axe $tools.Axe --out "$env:RUNNER_TEMP\UI"
+              if ($LASTEXITCODE) { throw 'UI exercise failed' }
+            } else {
+              if ($r.RequestedProducts.Count -or ($tools | ConvertTo-Json) -ne ($r.Tools | ConvertTo-Json) -or $time -ne (Get-Item $r.Tools.Axe).LastWriteTimeUtc) { throw 'Duplicate install' }
+            }
+          }
+          if (git status --porcelain) { throw 'Unexpected changes' }
+          'Setup PASSED. Reused tools and scanner.'
