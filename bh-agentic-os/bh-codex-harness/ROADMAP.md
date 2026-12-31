@@ -1,6 +1,22 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.6.1.1](CHANGELOG.md) · Updated December 31, 2026**
+**Current release · [1.6.1.2](CHANGELOG.md) · Updated December 31, 2026**
+
+## 1.6.1.2 · Multi-repository coordination
+
+A game can request a portable capability, continue unrelated approved work and verify the returned version without granting either writer access to the other's checkout. Use [one rehearsal](examples/coordination/README.md) before the first private trial. This work leaves the 1.6.2 multiplayer milestone in place.
+
+| Stage | Scope | Acceptance |
+| --- | --- | --- |
+| MR-0 | [Ownership and session boundaries](architecture/BOUNDARIES.md) | One writer per checkout. Separate design, scope, delivery and integration decisions. A request never authorizes edits. |
+| MR-1 | [Framework module registry](project-template/Docs/Harness/REGISTRY.md) | Validate repository roles, module owners, APIs, versions, commits, targets, dependency directions and consumer pins. Surface drift and indirect impact. |
+| MR-2 | Discovery and placement | Compare the local catalog and shared snapshot before creation. Route an existing capability to its owner. Keep the two-consumer promotion rule. |
+| MR-3 | [Framework Module Request](project-template/Docs/Harness/COORDINATION.md) | Bind the contract, scope and checks to the requester and registry snapshot. Transfer a digest-checked record across isolated worktrees. |
+| MR-4 | Delivery and integration | Tie delivery to committed API and evidence. Match a committed consumer pin and integration evidence. Return a receipt or a reason for stopping. Detect stale and conflicting transfers. |
+| MR-5 | [Operator workflow](QUICKSTART.md#coordinate-framework-work) | Update Project guidance, on-demand skill, prompts, manual and private GitHub handoff instructions. Keep K13 at 1.0.0. |
+| MR-6 | [Qualification](evaluations/COORDINATION-1.6.1.2.md) | Exercise two Git repositories, negative controls, install, upgrade, preservation and rollback. Record [actual results](review/VERIFICATION.md) separately from the live trial. |
+
+**Next private trial.** Register an existing module and compare an actual consumer pin. Request one compatible addition, review the provider's evidence, run a consumer regression and demonstrate rollback to the previous pin. Measure manual transfer effort before adding optional issue synchronization or automated dispatch. Keep registry snapshots and production requests outside this public distribution.
 
 ## Delivered · 1.6.1.1 game UI and interaction
 
@@ -58,6 +74,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 · Released | Engine-free patterns, SOLID and Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.1.1 · Released | Game interface design, input ownership and UI evidence | Catch a stale numeric HUD even when simulation is correct. Verify focus, labels, overlap, persistence and gameplay isolation. |
+| 1.6.1.2 | Multi-repository coordination | Find a registered capability, deliver a pinned change and return the consumer verification record across two repositories. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
 | 1.6.4 | Performance and scale | Set frame time, server tick and memory budgets on named hardware. Exercise 4–5 player squads, then 20-player simulations. Report rendered and simulated clients separately. Prove the check detects a deliberate budget violation. |

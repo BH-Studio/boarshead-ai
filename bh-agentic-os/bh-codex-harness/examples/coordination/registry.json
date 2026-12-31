@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "repositories": [
+    {"id": "Pilot", "role": "game", "repository": "Example/Pilot"},
+    {"id": "BHF-Orbit", "role": "framework", "repository": "Example/BHF-Orbit"}
+  ],
+  "modules": [
+    {
+      "id": "Orbit",
+      "owner": "BHF-Orbit",
+      "path": "Orbit",
+      "layer": "module",
+      "capabilities": ["orbit sampling"],
+      "version": "1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "api": "Orbit/README.md",
+      "depends": [],
+      "targets": ["native"]
+    }
+  ],
+  "pins": [
+    {
+      "consumer": "Pilot",
+      "module": "Orbit",
+      "version": "1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

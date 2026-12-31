@@ -115,3 +115,24 @@ Review the proposed catalog before choosing **one** action.
 - If no catalog update is needed, run `python -B Tools/BH/bh.py archive`.
 
 Check `preflight` for an inactive plan and inspect `inventory` before the next handoff. Integration and release decisions remain separate.
+
+## Optional private issue for a framework request
+
+Use [the FMR procedure](../project-template/Docs/Harness/COORDINATION.md) for the actual records. A coordinator can track the request in an access-controlled GitHub issue when both repository owners authorize the audience and publication. With different audiences, use a separate redacted locator and approved private transfer. No issue operation happens automatically.
+
+Suggested title and fields for one tracking issue follow. Use an ID unique across requesting projects. Check for an existing issue before opening one.
+
+~~~text
+[FMR-PILOT-017] Orbit / explicit period
+Requesting project and milestone
+Provider and module
+Current phase and next owner
+Private registry revision and digest
+Private packet locator and independently confirmed digest
+Interface, compatibility and acceptance cases
+Affected consumers, rollback pin and blocking dependencies
+Provider commit, evidence and decision
+Game commit, resolved pin, evidence and decision
+~~~
+
+Record each transition against the same issue. Verify the actual sender and packet independently. Avoid secrets, local runtime directories, personal paths, executable snippets and private game content in shared issues. Close after both sides agree on the final receipt, decline or rejection. Keep the game milestone open until its normal acceptance conditions pass.

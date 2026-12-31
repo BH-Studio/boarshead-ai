@@ -1,4 +1,4 @@
-"""Rehearse an offline upgrade from the frozen 1.6.1 distribution in local Git history."""
+"""Rehearse an offline upgrade from the frozen 1.6.1.1 distribution in local Git history."""
 import io
 import json
 from pathlib import Path
@@ -8,8 +8,8 @@ import tarfile
 import tempfile
 
 DIST = Path(__file__).resolve().parents[1]
-PREVIOUS = "022493aa52f4aff18b911dea0aed134ce7455419:bh-agentic-os/bh-codex-harness"
-TREE = "a62a79cf72e78102cf72c24d4ff29c01305905f9"
+PREVIOUS = "812306f28ee3ec24bc79526ef9a60e3d289b9236:bh-agentic-os/bh-codex-harness"
+TREE = "de2d5efb1b18b5549e0f141f305b340ca66580d2"
 
 
 def require(ok, why):
@@ -53,7 +53,7 @@ def rehearse(old, game):
     subprocess.run(["git", "init", "-q", "-b", "lab"], cwd=game, check=True, timeout=30)
     options = ("--target", game, "--project", "Lab", "--synthetic")
     cli = game / "Tools/BH/bh.py"
-    install(old, "1.6.1")
+    install(old, "1.6.1.1")
     config = game / ".bh/project.json"
     data = json.loads(config.read_bytes())
     data["protected"].append("PrivateAssets")
@@ -63,31 +63,36 @@ def rehearse(old, game):
     catalog.write_text(json.dumps(json.loads(catalog.read_bytes()), indent=4), encoding="utf8")
     (game / "user.dat").write_bytes(b"\xaf\x00\x01custom data\n")
     before = snapshot()
-    preview = install(DIST, "1.6.1.1")
+    preview = install(DIST, "1.6.1.2")
     after = snapshot()
     require({".agents/skills/bh-game-programming-patterns/SKILL.md",
              "Tools/BH/gameplay.py", "Tools/BH/cpp_quality.py",
              "Tools/BH/browser_check.py", "Docs/Harness/BROWSER.md",
              "Tools/BH/ui_check.py", "Docs/Harness/UI.md",
              ".agents/skills/bh-game-ui/SKILL.md", ".agents/skills/bh-ui-verify/SKILL.md",
-             ".agents/skills/bh-input-systems/SKILL.md"} <= after.keys(),
-            "Missing installed 1.6.1.1 components")
+             ".agents/skills/bh-input-systems/SKILL.md", ".agents/skills/bh-coordination/SKILL.md",
+             "Tools/BH/registry.py", "Tools/BH/coordination.py",
+             "Docs/Harness/REGISTRY.md", "Docs/Harness/COORDINATION.md"} <= after.keys(),
+            "Missing installed 1.6.1.2 components")
     require(all(before[f] == after[f] for f in (".bh/project.json", ".bh/modules.json", "user.dat")),
             "User changes lost")
     run(cli, "validate", old / "examples/lab/package.json")
+    report = json.loads(run(cli, "registry", "check", DIST / "examples/coordination/registry.json"))
+    require(report["modules"] >= 1 and not json.loads(run(cli, "fmr", "list")),
+            "Expected a working registry reader and empty private queue")
     installer = DIST / "install.py"
-    require(not json.loads(run(installer, "preview", *options))["changes"], "Non-idempotent update")
+    require(not install(DIST, "1.6.1.2")["changes"] and snapshot() == after, "Non-idempotent update")
     run(installer, "rollback", "--target", game, "--confirm", preview["token"])
-    require(run(cli, "--version") == "1.6.1" and snapshot() == before, "Incomplete rollback")
+    require(run(cli, "--version") == "1.6.1.1" and snapshot() == before, "Incomplete rollback")
     return dict(status="PASS", changed=len(preview["changes"]), restored=len(before))
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="bh-upgrade-") as tmp:
-        previous = Path(tmp) / "v161"
+        previous = Path(tmp) / "v1611"
         try:
             restore_distribution(previous)
         except (FileNotFoundError, subprocess.CalledProcessError):
-            print(json.dumps(dict(status="BLOCKED", reason="Local 1.6.1 history or Git unavailable")))
+            print(json.dumps(dict(status="BLOCKED", reason="Local 1.6.1.1 history or Git unavailable")))
             sys.exit(2)
         print(json.dumps(rehearse(previous, Path(tmp) / "Game")))

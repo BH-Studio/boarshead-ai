@@ -1,0 +1,17 @@
+{
+  "id": "FMR-001",
+  "milestone": "Flight/r1",
+  "owner": "BHF-Orbit",
+  "module": "Orbit",
+  "path": "Orbit",
+  "layer": "module",
+  "targets": ["native"],
+  "kind": "extend",
+  "priority": "high",
+  "capability": "orbit sampling",
+  "interface": "sample(tick, period) returns a phase in [0, 1). Preserve sample(tick).",
+  "requirements": ["Support a positive integer period in ticks.", "Keep timing independent of the renderer."],
+  "acceptance": ["Tick 3 of 4 returns 0.75.", "Tick 4 of 4 wraps to 0.", "The existing default remains unchanged."],
+  "depends": [],
+  "consumers": ["Pilot"]
+}

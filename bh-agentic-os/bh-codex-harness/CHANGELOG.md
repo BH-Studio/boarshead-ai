@@ -1,5 +1,12 @@
 # Changes
 
+## 1.6.1.2 · December 31, 2026
+
+- Add the [registry](project-template/Docs/Harness/REGISTRY.md), discovery across catalogs, reverse impact, drift and reviewable snapshot proposals.
+- Add [Framework Module Requests](project-template/Docs/Harness/COORDINATION.md), private per-checkout state, digest checks, evidence templates, delivery and consumer receipts. No automatic sync or outside writer.
+- Add the bh-coordination skill, K08, K09 and K12 guidance, [prompts 33–35](PROMPTS.md#coordinate-a-framework-change), operator manual pages 91–95 and [a two-repository rehearsal](examples/coordination/README.md). K13 remains 1.0.0. No additional runtime dependency.
+- Expand the release inventory from 250 to 286 checks. See [qualification](evaluations/COORDINATION-1.6.1.2.md) and [results](review/VERIFICATION.md).
+
 ## 1.6.1.1 · December 31, 2026
 
 - Add three scoped skills, [screen and component briefs](project-template/Docs/Harness/UI-SPEC.md), input ownership and a UI handoff using existing K13 pages. Refresh the Project instructions and K01, K08, K09 and K12.

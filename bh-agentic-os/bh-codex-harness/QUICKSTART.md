@@ -1,4 +1,4 @@
-# Quick start · BH Codex Harness 1.6.1.1
+# Quick start · BH Codex Harness 1.6.1.2
 
 **Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
 
@@ -11,6 +11,8 @@
 | ChatGPT Project and producer | Review the published return and play the candidate | Recorded acceptance or a specific revision request |
 
 Use the [prompt library](PROMPTS.md) for what to say. Run the PowerShell examples in a trusted terminal. Replace sample IDs and paths, check the result of each command and stop on errors. The game needs its own Git repository. Keep the studio distribution outside it.
+
+Working with a framework repository? See [Coordinate framework work](#coordinate-framework-work) for the two-checkout rehearsal and transfer steps.
 
 ## 0. Prepare a Windows workstation
 
@@ -53,7 +55,7 @@ Resolve failures before installation. Check skips against the [verification reco
 2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
 3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
 
-**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.1. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.2. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
 
 ## 3. Install or upgrade one game
 
@@ -106,7 +108,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.6.1.1`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.6.1.2`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -301,6 +303,8 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Upgrading from 1.0 through 1.6.0?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
+**New in 1.6.1.2** — Refresh the Project instructions, K08, K09 and K12. Preview and apply the upgrade to each participating checkout separately. Existing project and module records are preserved. Keep K13 at 1.0.0. Back up any private exchange records before changing worktrees. Read [the handoff guide](project-template/Docs/Harness/COORDINATION.md).
+
 **New in 1.6.1.1** — Update the ChatGPT Project instructions and replace K01, K08, K09 and K12. Keep all 14 knowledge files and K13 version 1.0.0. Preview and apply the upgrade from step 3. Review any edited managed files before retrying, then rebind changed tool inputs. The new skills load on demand. Existing game checks retain their meaning.
 
 **New in 1.6.1** — For an existing 1.6.0 ChatGPT Project refresh K08, K09 and K12. The same K13 format applies. Preview the new overlay before applying it. Review any active bindings and renew changed pins before approving a new plan. Use [prompts 28 and 29](PROMPTS.md#verify-gameplay-and-design) and [manual pages 81–84](BH-Codex-Harness-Manual.pdf). The [fleet and browser exercises](#try-the-fleet-and-browser-exercises) stay optional.
@@ -315,7 +319,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.1.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.2.
 
 ## Windows release qualification
 
@@ -325,7 +329,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 python -B readiness.py
 ~~~
 
-To run Windows validation, including the 250-test suite and all four browser pilots, use the following single command. The browser option allows downloads of pinned packages, Chromium and axe-core into temporary storage. The game fixture runs offline. No live Nakama server is required.
+To run Windows validation, including the 286-test suite and all four browser pilots, use the following single command. The browser option allows downloads of pinned packages, Chromium and axe-core into temporary storage. The game fixture runs offline. No live Nakama server is required.
 
 ~~~powershell
 python -B validate_windows.py --with-browser
@@ -440,3 +444,29 @@ if ($LASTEXITCODE) { throw 'Inspect the CPU timing report' }
 Both clean builds should end at `[11,4,1,20]`. A deliberate cooldown mutation must miss the last shot. The timing report includes process startup and protocol costs. It measures a different workload from game frame time.
 
 The [Three.js flight pilot](examples/flight/README.md) also runs separately using the [pinned browser setup](examples/playtest/README.md). If Windows validation already ran with a browser, inspect its flight directory. Keep generated reports private. For a game milestone, select the relevant [installed target checks](project-template/Docs/Harness/TARGETS.md) and pin builds and expectations before planning. Require fresh results per build. Do not bind the synthetic lab as game evidence.
+
+## Coordinate framework work
+
+Start with this command in the harness distribution. It uses temporary Git repositories and the supplied synthetic registry. No account, live game or model call is needed.
+
+~~~powershell
+python -B examples/coordination/run.py
+~~~
+
+Look for PASS, identical provider and consumer commit IDs and `ignored_later_revision: true`. The [rehearsal](examples/coordination/README.md) deliberately adds a broken commit after delivery.
+
+1. Use step 3 to install the overlay in each participating checkout, with distinct project IDs. Open the game and framework in separate VS Code windows. One person can alternate between sessions. Limit each checkout to one writer.
+2. Copy [the example registry](examples/coordination/registry.json) to a private, versioned location. Replace every example with approved repository identities, actual modules and consumer pins. Preserve the snapshot used for each exchange.
+3. In the game checkout, check the [registry](project-template/Docs/Harness/REGISTRY.md), inspect the existing API and reuse it if it fits. For new work adapt [the request example](examples/coordination/request.json). Use the real capability and module ID in place of Orbit.
+
+~~~powershell
+$registry = 'D:\Studio\Coordination\registry.json'
+python -B Tools/BH/bh.py registry check $registry
+python -B Tools/BH/bh.py registry search $registry 'orbit sampling'
+python -B Tools/BH/bh.py registry impact $registry Orbit
+python -B Tools/BH/bh.py fmr request $registry D:\Studio\Coordination\request.json
+python -B Tools/BH/bh.py fmr list
+~~~
+
+4. Follow [the transfer instructions](project-template/Docs/Harness/COORDINATION.md#2-transfer-and-receive) for each hop. The producer carries a copy of one packet and confirms the digest separately. The framework returns its revision and evidence. The game tests that exact pin and returns its result. Review the proposed registry change in private storage.
+5. Keep normal approval, verification and return steps in each repository. No automatic dispatch, issue publication or live registry mutation occurs. See [prompts 33–35](PROMPTS.md#coordinate-a-framework-change), [private issue tracking](github/EXCHANGE.md#optional-private-issue-for-a-framework-request) and manual pages 91–95.

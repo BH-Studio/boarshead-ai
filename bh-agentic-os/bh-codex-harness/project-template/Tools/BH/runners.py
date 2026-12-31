@@ -271,6 +271,10 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
     }[policy["mode"]]
     unit_id = unit.get("id") if isinstance(unit, dict) else unit
     scope = [u for u in m["units"] if role == "verdict" or u["id"] == unit_id]
+    if any(k["area"] == "Architecture" and k["name"] == "FrameworkDependencies"
+           for k in m.get("knowledge", ())):
+        mission += (" Follow bh-coordination and the approved Architecture/FrameworkDependencies page."
+                    " Check the exact dependency revision. Report gaps without crossing repositories or writing requests.")
     ui, inputs = interface_scope(scope)
     if ui:
         mission += (" Use bh-ui-verify to challenge labels, focus, layout and input isolation against the approved UI."

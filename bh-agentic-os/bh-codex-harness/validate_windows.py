@@ -19,9 +19,9 @@ import readiness
 
 DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
-VERSION = "1.6.1.1"
+VERSION = "1.6.1.2"
 BASELINE = 113
-RELEASE_TESTS = 250
+RELEASE_TESTS = 286
 
 
 def save(path, obj):
@@ -289,7 +289,7 @@ def main():
     args = parser.parse_args()
     if sys.platform != "win32" or sys.version_info < (3, 12) or not __debug__:
         parser.error("BLOCKED. Run with native Windows Python 3.12+ and assertions enabled.")
-    out = (args.out or Path.home() / "Documents/Codex" / ("BH1611-Win-" + uuid.uuid4().hex[:10])).resolve()
+    out = (args.out or Path.home() / "Documents/Codex" / ("BH1612-Win-" + uuid.uuid4().hex[:10])).resolve()
     repo = DIST.parents[1] if DIST.parent.name == "bh-agentic-os" else DIST
     if out.exists() or out.is_relative_to(repo):
         parser.error("Choose a new private evidence directory outside the checkout.")
@@ -342,7 +342,7 @@ def main():
                                   else "BLOCKED", initial=initial))
     verdict = disposition(phases)
     save(out / "summary.json", dict(version=VERSION, phases=phases, verdict=verdict))
-    lines = ["# BH Harness 1.6.1.1 Windows validation", "", "**" + verdict + "**", "",
+    lines = ["# BH Harness 1.6.1.2 Windows validation", "", "**" + verdict + "**", "",
              "| Phase | Result | Seconds |", "| --- | --- | --- |"]
     lines.extend(f"| {key} | {row['status']} | {row['seconds']} |" for key, row in phases.items())
     lines += ["", "See summary.json for counts, test-results.csv for test IDs and suite.log for details.",

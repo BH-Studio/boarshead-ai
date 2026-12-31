@@ -54,3 +54,9 @@ The lock prevents competing coordinator invocations. State digests detect accide
 ## Nakama implementation guide
 
 For an approved Nakama game use [the operational guide](../project-template/Docs/Harness/NAKAMA.md). The dedicated, embedded and relay options have different authority and evidence rules. Nakama SDKs and runtime bridges stay with the online owner. The game server uses a provider-neutral interface and receives its implementation through an adapter. Any departure from the C++ server direction is a producer decision.
+
+## Multi-repository coordination
+
+Use the [studio registry](../project-template/Docs/Harness/REGISTRY.md) for discovery and impact. A local catalog owns paths in just one repository. The studio snapshot lists shared contracts and consumer pins. A project must explicitly approve the version it builds. Local overrides belong in isolated development checks and cannot establish release evidence.
+
+A [Framework Module Request](../project-template/Docs/Harness/COORDINATION.md) carries a need from game to provider. The provider returns a commit and evidence. The game returns its own result. A single producer can move packets between sessions. Each worker has one worktree and one approved plan. Keep packet backups in private storage and approvals attached to the actual commits. Neither queue state nor a remote issue changes K13, the local catalog or a worker's authority.

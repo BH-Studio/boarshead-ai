@@ -21,3 +21,5 @@ For a security or capture claim, inspect the applicable policy, expected asserti
 For gameplay changes use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md) to trace ownership, reset and timing. For C++ inspect [SOLID, lifetime and target evidence](../bh-game-programming-patterns/references/CPP.md). For Three.js compare input, state and visible output on the same timeline. Check how often each required precondition actually occurred. Keep these points in the quality conclusion and remain read-only.
 
 For UI inspect [bh-ui-verify](../bh-ui-verify/SKILL.md) and compare each visible channel to the same committed value.
+
+For a shared dependency apply [bh-coordination](../bh-coordination/SKILL.md). Compare the provider revision, resolved consumer dependency, test evidence and prior pin. Flag any reliance on a substitute or floating branch.

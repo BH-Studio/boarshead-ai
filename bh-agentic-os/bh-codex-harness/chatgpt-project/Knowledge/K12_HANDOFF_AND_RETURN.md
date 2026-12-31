@@ -63,3 +63,9 @@ Identify each build, clock, input path, target and decisive observation separate
 Under existing K13 knowledge, use Design/Interface for Uma's approved screen flow, component states, theme roles, mappings and layout matrix. Use Architecture/InterfaceAdapter for snapshot ownership, normalization, storage, focus and recovery. Map each automated criterion to the exact observations supplied by the approved runner. For example, impact.hull, impact.label and impact.bar should refer to separate state, text and image measurements when all three exist. Use separate checks for different adapters. Never invent a binding or list an unsupported observation. Add a human criterion for readability.
 
 At return distinguish the viewport, build, locale, browser, physical or simulated inputs, named failures, unresolved audit items and human observations. Include evidence references and the first differing value. Keep full traces in protected storage. No new K13 fields or routine model calls are required.
+
+## Framework Module Requests
+
+For an approved shared dependency add an Architecture knowledge page named FrameworkDependencies using existing K13 fields. Record the owner, module, registry revision, request ID, interface, current and intended pins, compatibility, affected consumers, checks and rollback. Identify dependencies still awaiting delivery as blockers for dependent work. The provider and game use separate projects and approvals. Never include a sibling checkout as a writable path.
+
+For a new need request the coordinator's local and shared discovery results. Draft one FMR using the harness fields. The producer moves a reviewed packet and separately confirms its digest. Request the exact delivery commit, API, evidence and integration result. After review, reconcile the proposed private registry with current consumer pins. Keep packet state, issue text and approval credentials out of the executable package. No K13 schema change is required.

@@ -153,3 +153,9 @@ Apply SOLID to the affected boundaries. Identify independent reasons to change, 
 Keep action mapping in the host. Route normalized actions through one active input owner. Define what happens on held controls, dialog entry, blur, device loss and closing input. A modal can suppress local fire while an authoritative match continues. Describe mapping conflicts, reset and persistence. For a supported pad define directional neighbors and back behavior.
 
 Portable game rules publish committed values. Define the units, rounding, sequence and entity identity for the adapter. A replacement view seeds from the current snapshot before subsequent changes, removes old subscriptions and ignores stale events. Separate durable status from transient feedback. Browser controls can use native HTML over Three.js while spatial markers follow projected coordinates. Keep DOM, client storage and engine types out of the portable simulation.
+
+## Shared modules across repositories
+
+Use the game's local catalog to determine file ownership. Request a private studio registry snapshot for shared module discovery and impact. Compare API, semantics, stable owner, version, commit, targets, dependencies and actual consumer pins. Reuse or configure an existing contract first. A missing reusable capability can justify a Framework Module Request (FMR) for creation or extension. Promotion needs a matching source, two materially different consumers and a regression test. Specify data compatibility, prior pin, migration and rollback. Keep the game policy and adapters local.
+
+Use independent execution scopes for provider and consumer. A request describes the need and acceptance criteria. A delivery identifies a concrete provider commit. The consumer must verify that exact dependency against the game. Acceptance and publication remain producer decisions. Preserve the request snapshot even after the live registry advances.

@@ -101,8 +101,17 @@ def verify():
           "Docs/Harness/UI-SPEC.md"} <= set(found), "missing UI tools or controls")
     check(not any(n.startswith(("examples/ui/", "workstation/")) or Path(n).name in
                   ("axe.min.js", "Install-BH-HarnessTools.ps1") for n in found), "workstation files in game")
+    coordination = {"Tools/BH/registry.py", "Tools/BH/coordination.py",
+                    "Docs/Harness/REGISTRY.md", "Docs/Harness/COORDINATION.md",
+                    ".agents/skills/bh-coordination/SKILL.md"}
+    pilot_files = {"examples/coordination/registry.json", "examples/coordination/request.json",
+                   "examples/coordination/README.md", "examples/coordination/run.py",
+                   "tests/test_registry.py", "tests/test_coordination.py", "tests/test_fmr_rejections.py"}
+    check(coordination <= set(found) and pilot_files <= set(names),
+          "missing multi-repository coordination components")
+    check(not any(n.startswith("examples/coordination/") for n in found), "coordination fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 250
+    check(inventory == sorted(set(inventory)) and len(inventory) == 286
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -138,9 +147,10 @@ def verify():
     for i in range(1, 15):
         check(len(list((ROOT / "chatgpt-project/Knowledge").glob(f"K{i:02}_*"))) == 1, "knowledge " + str(i))
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
-    check(len(skills) == 17 and {"bh-game-ui", "bh-input-systems", "bh-ui-verify", "bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
+    check(len(skills) == 18 and {"bh-coordination", "bh-game-ui", "bh-input-systems", "bh-ui-verify",
+          "bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.6.1.1" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.1.2" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1.1
+# Operating a BH game checkout · 1.6.1.2
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -88,3 +88,7 @@ For supervised Nakama development checks, follow [LAN validation](NAKAMA-LAN.md)
 ## Interface changes
 
 For a screen or control, inspect the approved [screen brief](UI-SPEC.md) and the [UI verification guide](UI.md). Explicit UI and input paths add focused guidance to workers and reviewers. Directory-only ownership can require manual routing. Hints never grant authority or change verification.
+
+## Shared dependencies
+
+Before planning shared work, search the [registry](REGISTRY.md) and follow [the two-repository procedure](COORDINATION.md). Review open requests with `bh fmr list`. Include approved pins in the build and test inputs. If a missing dependency blocks the current unit, use the normal recovery path. Request records neither advance nor reorder the active plan.

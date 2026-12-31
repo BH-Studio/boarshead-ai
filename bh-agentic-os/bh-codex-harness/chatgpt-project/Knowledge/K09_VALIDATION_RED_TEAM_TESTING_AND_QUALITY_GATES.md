@@ -119,3 +119,7 @@ Keep approved expectations separate from implementation. Use an authorized dispo
 Require a table of approved input, expected state, displayed text, independent visual measurement and next focus. Compare a correct bar paired with intentionally stale text against a consistent control. Check bounds and overlap, hidden and disabled actions, labels, keyboard traversal and return, controller paths, saved changes after reload and input leakage during overlays. A dialog must not send a flight action. Test every approved layout boundary and report actual devices separately from emulation.
 
 Name surfaces behind the HUD that could mask the warning. Check readability, non-color cues, motion comfort and recognition under time pressure with players. Inspect automated accessibility violations and unresolved rules separately. A clean DOM scan cannot prove canvas content, hardware behavior or human comprehension.
+
+## Framework handoff review
+
+Challenge one wrong dependency version, a changed provider branch and a test double left in a shipping path. Require an observable consumer regression for the actual resolved revision. Compare the provider's API and evidence at its commit to the delivery, then review the consumer pin, build identity, observed results and rollback. Identify all affected consumers and untested targets. An FMR receipt records the parties' observations. Independent review requires the underlying tests and build evidence. Neither an issue comment nor a digest proves authorization or playability.

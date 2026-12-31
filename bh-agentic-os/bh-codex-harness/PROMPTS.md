@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.1.1 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1.2 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -17,6 +17,7 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
 | Choose a pattern and challenge the evidence | [26–27 · Engineering](#choose-and-test-a-pattern) | ChatGPT, then read-only Codex |
 | Design, implement and review an interface | [30–32 · UI](#design-and-test-ui) | ChatGPT, Codex and reviewer |
+| Coordinate a module change across two repositories | [33–35 · Framework](#coordinate-a-framework-change) | Producer and both coordinators |
 | Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
 **Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
@@ -377,7 +378,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.1.1 distribution and the separate
+Check this BH Codex Harness v1.6.1.2 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview for [project ID]
@@ -509,4 +510,42 @@ Review layout bounds, alternate cues, persisted settings, scan results
 and the exact detected faults. Distinguish simulation, hardware and
 player observations. Identify a wrong result that could still pass.
 Do not edit, publish, run services or make acceptance decisions.
+~~~
+
+## Coordinate a framework change
+
+### 33 · Identify the owner in the game checkout
+
+~~~text
+Use bh-placement and bh-coordination for [capability] in [milestone].
+Compare the local catalog, [private registry path and revision], actual
+callers and consumer pins. Identify any suitable API and the smallest
+change. Separate game policy from portable behavior. If shared work
+is needed, draft the FMR fields and acceptance cases. Show what blocks
+the current unit and what can safely continue. Stay in this checkout.
+Do not publish, change the frozen plan or grant new scope.
+~~~
+
+### 34 · Review the request in the framework checkout
+
+~~~text
+As framework coordinator, verify [packet] against [registry snapshot]
+and [independently confirmed digest]. Review the local module, existing
+contracts, affected consumers and regression risks. Propose a bounded
+provider milestone with compatibility and rollback checks. Work only
+under its own approval. After tests, identify the API, committed evidence
+and exact revision for the producer's delivery decision. Leave the game
+and shared registry untouched.
+~~~
+
+### 35 · Verify the delivery in the game checkout
+
+~~~text
+As game coordinator, verify [delivery packet] with [original registry]
+and [confirmed digest]. Compare it with the request and review the provider
+commit and evidence. For the approved integration, verify the build resolves
+that exact revision. Run the consumer checks and challenge a wrong pin.
+Record the observed results, prior pin and rollback. Present the outcome
+for a decision. Prepare the receipt and proposed registry change only after
+authorization. Do not alter the framework checkout or publish automatically.
 ~~~

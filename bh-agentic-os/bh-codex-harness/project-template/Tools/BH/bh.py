@@ -12,6 +12,7 @@ from handoff import adopt, export, inspect_return, publish, reconcile
 from rules import ROLE, catalog, classify, graph, index, ingest, validate
 from runners import bind, bindings, pinned
 from workflow import ACTIVE, Session, prepare
+import coordination
 import efficiency
 import security
 
@@ -41,7 +42,9 @@ def parser():
     stats = sub.add_parser("usage", help="show local Codex usage for this checkout")
     stats.add_argument("--json", action="store_true")
     stats.add_argument("--history", action="store_true", help="include archived plans")
+    coordination.commands(sub)
     lookup = sub.add_parser("classify")
+    lookup.add_argument("--registry", type=Path)
     lookup.add_argument("capability")
     lookup.add_argument("--purpose", choices=ROLE, required=True)
     lookup.add_argument("--title-policy", action="store_true")
@@ -97,8 +100,16 @@ def main(argv):
     with lock():
         if cmd in ("import", "bind", "plan"):
             require(not ACTIVE.exists(), "finish or archive existing plan first")
-        if cmd == "classify":
-            print(json.dumps(classify(a.capability, a.purpose, a.title_policy, a.host_api), indent=2))
+        if cmd in ("registry", "fmr"):
+            print(json.dumps(coordination.run(a, cfg), indent=2))
+        elif cmd == "classify":
+            result = classify(a.capability, a.purpose, a.title_policy, a.host_api)
+            if a.registry:
+                import registry
+                result["discovery"] = registry.search(registry.load(a.registry), a.capability, catalog())
+                if result["discovery"]["candidates"]:
+                    result["next"] += ". Review local and shared candidates before creating or requesting work."
+            print(json.dumps(result, indent=2))
         elif cmd == "inspect-return":
             inspect_return(cfg, a.pointer, a.commit)
         elif cmd == "inventory":

@@ -1,4 +1,4 @@
-# Windows workstation setup · BH Codex Harness 1.6.1.1
+# Windows workstation setup · BH Codex Harness 1.6.1.2
 
 Use the [workstation installer](../Install-BH-HarnessTools.ps1) in a trusted, full clone of [boarshead-ai](https://github.com/BH-Studio/boarshead-ai). Keep these helper files beside it. This prepares a Windows x64 development PC for automation, C++ and browser testing. Design in ChatGPT needs no local tools. The [game installer](../install.py) is a separate step.
 
@@ -70,4 +70,4 @@ The installer searches versioned lab caches and common local and global npm loca
 | `-ValidateWindows` | Also run [Windows qualification](../QUICKSTART.md#windows-release-qualification) in a clean checkout with the browser lab and pinned UI scanner. |
 | `-HarnessRoot`, `-ReportPath` | Select the matching checkout or distribution and an unused report filename. |
 
-New lab files and compiler evidence live under `%LOCALAPPDATA%\BoarsHeadStudio\HarnessTools\1.6.1.1`. Compatible 1.6.1 tools are reused in place. To repeat the installer regression checks without downloading software, run `pwsh -NoProfile -File .\workstation\Test-Workstation.ps1` from the harness folder. These tests exercise mocked installation decisions separately from the release test inventory.
+New lab files and compiler evidence live under `%LOCALAPPDATA%\BoarsHeadStudio\HarnessTools\1.6.1.2`. Compatible 1.6.1 tools are reused in place. To repeat the installer regression checks without downloading software, run `pwsh -NoProfile -File .\workstation\Test-Workstation.ps1` from the harness folder. These tests exercise mocked installation decisions separately from the release test inventory.

@@ -9,3 +9,5 @@ Read the approved package at the supplied path. Check decisions, non-goals, prot
 **Reviewer.** Follow bh-review. Compare the baseline to all changed and new files. Read the supplied receipt and check evidence for every criterion, including pending human checks. Inspect raw observations as needed. Report gaps, test sensitivity and uncertainty in the verdict schema. No writes, acceptance or self-certification.
 
 **Both.** Keep replies concise. The parent runs pinned tools and enforces scope. Check failure details locally without copying logs, credentials or player information. Do not open unrelated agent transcripts. Additional specialist work needs separate authorization.
+
+**Shared module.** Check any approved registry results alongside the local catalog. Use bh-coordination for cross-repository boundaries. Report a missing dependency as BLOCKED or an ownership change as DESIGN_CONFLICT. Include the owner, required API, acceptance check and impact in the summary. Leave the request queue to the coordinator.

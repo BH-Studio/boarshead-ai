@@ -14,3 +14,5 @@ Route Nakama work by responsibility using Docs/Harness/NAKAMA.md. Load bh-nakama
 For a gameplay decision involving ownership, timing, input, replay, reuse or performance, route to [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md). Keep unrelated work on its existing route.
 
 Route approved interfaces to [bh-game-ui](../bh-game-ui/SKILL.md), input ownership to [bh-input-systems](../bh-input-systems/SKILL.md) and measured UI checks to [bh-ui-verify](../bh-ui-verify/SKILL.md). Use the approved scope even when directory names are generic.
+
+Route cross-repository ownership and dependency requests to [bh-coordination](../bh-coordination/SKILL.md). One coordinator handles its own checkout. Assign the other repository a separate approved scope.

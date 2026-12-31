@@ -14,3 +14,5 @@ For Nakama inspect relevant sections of Docs/Harness/NAKAMA.md, then use bh-naka
 For gameplay decisions use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md). Apply the relevant [SOLID questions and engineering checks](../bh-game-programming-patterns/references/CPP.md) to changed C++. Keep Three.js presentation outside simulation decisions. Record rationale and actual results in the existing worker summary.
 
 For screens use [bh-game-ui](../bh-game-ui/SKILL.md). For controls, focus and rebinding consult [bh-input-systems](../bh-input-systems/SKILL.md).
+
+If a missing dependency belongs to another repository, follow [bh-coordination](../bh-coordination/SKILL.md). Identify the contract and failing consumer case. Leave cross-repository requests and decisions to the coordinator.
