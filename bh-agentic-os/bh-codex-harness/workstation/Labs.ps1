@@ -74,9 +74,14 @@ function Resolve-BHLabPython {
         $name = ($pin -split '==')[0]
         if ($current.$name -eq 'broken' -or $current.$name -like 'conflict*') { throw "Resolve $name in $Folder before retrying." }
     }
-    # Keep exact matches intact. Let pip resolve dependencies from wheels only.
+    # Do not request packages that already meet the release contract.
+    $missing = @($Requirements | Where-Object {
+        $name = ($_ -split '==')[0]
+        $current.$name -ne 'ready'
+    })
+    if (!$missing.Count) { return $exe }
     Run-Checked $exe (@('-I','-B','-m','pip','--isolated','install','--disable-pip-version-check',
-        '--only-binary=:all:','--index-url','https://pypi.org/simple') + $Requirements)
+        '--only-binary=:all:','--index-url','https://pypi.org/simple') + $missing)
     $checked = Get-BHLabPythonInfo $exe
     foreach ($pin in $Requirements) {
         $name = ($pin -split '==')[0]

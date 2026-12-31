@@ -56,9 +56,22 @@ function Get-BHProducts {
         Get-ItemProperty -Path "$key\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
             Where-Object { $_.PSObject.Properties['DisplayName'] } | Select-Object DisplayName,InstallLocation
     }
+    # A Store alias by itself can be a download stub. Count only registered runtimes.
+    $appx = Run-Capture "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" @(
+        '-NoProfile','-NonInteractive','-Command',
+        'Get-AppxPackage -Name PythonSoftwareFoundation.Python.3* | ForEach-Object { $_.InstallLocation }')
+    if (!$appx.Code -and $appx.Text) {
+        foreach ($folder in ($appx.Text -split '\r?\n')) {
+            [pscustomobject]@{DisplayName='Python Store runtime';InstallLocation=$folder}
+        }
+    }
 }
 
 function Get-BHPythonPaths {
+    if ($BrowserBasePython) { $BrowserBasePython }
+    foreach ($bin in @("$env:LOCALAPPDATA\Python\bin","$env:USERPROFILE\.pyenv\pyenv-win\versions\*")) {
+        Get-Item -Path "$bin\python.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName
+    }
     foreach ($base in @("$env:LOCALAPPDATA\Programs\Python",$env:ProgramFiles,"$env:LOCALAPPDATA\Python")) {
         Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '^Python3\d+|^pythoncore-3\.' } | ForEach-Object { "$($_.FullName)\python.exe" }
@@ -94,7 +107,7 @@ function Get-BHToolSpecs([string[]]$VsPaths) {
     $clang = if ($LlvmBin) { "$LlvmBin\clang++.exe" }
     $spec = @(
         @{Name='Git'; File='git.exe'; Id='Git.Git'; Product='^Git( version |$)'; Known=@("$env:ProgramFiles\Git\cmd\git.exe","$env:LOCALAPPDATA\Programs\Git\cmd\git.exe")}
-        @{Name='Python'; File='python.exe'; Id='Python.Python.3.13'; Product='^Python \d+\.\d+'; Known=@(Get-BHPythonPaths); Explicit=$PythonPath}
+        @{Name='Python'; File='python.exe'; Id='Python.Python.3.13'; Product='^Python (Store runtime|\d+\.\d+)'; Known=@(Get-BHPythonPaths); Explicit=$PythonPath}
         @{Name='Node'; File='node.exe'; Id='OpenJS.NodeJS.LTS'; Product='^Node\.js\b'; Known=@("$env:ProgramFiles\nodejs\node.exe","$env:LOCALAPPDATA\Programs\nodejs\node.exe","$env:NVM_SYMLINK\node.exe")}
         @{Name='LLVM'; File='clang++.exe'; Id='LLVM.LLVM'; Product='^LLVM\b'; Known=$llvm; Explicit=$clang}
         @{Name='CMake'; File='cmake.exe'; Id='Kitware.CMake'; Product='^CMake\b'; Known=$cmake}
@@ -169,7 +182,8 @@ function Find-BHTool([hashtable]$Spec) {
     $sorted = @($good | Sort-Object Version -Descending)
     return [pscustomobject]@{
         Candidates=$sorted
-        Present=[bool]($Spec['Explicit'] -or $files.Count -or $registered.Count)
+        Present=[bool]($Spec['Explicit'] -or $files.Count -or $registered.Count -or
+            ($Spec.Name -eq 'Python' -and $BrowserBasePython))
     }
 }
 

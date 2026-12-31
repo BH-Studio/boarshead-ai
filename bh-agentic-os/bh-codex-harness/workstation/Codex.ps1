@@ -9,6 +9,10 @@ print(json.dumps([str(p) for p in discover()]))
     if ($r.Code) { throw 'Native CLI discovery failed. Check the checkout and use -CodexPath.' }
     $paths = @($r.Text | ConvertFrom-Json)
     $prefixes = @($codexPrefix,"$env:APPDATA\npm",$env:NPM_CONFIG_PREFIX)
+    if ($node -and $npmCli) {
+        $configured = Run-Capture $node @($npmCli,'prefix','--global','--offline','--no-update-notifier')
+        if (!$configured.Code -and $configured.Text -match '^[A-Z]:\\') { $prefixes += $configured.Text }
+    }
     $prefixes += @(Get-ChildItem -Path "$(Split-Path -Parent $lab)\*\codex" -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName)
     $shims = @(Get-Command codex.cmd,codex.ps1 -CommandType Application,ExternalScript -All -ErrorAction SilentlyContinue | ForEach-Object Source)
     $prefixes += @($shims | ForEach-Object { Split-Path -Parent $_ })

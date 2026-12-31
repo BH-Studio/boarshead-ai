@@ -74,3 +74,24 @@ jobs:
           if (($r.Tools | ConvertTo-Json) -ne ($before.Tools | ConvertTo-Json)) { throw 'Different paths chosen' }
           if (git status --porcelain) { throw 'Repository touched' }
           'Repeated setup reused the same tools.'
+      - name: Confirm missing CLI provision, signed-out hold and reuse
+        shell: pwsh
+        working-directory: bh-agentic-os/bh-codex-harness
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'unconfigured-codex'
+          $cli=$null
+          foreach ($attempt in 1,2) {
+            $file="$env:RUNNER_TEMP\cli-$attempt.json"
+            pwsh -NoProfile -File .\Install-BH-HarnessTools.ps1 -Install -SkipSmokeTests -ReportPath $file
+            if ($LASTEXITCODE -ne 2) { throw 'Expected exit 2 without ChatGPT sign-in' }
+            $r=Get-Content -Raw $file | ConvertFrom-Json
+            if ($r.Blockers.Count -ne 1 -or $r.Blockers[0].Check -ne 'Codex CLI preflight' -or $r.Blockers[0].Detail -notmatch 'ChatGPT login is required') { throw 'Unexpected failure' }
+            if (!$r.Tools.Codex -or !(Test-Path $r.Tools.Codex -PathType Leaf)) { throw 'No CLI' }
+            if ($attempt -eq 1) {
+              $cli=$r.Tools.Codex
+              if ($r.RequestedProducts.Count -gt 1 -or ($r.RequestedProducts.Count -and $r.RequestedProducts[0] -ne '@openai/codex')) { throw 'Unexpected package' }
+            } elseif ($r.RequestedProducts.Count -or $cli -ne $r.Tools.Codex) { throw 'Installed a second CLI' }
+          }
+          if (git status --porcelain) { throw 'Repository touched' }
+          'Same CLI used after signed-out preflight. No login or inference.'
+          exit 0
