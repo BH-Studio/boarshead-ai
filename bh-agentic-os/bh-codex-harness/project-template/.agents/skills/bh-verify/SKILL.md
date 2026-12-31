@@ -20,3 +20,5 @@ For cross-target work consult Docs/Harness/TARGETS.md. Keep clocks, build eviden
 For gameplay use the [scenario checks](../bh-game-programming-patterns/references/GAMEPLAY.md) that fit the criterion. Require a measured count of eligible cases for each required assertion. A zero count cannot establish the claim. Compare each target to an independent expectation before comparing targets to each other.
 
 For Three.js inspect [browser evidence](../../../Docs/Harness/BROWSER.md). Correlate input, consumed action, camera and scene changes with the actual frames. A simulation trace alone cannot verify the displayed result.
+
+For interactive screens check [bh-ui-verify](../bh-ui-verify/SKILL.md) and the [UI runner](../../../Docs/Harness/UI.md).

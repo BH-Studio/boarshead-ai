@@ -11,6 +11,7 @@ param(
     [string]$HarnessRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$PythonPath,
     [string]$BrowserBasePython,
+    [string]$AxePath,
     [string]$CodexPath,
     [string]$LlvmBin,
     [string]$ReportPath
@@ -20,10 +21,11 @@ $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 if (!$IsWindows -or ![Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell 7.2+ on Windows.' }
 if ($SkipBrowser -and $ValidateWindows) { throw '-ValidateWindows requires browser dependencies.' }
+if ($SkipBrowser -and $AxePath) { throw 'Choose -SkipBrowser or -AxePath.' }
 if ($SkipCodex -and $CodexPath) { throw 'Choose -SkipCodex or -CodexPath, not both.' }
 if (($Install -or $RelayTools) -and $PSHOME -match 'OpenAI\.CodexPrimaryRuntime') { throw 'Run provisioning from normal installed PowerShell 7 outside the Codex app sandbox.' }
 if ($ReportPath -and (Test-Path -LiteralPath $ReportPath)) { throw 'Report path already exists; select a new filename before proceeding.' }
-$version='1.6.1'
+$version='1.6.1.1'
 $root=$null
 if (Test-Path -LiteralPath $HarnessRoot -PathType Container) {
     foreach ($candidate in @($HarnessRoot,(Join-Path $HarnessRoot 'bh-agentic-os\bh-codex-harness'),(Join-Path $HarnessRoot 'bh-codex-harness'))) {
@@ -39,6 +41,7 @@ $codexPrefix=Join-Path $lab 'codex'
 . "$PSScriptRoot\Tools.ps1"
 . "$PSScriptRoot\VisualStudio.ps1"
 . "$PSScriptRoot\Labs.ps1"
+. "$PSScriptRoot\Axe.ps1"
 . "$PSScriptRoot\Codex.ps1"
 
 function Record([string]$Name,[string]$Status,[string]$Detail,[bool]$Required=$true) {
@@ -136,6 +139,13 @@ function Review-BHWorkstation([bool]$provision) {
         $browser = $labs.Chromium
         $browserPython = $labs.BrowserPython
         if ($labs.Cache) { $env:PLAYWRIGHT_BROWSERS_PATH = $labs.Cache }
+        if (!$SkipBrowser) {
+            try {
+                $candidates = @(Get-BHAxePackages $lab $root $node $npmCli)
+                $toolPaths['Axe'] = Resolve-BHAxe $lab $candidates $AxePath ($apply -and $verified)
+                Record 'UI accessibility' PASS "axe-core $axeVersion | $($toolPaths['Axe'])"
+            } catch { Record 'UI accessibility' BLOCKED $_.Exception.Message }
+        } else { Record 'UI accessibility' SKIP 'Browser lab excluded.' $false }
 
         Use-BHDirectory $PSHOME
         if ($verified) {
@@ -185,8 +195,13 @@ function Review-BHWorkstation([bool]$provision) {
             } else { Record 'Compiler smoke controls' SKIP 'Run -Install without -SkipSmokeTests for native/Wasm/fleet controls.' $false }
 
             if ($ValidateWindows) {
-                if ($verified -and $browser) {
-                    try { $out=Join-Path $lab ('windows-'+[guid]::NewGuid().ToString('N')); Run-Checked $browserPython @('-B',(Join-Path $root 'validate_windows.py'),'--browser',$browser,'--out',$out); $evidence['Windows']=$out; Record 'Windows qualification' PASS "Evidence: $out" }
+                if ($verified -and $browser -and $toolPaths['Axe']) {
+                    try {
+                        $out=Join-Path $lab ('windows-'+[guid]::NewGuid().ToString('N'))
+                        Run-Checked $browserPython @('-B',(Join-Path $root 'validate_windows.py'),'--browser',$browser,'--axe',$toolPaths['Axe'],'--out',$out)
+                        $evidence['Windows']=$out
+                        Record 'Windows qualification' PASS "Evidence: $out"
+                    }
                     catch { Record 'Windows qualification' FAIL $_.Exception.Message }
                 } else { Record 'Windows qualification' BLOCKED 'Run -Install with browser setup first.' }
             } else { Record 'Windows qualification' SKIP 'Run -ValidateWindows after provisioning for full offline Windows/browser qualification.' $false }

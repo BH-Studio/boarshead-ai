@@ -21,6 +21,23 @@ def cpp_scope(units):
                for unit in units for path in unit.get("paths", ()))
 
 
+def interface_scope(units):
+    """Return the skill hints for explicit ownership paths, never package prose."""
+    ui = inputs = False
+    for unit in units:
+        for path in unit.get("paths", ()):
+            # Split PascalCase, acronym prefixes, kebab-case and file extensions.
+            parts = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", path)
+            parts = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", parts)
+            words = set(re.findall(r"[a-z0-9]+", parts.lower()))
+            ui |= bool(words & {"ui", "hud", "menu", "menus", "overlay", "overlays", "widget",
+                                "widgets", "dialog", "dialogs", "viewmodel", "screens", "reticle"}
+                       or path.lower().endswith((".css", ".html", ".tsx", ".jsx", ".vue", ".svelte", ".uxml")))
+            inputs |= bool(words & {"gamepad", "gamepads", "keybinds", "keybindings", "rebind",
+                                    "input", "inputs", "rebinding", "hotkeys"})
+    return ui, inputs
+
+
 def distinct(items, label):
     require(len({s.casefold() for s in items}) == len(items), "duplicate " + label)
     return set(items)

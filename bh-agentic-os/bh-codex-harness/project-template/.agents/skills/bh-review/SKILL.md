@@ -19,3 +19,5 @@ For Nakama use bh-nakama-verify and examine registration, SDK lifetime, admissio
 For a security or capture claim, inspect the applicable policy, expected assertions, named build and target in the local receipt. See Docs/Harness/SECURITY.md and EVIDENCE.md as needed. Stop on unavailable, skipped or altered proof. Keep raw data private.
 
 For gameplay changes use [bh-game-programming-patterns](../bh-game-programming-patterns/SKILL.md) to trace ownership, reset and timing. For C++ inspect [SOLID, lifetime and target evidence](../bh-game-programming-patterns/references/CPP.md). For Three.js compare input, state and visible output on the same timeline. Check how often each required precondition actually occurred. Keep these points in the quality conclusion and remain read-only.
+
+For UI inspect [bh-ui-verify](../bh-ui-verify/SKILL.md) and compare each visible channel to the same committed value.

@@ -153,7 +153,7 @@ function Invoke-BHLabs {
     $roots = @($LabRoot)
     if (Test-Path -LiteralPath $parent -PathType Container) {
         $roots += @(Get-ChildItem -LiteralPath $parent -Directory -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' -and !$_.LinkType } | ForEach-Object FullName)
+            Where-Object { $_.Name -match '^\d+\.\d+\.\d+(\.\d+)?$' -and !$_.LinkType } | ForEach-Object FullName)
     }
     $candidates = @(foreach ($rootDir in ($roots | Select-Object -Unique)) {
         foreach ($kind in @('browser','relay')) {

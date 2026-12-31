@@ -57,3 +57,9 @@ For an approved Nakama milestone use K14 to add the Architecture/NakamaIntegrati
 ## Cross-target handoff
 
 Identify each build, clock, input path, target and decisive observation separately. For deterministic claims, pin the seed and tick-indexed actions. Require initial state, consumed actions, actual steps, final state and cleanup. For flight, cover focus loss, pointer reacquisition, full orientation and an asymmetric visible landmark. For engine reports, supply exact case names and qualify editor and player separately. For performance, freeze the environment, workload, warm-up, limits and comparison method. Treat missing capabilities as unverified. Apply the optional helpers in Docs/Harness/TARGETS.md only when relevant.
+
+## Optional UI handoff
+
+Under existing K13 knowledge, use Design/Interface for Uma's approved screen flow, component states, theme roles, mappings and layout matrix. Use Architecture/InterfaceAdapter for snapshot ownership, normalization, storage, focus and recovery. Map each automated criterion to the exact observations supplied by the approved runner. For example, impact.hull, impact.label and impact.bar should refer to separate state, text and image measurements when all three exist. Use separate checks for different adapters. Never invent a binding or list an unsupported observation. Add a human criterion for readability.
+
+At return distinguish the viewport, build, locale, browser, physical or simulated inputs, named failures, unresolved audit items and human observations. Include evidence references and the first differing value. Keep full traces in protected storage. No new K13 fields or routine model calls are required.

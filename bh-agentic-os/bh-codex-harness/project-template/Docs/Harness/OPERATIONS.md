@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1
+# Operating a BH game checkout · 1.6.1.1
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -84,3 +84,7 @@ Use a separate machine to review a committed return if helpful. Continue executi
 See [target validation](TARGETS.md) for optional cross-target measurements and exact engine report checks.
 
 For supervised Nakama development checks, follow [LAN validation](NAKAMA-LAN.md). Ordinary chats and the coordinator never launch that procedure.
+
+## Interface changes
+
+For a screen or control, inspect the approved [screen brief](UI-SPEC.md) and the [UI verification guide](UI.md). Explicit UI and input paths add focused guidance to workers and reviewers. Directory-only ownership can require manual routing. Hints never grant authority or change verification.
