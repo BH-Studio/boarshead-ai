@@ -1,5 +1,12 @@
 # Changes
 
+## 1.6.1.4 · January 1, 2027
+
+- Resolve GitHub HTTPS and SSH identities locally. Check explicit IDs, remote selection, registered roles and context-sensitive example values. Preserve intentional unregistered custom IDs.
+- Report selected and recommended targets in preview. Protect valid settings on upgrade. Use [repair](INSTALLATION.md#upgrade-or-correct-an-identity) to correct an identity, replace a target set or reconcile a supported installation. Review history before sensitive changes and retain local backups for rollback.
+- Extend installed preflight with approved registry and release comparisons. Distinguish repository declarations, module compatibility and build evidence. Keep K13 at 1.0.0 and preserve both registry formats.
+- Replace copyable sample installation identities with detection or explicit input. Add [eight worked examples](INSTALLATION.md), troubleshooting, operator prompts, regression tests and manual source for this update.
+
 ## 1.6.1.3 · December 31, 2026
 
 - Add planned ownership to private registry format 1.1.0. Keep legacy 1.0.0 snapshots and the K13, project and FMR formats unchanged.

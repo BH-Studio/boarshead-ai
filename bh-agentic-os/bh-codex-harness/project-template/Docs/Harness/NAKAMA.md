@@ -1,6 +1,6 @@
 # Integrating a game with Nakama
 
-This is the Nakama supplement for BH Codex Harness 1.6.1.3. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
+This is the Nakama supplement for BH Codex Harness 1.6.1.4. Nakama plans require Enhanced or Release mode and a separately attested review. See [usage and limits](USAGE.md). Use the [operator workflow](OPERATIONS.md) for normal import, approval, execution, Git exchange, review and recovery. This distribution installs instructions, validation and a limited service test. The approved game repository is where Codex writes and builds client, host, runtime, server, infrastructure and test files.
 
 ## 1. Prepare the two workspaces
 
@@ -14,7 +14,7 @@ python -B Tools/BH/bh.py preflight
 python -B Tools/BH/bh.py inventory
 ~~~
 
-Expect CLI 1.6.1.3 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
+Expect CLI 1.6.1.4 and project records 1.0.0. For a real integration, provision the pinned toolchain, SDK, service and game-specific test runners separately. Preflight checks local repository and runner conditions. It cannot tell you whether a selected Nakama service is ready.
 
 ## 2. Design one authority per mode
 

@@ -1,4 +1,4 @@
-# Quick start · BH Codex Harness 1.6.1.3
+# Quick start · BH Codex Harness 1.6.1.4
 
 **Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
 
@@ -12,7 +12,7 @@
 
 Use the [prompt library](PROMPTS.md) for what to say. Run the PowerShell examples in a trusted terminal. Replace sample IDs and paths, check the result of each command and stop on errors. The game needs its own Git repository. Keep the studio distribution outside it.
 
-Working with a framework repository? See [Coordinate framework work](#coordinate-framework-work) for the two-checkout rehearsal and transfer steps.
+**Setting up a framework?** Complete steps 0 and 1, then use [the framework installation example](INSTALLATION.md#set-up-a-framework-or-game) and [check both checkouts](INSTALLATION.md#check-both-sides-of-a-request). Skip the game design steps for installation. For a game with two targets, see [ER-LoM](INSTALLATION.md#configure-browser-or-external-work).
 
 ## 0. Prepare a Windows workstation
 
@@ -55,13 +55,13 @@ Resolve failures before installation. Check skips against the [verification reco
 2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
 3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
 
-**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.3. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.4. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
 
 ## 3. Install or upgrade one game
 
 For a new game, start with a game repository containing a first commit such as a README. Clone it and use a clean, named development branch such as `milestone/m01`. Ensure the configured remote (normally `origin`) points to that game. A first commit gives the coordinator a Git HEAD. An authorized publisher will need permission to publish the handoff before planning.
 
-In the distribution root, replace the example path, stable project ID and target. Repeat `--platform` for more targets. Use `--synthetic` only in a disposable rehearsal. For an upgrade, preserve the project ID and synthetic setting, finish or archive active work and read the [upgrade notes](#upgrade-notes).
+Run from the distribution root. The installer checks the Git remote and reads `Registry/BH-Framework-Registry.json` when present. Review the suggested ID. A registered project must match exactly, including case. Keep `--synthetic` for disposable rehearsals. For an upgrade finish or archive active work and read the [upgrade notes](#upgrade-notes).
 
 **Codex compatibility is checked during workstation review and game installation or upgrade.** Preview and apply both inspect local metadata, so changes between them invalidate the preview. Ordinary Codex chats and the game coordinator do not repeat discovery, login or catalog checks.
 
@@ -79,22 +79,26 @@ The example uses manual execution so you can direct an existing Codex session yo
 
 ~~~powershell
 $dist = (Get-Location).Path
-$game = 'D:\Games\Orbit'
+$game = (Resolve-Path -LiteralPath (Read-Host 'Game Git root') -ErrorAction Stop).Path
 git -C $game status --short --branch
 if ($LASTEXITCODE) { throw 'Check the game path and branch' }
-$options = @('--target', $game, '--project', 'Orbit', '--platform', 'native', '--manual')
+git -C $game remote
+$options = @('--target', $game, '--manual')
+# For a shared registry outside this checkout, uncomment the next line
+# $options += @('--registry', (Read-Host 'Absolute path to approved registry JSON'))
+# For a NEW dual-target project, uncomment the next line
+# $options += @('--platform', 'native', '--platform', 'web')
 # Automatic alternative, after inspecting the native executable
 # Get-Command codex.exe -All | Select-Object -ExpandProperty Source
 # $cli = Read-Host 'Absolute path to the reviewed native codex.exe'
-# $options = @('--target', $game, '--project', 'Orbit', '--platform', 'native', '--codex', $cli)
+# $options = @($options | Where-Object { $_ -ne '--manual' }) + @('--codex', $cli)
 # $options += '--probe'  # Only for a separately authorized live request
 $preview = python -B install.py preview @options | ConvertFrom-Json
-if ($LASTEXITCODE) { throw 'Inspect the preview failure' }
-$preview.preflight
-$preview.probe_requested
-$preview.changes
-$preview.token
+if ($LASTEXITCODE -or !$preview.token) { throw 'Inspect the preview failure' }
+$preview | ConvertTo-Json -Depth 12
 ~~~
+
+**Before applying**, check the destination, owner/name, role, exact project ID, targets and warnings. Fresh BHF and ER-LoM installs normally propose `native` and `web`. Other new projects generally start with `native`. Existing selections stay intact by default. Use `--remote` for an ambiguous remote and [the setup guide](INSTALLATION.md) for local repositories, custom IDs or repairs. A target declaration says where a project can run. Each module and build needs its own evidence.
 
 The bundled catalog describes local support. **Only a live request tests service access.** If approved, add `--probe` before preview and keep the same options for apply. Only confirmed apply sends one ephemeral, read-only, medium-effort request in an empty temporary repository. It must return `MODEL_TEST_SUCCESS` and complete token counts. Failure stops setup before writing to the game. This optional request consumes account allowance separately from any plan budget.
 
@@ -108,7 +112,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.6.1.3`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.6.1.4`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -129,8 +133,9 @@ Review the installed tools, settings, protected paths and line endings. Commit t
 ### Establish a real check
 
 ~~~powershell
-python -B Tools/BH/bh.py preflight
-if ($LASTEXITCODE) { throw 'Check project and runner integrity' }
+$release = Join-Path $dist 'release.json'
+python -B Tools/BH/bh.py preflight --release $release
+if ($LASTEXITCODE) { throw 'Check project, release and runner integrity' }
 python -B Tools/BH/bh.py inventory
 if ($LASTEXITCODE) { throw 'Inspect the module catalog' }
 ~~~
@@ -297,13 +302,15 @@ $token = Read-Host 'Last install transaction token'
 python -B install.py rollback --target $game --confirm $token
 ~~~
 
-Rollback checks installed files and backups, preserves later edits by stopping on conflicts, and retains local runtime and backups. Check Git status in the game, especially if the overlay's `.gitignore` was removed. Reconcile already shared changes through normal Git review.
+See the [rollback and recovery checklist](INSTALLATION.md#change-targets-and-recover-safely). Rollback checks installed files and backups, preserves later edits by stopping on conflicts, and retains local runtime and backups. Check Git status in the game, especially if the overlay's `.gitignore` was removed. Reconcile already shared changes through normal Git review.
 
 ## Upgrade notes
 
-**Upgrading from 1.0 through 1.6.1.2?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**New in 1.6.1.4** - Use [case 5 for an upgrade and case 6 for an incorrect ID](INSTALLATION.md#upgrade-or-correct-an-identity). Omit identity and target overrides during routine upgrades. A fresh tracked clone or stale private receipt may need `--repair`. Keep the receipt and backups private. Use [case 7](INSTALLATION.md#change-targets-and-recover-safely) for a deliberate target change. Pass the same options for preview and apply. If a repair requests a history review, inspect the affected records and bind the acknowledgment to the reported digest. This release requires no K13 or knowledge format change.
 
-**Direct upgrade from 1.6.1.** Use the original managed checkout. Preview the current distribution directly, then apply the reviewed changes in step 3. Include K01 along with the 1.6.1.2 Project updates below. A fresh clone normally lacks the private `.bh/install/managed.json` receipt. If the installer flags a collision, use the original managed checkout or review an explicit migration. Keep existing edits and avoid inventing a receipt.
+**Upgrading from 1.0 through 1.6.1.3?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+
+**Direct upgrade from 1.6.1.** Use the original managed checkout. Preview the current distribution directly, then apply the reviewed changes in step 3. Include K01 along with the 1.6.1.2 Project updates below. A fresh clone normally lacks the private `.bh/install/managed.json` receipt. Use the original managed checkout for older versions. A clean tracked overlay can be adopted only when it matches a supported release. Resolve other collisions through a reviewed migration. Keep existing edits and avoid inventing a receipt.
 
 **New in 1.6.1.3** — Refresh the Project instructions, K08 and K12. Upgrade both sides before opening a 1.1.0 registry. Keep the original snapshot with any open request. A 1.0.0 registry still works. Never copy a planned row into the installed local catalog as implemented code.
 
@@ -323,7 +330,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.3.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.4.
 
 ## Windows release qualification
 
@@ -333,7 +340,7 @@ Rollback checks installed files and backups, preserves later edits by stopping o
 python -B readiness.py
 ~~~
 
-To run Windows validation, including the 293-test suite and all four browser pilots, use the following single command. The browser option allows downloads of pinned packages, Chromium and axe-core into temporary storage. The game fixture runs offline. No live Nakama server is required.
+To run Windows validation, including the [entire release suite](evaluations/release_tests.json) and all four browser pilots, use the following single command. The browser option allows downloads of pinned packages, Chromium and axe-core into temporary storage. The game fixture runs offline. No live Nakama server is required.
 
 ~~~powershell
 python -B validate_windows.py --with-browser
@@ -450,6 +457,8 @@ Both clean builds should end at `[11,4,1,20]`. A deliberate cooldown mutation mu
 The [Three.js flight pilot](examples/flight/README.md) also runs separately using the [pinned browser setup](examples/playtest/README.md). If Windows validation already ran with a browser, inspect its flight directory. Keep generated reports private. For a game milestone, select the relevant [installed target checks](project-template/Docs/Harness/TARGETS.md) and pin builds and expectations before planning. Require fresh results per build. Do not bind the synthetic lab as game evidence.
 
 ## Coordinate framework work
+
+Run [case 8](INSTALLATION.md#check-both-sides-of-a-request) on both installations first. Resolve identity, payload and catalog drift before opening a request. A game and a framework have distinct registered IDs. Requests must share at least one target with the requester. The provider must declare every requested target before receiving. Check the module itself separately. A dual-target repository can host a native-only module.
 
 **Using an existing catalog** — From an installed checkout, supply explicit paths. Pick the owner ID from the search result. In a planned match, request creation at that owner's registered path. Only implemented entries can be pinned. Keep the game lock unchanged until integration passes.
 

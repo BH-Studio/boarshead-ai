@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import registry
+from identity import checkout
 from common import (ROOT, RUN, clean, digest, git, head, parse, relative, require,
                     safe, save, under)
 from rules import catalog, distinct, index
@@ -173,10 +174,8 @@ def validate(data, cfg):
 
 def check_checkout(repository, cfg):
     if not cfg["synthetic"]:
-        url = git("remote", "get-url", cfg["remote"])
-        match = re.fullmatch(r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
-                             r"([^/]+/[^/]+?)(?:\.git)?/?", url, re.I)
-        require(match and match[1].casefold() == repository.casefold(),
+        _, actual = checkout(ROOT, cfg["remote"])
+        require(actual and actual.casefold() == repository.casefold(),
                 "configured GitHub remote differs from registered project")
 
 
@@ -278,6 +277,7 @@ def request(a, cfg, snapshot):
     require((old is not None) == (q["kind"] == "extend"), "check module ID and request type")
     validate(data, cfg)
     proposal(snapshot, data)
+    require(set(q["targets"]).intersection(cfg["targets"]), "request has no target in common with requester")
     current = catalog()
     matches = registry.search(snapshot, q["capability"], current)["candidates"]
     if q["kind"] == "create":
@@ -300,6 +300,8 @@ def receive(a, cfg, snapshot):
     project = cfg["project"]
     if data["response"] is None:
         require(project == data["request"]["owner"], "only provider receives requests")
+        require(set(data["request"]["targets"]) <= set(cfg["targets"]),
+                "request exceeds provider project targets, inspect the owner configuration")
         require(not location(key).exists(), "duplicate or stale request")
         return store(data, cfg, new=True)
     previous = local(key, cfg)

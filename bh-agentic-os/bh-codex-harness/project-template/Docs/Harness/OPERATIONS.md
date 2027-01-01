@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1.3
+# Operating a BH game checkout · 1.6.1.4
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -14,6 +14,21 @@ Invoke-BHGame preflight
 Invoke-BHGame inventory
 ~~~
 
+## Check the installed repository
+
+Before planning, upgrading or exchanging a request, identify the checkout by its Git remote. The registered owner and repository must map to the exact case-sensitive project ID. The local registry, when present, lives at `Registry/BH-Framework-Registry.json`. Compare it with the approved master. From a 1.6.1.4 checkout use the helper above. For a standalone project omit the registry option.
+
+~~~powershell
+$release = Read-Host 'Absolute path to the approved distribution release.json'
+$registry = Read-Host 'Absolute path to the approved framework registry JSON'
+Invoke-BHGame preflight --release $release --registry $registry
+Invoke-BHGame inventory
+~~~
+
+Preflight is a local diagnostic. Check the trusted manifest for payload and version drift. Review project settings and the editable module catalog separately from distribution hashes. A successful check leaves platform builds, actual dependency checkout revisions and GitHub publication to verify. See [target evidence](TARGETS.md) and [coordination](COORDINATION.md).
+
+If an installed ID or target list is wrong, finish or archive active work with its original tools. Check the lock owner, open requests, prior decisions and pins. In the separate studio distribution follow INSTALLATION.md and preview with `--repair`. Review the complete proposed target set before applying. Preserve private state and historical evidence. A historical conflict requires a reviewed migration. Never edit receipts to force a match.
+
 ## Prepare and approve the work
 
 Use [the quality guide](QUALITY.md) to map approved criteria to checks, units and human observations before freezing the plan. Run `python -B Tools/BH/bh.py test-plan FILE` against an incoming or imported package. This step is local and optional.
@@ -21,7 +36,7 @@ Use [the quality guide](QUALITY.md) to map approved criteria to checks, units an
 1. Inspect `.bh/project.json` for the game identity, targets, protected paths, limits, review policy, remote and synthetic flag. Compare `.bh/modules.json` with real ownership before the first milestone. Use `bh classify CAPABILITY --purpose capability` with `--title-policy` or `--host-api` where applicable. This produces a shortlist for design review.
 2. In the game's ChatGPT Project, obtain approval for the system and its K13 milestone. Transfer the JSON outside the checkout. Run `bh validate FILE` and `bh import FILE`. Inspect the immutable package under `Docs/BH/Milestones/ID/rN/package.json` and the Project, Design, Architecture and Decisions pages. Send conflicts to ChatGPT for a new revision.
 3. Inspect every executable, script, hook and dependency before running it. Bind each test by the package's runner ID. The coordinator pins the executable and each declared `--input`. For example, `bh bind Probe python --input Tools/Tests/observe.py --timeout 180 '--' -B Tools/Tests/observe.py` requires that reviewed helper in the game. Quote the separator through a PowerShell function. Keep build products in ignored scratch storage.
-4. For automatic work, bind the exact CLI selected at installation, including after a change of binary. The installer preserves existing local bindings. Skip this step for manual work. The compatibility checks belong to the studio installer. A normal game preflight only checks repository and runner integrity. It never queries the CLI catalog, login or a model.
+4. For automatic work, bind the exact CLI selected at installation, including after a change of binary. The installer preserves existing local bindings. Skip this step for manual work. The compatibility checks belong to the studio installer. Game preflight checks the repository, configuration and runner integrity. It never queries the CLI catalog, login or a model.
 
 ~~~powershell
 $selection = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight

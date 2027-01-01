@@ -9,11 +9,12 @@ from pathlib import Path
 from common import (BH, DISTRIBUTION, PROFILES, RUN, VERSION, clean, contract, digest, git, head, lock,
                     project, read, require, safe, snapshot)
 from handoff import adopt, export, inspect_return, publish, reconcile
-from rules import ROLE, catalog, classify, graph, index, ingest, validate
+from rules import ROLE, catalog, classify, ingest, validate
 from runners import bind, bindings, pinned
 from workflow import ACTIVE, Session, prepare
 import coordination
 import efficiency
+import identity
 import security
 
 
@@ -21,7 +22,10 @@ def parser():
     root = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     root.add_argument("--version", action="version", version=DISTRIBUTION)
     sub = root.add_subparsers(dest="command", required=True)
-    for name in ("preflight", "inventory", "begin", "status", "pause", "repair", "return", "check"):
+    health = sub.add_parser("preflight", allow_abbrev=False)
+    health.add_argument("--registry", type=Path, help="approved snapshot to compare with the checkout")
+    health.add_argument("--release", type=Path, help="approved release.json for installed file verification")
+    for name in ("inventory", "begin", "status", "pause", "repair", "return", "check"):
         sub.add_parser(name)
     for name in ("validate", "import", "change", "security"):
         sub.add_parser(name).add_argument("file", type=Path)
@@ -115,10 +119,15 @@ def main(argv):
         elif cmd == "inventory":
             print(json.dumps(catalog(), indent=2))
         elif cmd == "preflight":
-            graph(index(catalog()))
+            report = identity.preflight(cfg, catalog(), a.registry, a.release)
             for item in bindings().values():
                 pinned(item)
-            print(cfg["project"], DISTRIBUTION, "contract", VERSION, "synthetic" if cfg["synthetic"] else "game", cfg["targets"])
+            print(cfg["project"], DISTRIBUTION, "contract", VERSION, "synthetic" if cfg["synthetic"] else report["role"])
+            print("Repository", report["repository"], "remote", report["remote"], "registry", report["registry_digest"])
+            print("Declared targets", cfg["targets"], "recommended", report["recommended_targets"],
+                  "(no build or tooling verification)")
+            for warning in report["warnings"]:
+                print("WARNING", warning)
             print("Git", head(), "visible files", len(snapshot()), "runners", list(bindings()))
             print("Active task", ACTIVE.exists(), "working tree clean", not bool(git("status", "--porcelain")))
         elif cmd == "bind":

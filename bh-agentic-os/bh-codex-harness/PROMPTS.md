@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.1.3 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1.4 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -17,6 +17,8 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Scope a target, check setup or add a prompt | [23–25 · Extensions](#optional-work) | As needed |
 | Choose a pattern and challenge the evidence | [26–27 · Engineering](#choose-and-test-a-pattern) | ChatGPT, then read-only Codex |
 | Design, implement and review an interface | [30–32 · UI](#design-and-test-ui) | ChatGPT, Codex and reviewer |
+| Find a planned module | [36 · Routing](#route-planned-work) | Read-only Codex |
+| Diagnose a checkout or review a repair | [37-38 · Installation](#inspect-an-installation) | Read-only Codex |
 | Coordinate a module change across two repositories | [33–35 · Framework](#coordinate-a-framework-change) | Producer and both coordinators |
 | Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
@@ -378,11 +380,12 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.1.3 distribution and the separate
+Check this BH Codex Harness v1.6.1.4 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
-a manual installation with install.py preview for [project ID]
-and [targets]. Explain any conflicts, prerequisites and proposed
+a manual installation with install.py preview. Derive the ID from Git
+and the approved registry where applicable. Compare recommended
+and existing targets. Explain conflicts, prerequisites and proposed
 changes. Distinguish optional tools from actual blockers. Do not
 apply, edit, push, run live probes or start another model session.
 ~~~
@@ -561,4 +564,33 @@ implementations and planned entries separately. Give the exact owner,
 ID and path. If a plan matches, draft a creation request with a measurable
 test and list dependent work that must wait. If code exists, verify its
 API and commit and assess reuse or extension. Leave all pins unchanged.
+~~~
+
+## Inspect an installation
+
+### 37 · Compare a checkout with its registration
+
+**Read-only Codex.** Use from an installed checkout with approved absolute paths. See the [coordination check](INSTALLATION.md#check-both-sides-of-a-request).
+
+~~~text
+Inspect this checkout against [approved release.json] and [approved
+registry path]. Compare Git identity, registered owner and role,
+exact project ID, targets, local module catalog and dependencies.
+Run the installed preflight with --release and --registry if supported.
+Separate project declarations, compatible modules and actual build
+evidence. Report discrepancies and unresolved checks. Keep URLs with
+credentials private. Do not edit, publish or open a request.
+~~~
+
+### 38 · Preview a correction
+
+**Codex in the distribution.** Use [the repair procedure](INSTALLATION.md#upgrade-or-correct-an-identity) before a controlled change.
+
+~~~text
+For [checkout root], compare the current configuration with [approved
+registry path]. Investigate any mismatch. If a repair is needed, show
+the ordinary preview result and a manual --repair preview with the
+approved complete target list [targets]. Identify the proposed exact ID,
+history requiring review, active work, locks, receipt state and rollback
+requirements. Stop before acknowledgment, apply, or any file change.
 ~~~

@@ -1,6 +1,18 @@
-# Target validation · 1.6.1.3
+# Target validation · 1.6.1.4
 
 Use [targets.py](../../Tools/BH/targets.py) only in a reviewed local runner. All helpers are optional. The producer selects an immutable build, target, mode, exact expected results and required capabilities before approving the plan. A test report cannot supply its own pass criteria. Keep K13 checks at version 1.0.0 with kind `observations`. Use a separate check for each editor, packaged player, browser and server.
+
+## Read target declarations
+
+Keep three questions separate before selecting a check.
+
+| Question | Evidence |
+| --- | --- |
+| What can this repository host? | The project target list. A portable repository can declare both `native` and `web`. Use the installer repair workflow to change the entire list. |
+| What can this module run on? | Its reviewed API, registry entry and transitive dependencies. Native-only authoritative hosts and engine adapters can coexist with portable libraries and browser adapters. |
+| What actually ran? | A reviewed result for an exact build, environment and target. Confirm the required compiler, runtime, browser and bindings independently. |
+
+For WebAssembly in a Three.js application use the browser target `web`. Keep browser bindings outside portable C++. A native headless server can be verified separately. A configuration or tool inventory alone cannot establish parity.
 
 ## Bind a converter
 

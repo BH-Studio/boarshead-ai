@@ -52,6 +52,16 @@ def verify():
                     target = (p.parent / link.split("#")[0]).resolve()
                     check(target.is_relative_to(ROOT) and target.exists(), "broken local link " + str(p) + " " + link)
     check(found == manifest["payload"], "payload differs from release.json")
+    check({"Tools/BH/identity.py", "Tools/BH/coordination.py"} <= set(found)
+          and {"INSTALLATION.md", "tests/test_repair.py", "tests/test_health.py", "manual/build.py",
+               "manual/README.md", "migration/1.6.1.3.json"} <= set(names), "missing repair coverage or source")
+    for key, expected in {
+        "migration/1.6.1.3.json": "91b4cf9d536432e5d991f85b8e92e98397aba6f7c39f8d9a2a873670878f2c23",
+        "chatgpt-project/Knowledge/K13_MILESTONE.schema.json":
+            "89186ecc39c7d24691a431362a3a252883cfcf63cae9f6c857127d99bbd94176",
+    }.items():
+        check(hashlib.sha256((ROOT / key).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == expected,
+              "frozen input changed " + key)
     check({"Tools/BH/testplan.py", "Docs/Harness/QUALITY.md", ".agents/skills/bh-review/SKILL.md",
            ".agents/skills/bh-verify/SKILL.md"} <= set(found), "missing quality components")
     patterns = ".agents/skills/bh-game-programming-patterns/"
@@ -111,7 +121,7 @@ def verify():
           "missing multi-repository coordination components")
     check(not any(n.startswith("examples/coordination/") for n in found), "coordination fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 293
+    check(inventory == sorted(set(inventory)) and len(inventory) == 323
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -150,7 +160,7 @@ def verify():
     check(len(skills) == 18 and {"bh-coordination", "bh-game-ui", "bh-input-systems", "bh-ui-verify",
           "bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.6.1.3" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.1.4" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

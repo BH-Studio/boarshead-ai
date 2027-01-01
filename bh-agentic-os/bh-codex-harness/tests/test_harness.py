@@ -148,7 +148,7 @@ class Harness(unittest.TestCase):
     def test_preview_lease(self):
         preview = json.loads(self.setup_tool("preview"))
         self.install.append("--platform")
-        self.install.append("other")
+        self.install.append("web")
         self.assertIn("stale", self.setup_tool("apply", "--confirm", preview["token"], bad=True))
 
     def test_installation_inventory(self):

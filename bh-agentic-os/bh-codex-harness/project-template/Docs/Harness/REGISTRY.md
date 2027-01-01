@@ -2,6 +2,12 @@
 
 Before adding shared code, look for the capability in the current checkout and the studio's approved registry snapshot. Keep the snapshot in private, versioned storage that both coordinators can read. Give both coordinators the same revision. The studio owns that file. The local `.bh/modules.json` still controls the ownership of files in each worktree.
 
+## Connect an installation
+
+Use one repository row per checkout. Supply the approved snapshot to the studio installer with `--registry` when it is outside the checkout. For a new framework, approve and reconcile its row before setup. Check the full owner/name, then use the row's exact ID, including capitalization. A copied sample project ID can route a request to the wrong owner. Follow the [preflight procedure](OPERATIONS.md#check-the-installed-repository) after install, upgrade or repair.
+
+A repository declares eligible execution targets. Each released module declares only the targets it supports. Verify a consumer's required target across the entire dependency chain and test its pinned build. A planned capability has no released API, revision, compatibility promise or usable pin.
+
 ## Look up a capability
 
 From an installed checkout, point the commands at the snapshot. These examples use synthetic project IDs and a local path in PowerShell.

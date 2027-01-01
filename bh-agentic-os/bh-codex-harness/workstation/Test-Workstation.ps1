@@ -105,7 +105,7 @@ try {
     Confirm (!$attempts.Count -and $results['Codex CLI preflight'] -eq 'BLOCKED') 'A CLI shim blocks a duplicate npm install'
     & {
         # Local synthetic file pin and mocked installer, scoped to this block.
-        $lab = Join-Path $temp '1.6.1.3'
+        $lab = Join-Path $temp '1.6.1.4'
         $prior = Join-Path $temp '1.6.1\ui\axe-core'
         $later = Join-Path $temp '1.6.1.3\ui\axe-core'
         $source = Join-Path $temp 'sample.js'

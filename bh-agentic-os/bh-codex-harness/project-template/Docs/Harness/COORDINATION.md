@@ -8,6 +8,10 @@ The installed commands below use PowerShell 7 and Python 3.12+. Run from the ind
 
 Install the harness separately in each checkout. Use different project IDs, one writer and independent review, tests and acceptance per repository. Keep the game and framework metadata in a private [registry snapshot](REGISTRY.md). Preserve that exact snapshot for the full exchange. This example uses fictional projects Pilot and BHF-Orbit. Replace all paths, roles and decision references with approved values.
 
+On both sides, run the [installation check](OPERATIONS.md#check-the-installed-repository) with the same approved registry and release. Compare the case-sensitive project ID, registered role, actual Git remote and local catalog before opening or receiving a request. If one side has the wrong ID, resolve it before starting a new exchange. Retain any existing request under its original ID and snapshot for review. A configuration repair grants no permission to relabel an exchange, create a pin or change approved decisions.
+
+Check the requested targets before transfer. At least one requested target must match the requesting project. The provider must declare every requested target before receiving the request. A dual-target repository can own a native-only module. Check module compatibility separately and require evidence for each requested build.
+
 For a real exchange the configured read remote must match the registered owner/name. Supported GitHub forms are HTTPS, git@github.com and ssh://git@github.com, with an optional .git suffix. The check reads local configuration. Verify remote branch, publication and authority independently. Synthetic installations can rehearse offline and cannot transfer a synthetic record to a real installation.
 
 | Situation | Action |

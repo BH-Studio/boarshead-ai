@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.1.3 · Framework discovery and routing**
+**Version 1.6.1.4 · Project identity and platform checks**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -21,7 +21,11 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.1.3
+## What's new in 1.6.1.4
+
+[Install or repair a checkout](INSTALLATION.md) with the Git remote and approved registry. Review the repository, exact ID and complete platform list before applying. The installer preserves existing settings on upgrade. A separate repair preview covers changes and stale private receipts. [Check both sides](INSTALLATION.md#check-both-sides-of-a-request) before sending a Framework Module Request. See [prompts 37-38](PROMPTS.md#inspect-an-installation) or manual pages 98-104. The [manual source and build instructions](manual/README.md) explain how to rebuild this edition.
+
+## Released in 1.6.1.3
 
 [Find the owner of a capability](QUICKSTART.md#coordinate-framework-work) before proposing a module. Search results distinguish planned work from code with a pinned revision. Inspect one owner's catalog or compare two private copies before exchanging a request. See [registry formats](project-template/Docs/Harness/REGISTRY.md), [prompt 36](PROMPTS.md#route-planned-work) and manual pages 96–97. Existing 1.0.0 registries remain readable.
 
@@ -121,7 +125,7 @@ A game starts with engine-free C++ as its implementation direction. The platform
 | [PROMPTS.md](PROMPTS.md) | Copyable ChatGPT and Codex prompts with examples, decision points and recovery steps |
 | [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
 | [project-template](project-template/AGENTS.md) | Game overlay, 17 local skills, 10 role definitions, CLI and operating guide |
-| [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, reinstall and last-change rollback |
+| [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, upgrade, repair and last-change rollback |
 | [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
 | [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |
 | [playbooks](playbooks/ENGINEERING.md) | Pstack-derived practices, escalation and recovery |

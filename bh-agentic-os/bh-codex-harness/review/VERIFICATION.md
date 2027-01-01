@@ -1,5 +1,22 @@
 # Release assurance
 
+## 1.6.1.4 - Installation identity and repair
+
+**January 1, 2027. Windows qualification remains on hold.** The release verifier checked 244 distribution files and 82 managed files. The frozen migration manifest matches the previous release. The K13 schema remains byte-identical after normalizing line endings.
+
+| Windows regression | Pass | Assertion failures | Errors | Skips |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline 1.6.1.3 | 289 | 0 | 3 | 1 |
+| Maintenance 1.6.1.4 | 319 | 0 | 3 | 1 |
+| New tests only, included above | 30 | 0 | 0 | 0 |
+
+The baseline ran by discovery. The maintenance run partitioned all 323 [test IDs](../evaluations/release_tests.json) across isolated processes. The host used Python 3.13.15, Git 2.56.1 and PowerShell 7.7.0. The three hard-link fixtures in test_integrity, test_nakama_lan and test_security stopped at file creation with Windows access denied. The local bare Git test skipped because MSYS could not initialize. A preliminary parallel run reported that transport problem as a failure when Git omitted the diagnostic. The unchanged skip condition recognized it during the final run.
+
+- [Installer cases](../tests/test_repair.py) cover remote selection, custom IDs, placeholders, platform changes, private state, history review, interrupted writes, rollback, adoption and PowerShell. [Installed diagnostics](../tests/test_health.py) cover version and ownership drift, dependency metadata, target subsets and request routing. The preview lease control changes to a valid alternative platform so it still tests stale approval independently of invalid platform rejection.
+- A disposable 1.6.1.1 upgrade changed 20 files, preserved custom data and restored 77 files on rollback. Separate CRLF receipt reconciliations required no tracked writes. The 19 offline workstation checks passed after separating the simulated prior scanner cache from the destination. The supplemental Windows process checks passed for timeout, job closure and handle stability. Junction creation was unavailable.
+- Rendered all 104 manual pages and visually checked the revised pages. Verified 126 bookmarks and 577 links. The [build source](../manual/README.md) preserves the prior edition.
+- Repeat the [Windows validation](../evaluations/WINDOWS-1.4.1.md) in a normal development shell. On Linux with Python 3.12+, run the release verifier and unittest discovery from [Quick Start](../QUICKSTART.md#1-check-the-release). Linux, browser pilots, real builds and live service checks were not qualified in this run. A project target is a declaration only.
+
 ## 1.6.1.3 · Framework registry and planned work
 
 **December 31, 2026** — The release check passed on Linux with Python 3.12.16 and Git 2.56.1. The distribution contains 237 files and 81 managed payload files. The release inventory has 293 tests.

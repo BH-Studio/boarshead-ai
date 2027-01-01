@@ -1,6 +1,12 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.6.1.3](CHANGELOG.md) · Updated December 31, 2026**
+**Current release · [1.6.1.4](CHANGELOG.md) · Updated January 1, 2027**
+
+## Delivered · 1.6.1.4 project identity and platform checks
+
+- Derive the installation identity from Git and compare with the approved registry. Review recommended and existing targets separately from tool availability and build evidence.
+- Check [both sides of a handoff](INSTALLATION.md#check-both-sides-of-a-request) against the release manifest, project settings and module metadata. Use a previewed repair for existing installations and keep the last local rollback available.
+- Retain K13 at 1.0.0. Qualify real native and browser builds separately in the owning repositories. The 1.6.2 multiplayer milestone remains in place.
 
 ## Delivered · 1.6.1.3 framework ownership and plans
 
@@ -80,6 +86,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 · Released | Engine-free patterns, SOLID and Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.1.1 · Released | Game interface design, input ownership and UI evidence | Catch a stale numeric HUD even when simulation is correct. Verify focus, labels, overlap, persistence and gameplay isolation. |
+| 1.6.1.4 · Released | Installation and repair | Check checkout identity, target selection, registry consistency and recoverable changes. |
 | 1.6.1.3 · Released | Framework ownership | Compare snapshots, find planned work and route the first implementation. |
 | 1.6.1.2 · Released | Multi-repository coordination | Find a registered capability, deliver a pinned change and return the consumer verification record across two repositories. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
