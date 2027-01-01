@@ -8,6 +8,10 @@ Start a system
 
 > Use the game Project and the repository locator I provide. Establish the approved baseline. Frame the player problem first. Route only the perspectives useful for this system. Keep design here and stop for my system approval before planning milestones.
 
+Start a system from approved research
+
+> Begin full system design from the attached DesignInput under this Project's instructions. Reconcile its approved feature scope with the game baseline. Preserve IDs and priorities, distinguish proposals from requirements and flag conflicts or scope changes for my decision. Present the design and stop for my separate system approval.
+
 Compile an approved milestone
 
 > Use the accepted design, current module catalog, confirmed runner IDs and my recorded milestone approval. Verify scope, criteria and placement against that decision. If anything is missing or has changed, stop and explain the gap. Otherwise compile exactly one complete K13 package and tell me how its publication will be verified.

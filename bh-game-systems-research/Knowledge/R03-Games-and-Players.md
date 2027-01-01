@@ -1,6 +1,6 @@
 # R03 · How games work and what players experience
 
-**BH Game Systems Research 1.0.0** · Use for every named or selected game. Keep behavior evidence and opinion evidence distinct.
+**BH Game Systems Research 1.1.0** · Use for every named or selected game. Keep behavior evidence and opinion evidence distinct.
 
 ## Reconstruct the player experience
 

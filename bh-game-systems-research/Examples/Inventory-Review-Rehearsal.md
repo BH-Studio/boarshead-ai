@@ -1,6 +1,6 @@
 # Inventory · A guided review rehearsal
 
-**Synthetic exercise** · All briefs, choices and approval messages below are fictional. They have no authority over any project. This walkthrough shows the parts that change during review. A real export includes the complete R04 specification.
+**Synthetic exercise** · All briefs, choices and approval messages below are fictional. They have no authority over any project. This walkthrough shows the parts that change during review. The paired examples below show the R04 research record and R06 handoff for the same revision.
 
 ## 1. A short offline study
 
@@ -40,13 +40,13 @@ F02 is retained. F01 gains a preview and a cancel path. Its check and the messag
 
 ## 3. Explicit research approval
 
-> I approve Inventory-PartialStack r2 as design input, including the preview, cancel path and recheck if capacity changes. Export the specification.
+> I approve Inventory-PartialStack r2 as design input, including the preview, cancel path and recheck if capacity changes. Preserve the study and export the Designer file.
 
-In this exercise, that message permits the status **APPROVED FOR DESIGN INPUT** for r2. The expected filename is `SFS-Inventory-PartialStack-r2-DesignInput.md`. The actual producer, date and decision source must come from the real review. The example supplies none of them. Keep the lack of market and player evidence visible in any offline export.
+In this exercise, that message settles the r2 feature scope. Keep the lack of market and player evidence visible. The fictional approval supplies no actual approver, date or timestamp.
 
-### Example intake for the receiving game Project
-
-> Use the attached Inventory-PartialStack r2 for full inventory transfer design. Preserve F01 and F02 and reconcile the preview and stale-capacity behavior with existing inventory rules. These examples used hypothetical briefs only. Challenge the assumptions and identify where player evidence is missing. Develop ownership, transitions, feedback, interrupted actions, recovery and checks, including a second player altering capacity if shared storage applies. Present the integrated design for my separate system approval. Stop before any milestone or coding work.
+1. Retain [the complete research record](SFS-Inventory-PartialStack-r2-Research.md) with the two supplied alternatives, tradeoffs, decision history and evidence limits.
+2. Compare [the Designer handoff](SFS-Inventory-PartialStack-r2-DesignInput.md) with that record. F01 and F02 are Essential. C01–C03 still cover cancellation, a full destination and changed capacity. Neither the hypothetical tools nor the old behavior can override the approved confirmation rule.
+3. The researcher displays the R05 intake message in chat. For this exercise, ask the receiving Project to explain the synthetic scope only. The two files contain no intake message.
 
 ## 4. A change after approval
 

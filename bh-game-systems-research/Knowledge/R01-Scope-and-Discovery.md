@@ -1,6 +1,6 @@
 # R01 · From a system name to a research question
 
-**BH Game Systems Research 1.0.0** · Use at the start of a study or when its purpose changes.
+**BH Game Systems Research 1.1.0** · Use at the start of a study or when its purpose changes.
 
 ## Start immediately
 
@@ -36,7 +36,7 @@ An entire system deserves an overview even when one risky interaction deserves t
 - Begin with the producer’s reference games. Specify edition and context. If the game is an inspiration from another genre, extract the relevant choice or emotion and identify what does not carry over. Never silently substitute a sequel or a mod.
 - If the producer leaves the game list open, select a close match and, when useful, a credible alternative with different tradeoffs. State why they fit. Prefer two well-matched games over a long list of famous titles. Allow the producer to constrain the list. Do not let incidental mentions expand scope indefinitely.
 - If no game maps cleanly, examine a similar player decision in an adjacent genre. Identify the transfer risk. If direct reports remain absent, state what must be learned in playtests.
-- For a narrow follow-up, refresh the disputed findings and affected feature rows. For a standard study, work through R02–R05. For a deeper study, extend the search by platform, audience, approach, game version or overlooked failure. Explain diminishing returns when another search yields only duplicates.
+- For a narrow follow-up, refresh the disputed findings and affected feature rows. For a standard study, work through R02–R05. Use R06 only for an approved scope. For a deeper study, extend the search by platform, audience, approach, game version or overlooked failure. Explain diminishing returns when another search yields only duplicates.
 
 ## Keep the research private and reproducible
 

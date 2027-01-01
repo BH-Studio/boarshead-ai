@@ -44,8 +44,16 @@ Copy one prompt at a time. Start a fresh research chat for a new system. The pro
 
 ## Approve and take the next step
 
-Use this only after reading the revision you intend to approve.
+Use this only for a revision you have reviewed.
 
-> I approve [study ID] [revision] as feature input for full design. Export one self-contained Markdown specification with my decisions, sources, open questions and the BH Codex Harness Project intake prompt.
+> I approve [study ID] [revision] as feature input for full design. Preserve the complete research record. Generate and check a separate DesignInput file for the Designer. Display the intake prompt in chat only.
 
-Attach the result in the game’s **BH Codex Harness ChatGPT Project**. Copy the prompt at the end of the file into the message. If the game’s approved direction has changed, add a note identifying the change and ask the receiving Project to reconcile it first.
+Attach only the DesignInput file in the game’s BH Codex Harness ChatGPT Project and send the short message displayed in the research chat. If the message is unavailable, use “Start a system from approved research” in the [Designer starters](../bh-agentic-os/bh-codex-harness/chatgpt-project/STARTERS.md). Mention any subsequent game decisions that may affect scope.
+
+## Convert an earlier combined handoff
+
+> I previously approved [study ID] [revision] for design input. Use the attached combined report and its decision record to re-export that scope under v1.1.0. Preserve the original and revision. Compare the new DesignInput against the approved register and decisions. Show the intake prompt separately in chat.
+
+## Investigate a decision after export
+
+> In the research archive for [study ID] [revision], trace the basis and limits of F03. Explain what the producer decided and what was proposed. Keep the approved files unchanged.

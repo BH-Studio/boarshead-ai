@@ -1,6 +1,6 @@
 # R04 · System Feature Specification
 
-**BH Game Systems Research 1.0.0** · Use this as the structure for the first draft, subsequent revisions and the portable approved document. Fill it with the study’s own findings. Remove tutorial text and unused fields. Keep decisions easy to scan. Make the system name the document title. Use a short first page or chat summary for review, even when the evidence is extensive.
+**BH Game Systems Research 1.1.0** · Use this structure for every complete draft and its approved research archive. R06 defines the separate file the Designer receives. Fill it with the study’s own findings. Remove tutorial text and unused fields. Keep decisions easy to scan. Make the system name the document title. Use a short first page or chat summary for review, even when the evidence is extensive.
 
 ## Make the judgment before writing
 
@@ -30,17 +30,20 @@ Classify behavior provisionally, without committing to code structure.
 
 For BH work, consider portable C++ behavior, browser presentation through Three.js, other platform adapters and any approved service constraints. Identify seams only where relevant. Unity or Unreal examples do not establish a runtime dependency. No automatic Nakama requirement. No new shared foundation solely because multiple titles might exist someday.
 
-## Copy structure for the deliverable
+## Structure of the full research report
+
+In the output use a level-one title and level-two numbered sections. The study line uses the stable identifier and revision, for example `**Study** · Inventory-PartialStack · r2`. Put `**DRAFT**` or `**APPROVED FOR DESIGN INPUT**` on its own line with the applicable date. Use a literal `## 4. Feature register` heading so the optional comparator can find the table.
 
 ### [System name] · System Feature Specification
 
-**[Study ID] · [rN] · [DRAFT or APPROVED FOR DESIGN INPUT] · [date]**
+**Study** · [Study ID] · [rN]  
+**[DRAFT or APPROVED FOR DESIGN INPUT]** · [date or unknown]
 
-**Purpose** — Feature scope for full design in the receiving ChatGPT Project. No implementation authority.
+**Purpose** — Preserve the evidence behind the producer’s feature choices. Keep this report in the research Project.
 
 #### 1. Producer brief
 
-In a few lines describe the proposed experience, signature player choice, strongest reason for it, biggest downside and smallest useful comparison to play. Lead with one to three decisions that could materially change the recommendation. For an approved export replace these with the actual choices and identify any questions reserved for design.
+In a few lines describe the proposed experience, signature player choice, strongest reason for it, biggest downside and smallest useful comparison to play. Lead with one to three decisions that could materially change the recommendation. For the approved record replace these with the actual choices and identify any questions reserved for design.
 
 #### 2. Scope and experience
 
@@ -56,7 +59,7 @@ Compare approaches under common criteria. Name the strongest alternative, tradeo
 
 #### 4. Feature register
 
-Give an overview by stable ID, short name, priority and current disposition. For every Essential and Experiment item, supply a compact card with the following information. Use one card per independently changeable behavior. Keep Later and Excluded entries brief but state why, evidence or assumption, and revisit condition.
+Use a single table with one row per feature. The first four columns are ID, Feature, Priority and Disposition. Begin each row with a bare stable ID such as `F01`. Keep names and priorities identical in R06. Record explicit producer decisions separately from research interpretations, including any proposed detail inside an Essential feature. For every Essential and Experiment item, supply a compact card with the following information. Use one card per independently changeable behavior. Keep Later and Excluded entries brief but state why, evidence or assumption, and revisit condition.
 
 > **F01 · [verb and object] · [priority] · [disposition]**
 >
@@ -86,6 +89,6 @@ List what the producer decided, the revision affected, reasons, tradeoffs, unres
 
 Include the R03 source index and a concise coverage log. Every cited ID must resolve within this document. Summarize limitations, conflicting versions, unsupported claims and important missing audiences. Keep proprietary project details and irrelevant references out of the file.
 
-#### 8. Next action
+#### 8. Review request · drafts only
 
-For a draft, offer recommended choices and an invitation to change, narrow, reject or approve this specific revision. For an approved export, embed the R05 intake prompt tailored to the actual system. Declare the boundary of the producer’s decision. Do not carry forward a draft request for approval into an approved file.
+Offer the producer up to three consequential choices and invite changes or approval of this specific revision. When approved, preserve the draft, record the decision in §6 of the archive, and remove the outstanding review request from the archive. Keep §§1–7 complete. The next step belongs in chat. R05 controls review and R06 defines the separate handoff.

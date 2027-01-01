@@ -1,6 +1,6 @@
 # R02 · Identify leading marketplace assets and extract their features
 
-**BH Game Systems Research 1.0.0** · The research question is what the strongest relevant tools let a designer or player do.
+**BH Game Systems Research 1.1.0** · The research question is what the strongest relevant tools let a designer or player do.
 
 ## Find the field
 
