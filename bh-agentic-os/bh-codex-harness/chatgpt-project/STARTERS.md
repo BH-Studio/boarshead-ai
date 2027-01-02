@@ -14,15 +14,15 @@ Start a system from approved research
 
 Approve and run one milestone
 
-> Use K12 to prepare [ID/revision] against the approved design. Confirm the owning repository, branch, starting commit, handoff files, implementation boundaries, tests, human observations, reviewer, model routes, budget and weekly allowance policy. Resolve blockers first. Ask me once to approve the milestone, publish its handoff and execute through verification. Honor narrower directions. After approval, use the trusted coordinator or give me one complete kickoff if disconnected. Bring back the engineering outcome. Keep implementation publication, acceptance and later work separate.
+> Use K12 to prepare [ID/revision] against the approved design. Confirm the owning repository, branch, starting commit, handoff files, implementation boundaries, tests, human observations, reviewer, model routes, budget and weekly allowance policy. Resolve blockers first. Ask me once to approve the milestone, publish its handoff and execute through verification. Honor narrower directions. After approval, use the trusted coordinator or give me one complete kickoff if disconnected. Include writable regression paths with checks that execute new cases. Fix implementation defects and expand coverage without asking again. Close verified engineering automatically. Defer only material design choices and their dependencies, finish independent work and return one combined report. Keep implementation publication, acceptance and later work separate.
 
 Prepare a package only
 
 > Prepare the K13 handoff for [ID/revision] under [decision reference]. Check the approved scope, runner IDs and catalog. Keep the package outside the checkout. Stop without import, publication or execution.
 
-Review an engineering return
+Resolve a material design hold
 
-> At the confirmed game commit, read the State pointer and referenced implementation and verification files. Compare them to the approved package and actual diff. Identify missing evidence and design changes. Recommend a disposition. Reserve acceptance for my explicit decision.
+> Read the consolidated design report and available evidence for [ID/revision]. For each material conflict, identify the approved rule, affected work, consequences and alternatives. Recommend a solution and ask only for the decisions needed to change the design. Keep verified engineering closed.
 
 Continue on another device
 

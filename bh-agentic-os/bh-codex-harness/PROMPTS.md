@@ -105,7 +105,7 @@ An empty module list is normal for a new game. If no real test can measure the c
 
 ### 06 · Design a missing test before the first build
 
-**Codex, read-only.** Use this for a new game or an uncovered rule. The producer reviews and prepares the test separately before binding it.
+**Codex, read-only.** Use this for initial setup or a missing trusted runner. During an approved run Codex can add cases in writable paths that a pinned runner already exercises.
 
 ~~~text
 Propose the smallest game-owned test for Orbit's firing rule. Given
@@ -134,7 +134,10 @@ Prepare [milestone ID/revision] from [approved system reference].
 Resolve the exact owner/repo, branch, starting SHA and dependencies.
 Show the handoff manifest, writable scope and exclusions. Map each
 criterion to its unit, pinned checks, prerequisites, targets, negative
-control and any human observation. Resolve blockers before asking.
+control and any human observation. Include owned writable regression
+paths in each relevant K13 unit and a bound runner that actually
+exercises added cases. Protect baseline checks and expected behavior.
+Resolve blockers before asking.
 
 Show writer, repair and reviewer routes, independent review method,
 Max eligibility, total launches, repair rounds, total and per-call
@@ -145,7 +148,8 @@ when weekly data is unavailable.
 Ask me once to approve this milestone, import and publish its handoff
 and run Codex through verified completion under these terms. Preserve
 any narrower answer. Link my real decision to K13, the publication
-and the matching plan. Carry it out without further routine approvals.
+and the matching plan. Fix defects, expand coverage and close verified
+work automatically. Do not ask me to review repairs or approve closure.
 If disconnected give me one complete kickoff. Keep implementation
 commits and publication, acceptance and all later work separate.
 ~~~
@@ -187,9 +191,16 @@ Reuse that packet on safe retries.
 
 For execution approval, run in the foreground through verified handoff
 publication, ordered work, checks, independent review, in-scope repairs,
-fresh verification and review, then the local return. Honor earlier
-stops. Report one outcome with evidence, spend, remaining human checks
-or one blocker with the exact remedy. Never commit or publish the
+fresh verification and review, then automatic local closeout.
+Fix any deviation from approved behavior regardless of severity.
+Add focused regression tests within writable paths. Confirm execution
+and preserve protected tests. Defer material changes to the design
+and work depending on them. Finish independent work first. Return
+one outcome with fixes, coverage, spend, genuine pending observations
+and any design decisions with impacts and options. Distinguish
+technical blockers and remedies. Honor earlier stops. At
+ENGINEERING_COMPLETE do not ask for further review, acceptance or
+closeout permission. Never commit or publish the
 implementation, accept, adopt, merge, release or start another milestone.
 ~~~
 
@@ -245,14 +256,14 @@ A measured failure in `FAILED` may allow the producer to run `repair` within the
 
 ### 13 · Escalate a scope conflict
 
-**ChatGPT Project.** Bring back a conflict the worker cannot resolve within the approved design.
+**ChatGPT Project.** Use only for material changes in the consolidated report after all safe independent work.
 
 ~~~text
-The active [milestone, revision, plan and unit] assumes [rule].
-The evidence at [reference] shows [conflict]. Compare a fix within
-scope, a revised decision and deferral. Identify affected criteria,
-owners, compatibility and cost. Recommend the smallest safe next
-decision. Preserve the original approval and wait for my decision.
+Read the end-of-run report for [milestone, revision and plan].
+For each material choice, identify the approved rule, evidence,
+impact, deferred units and possible solutions. Recommend the smallest
+coherent change. Group the decisions I need to make. Preserve completed
+work and distinguish missing tools or proof from design changes.
 ~~~
 
 ### 14 · Recover after a pause or a budget stop
@@ -313,9 +324,11 @@ simulation and rendered output. Propose the smallest additional test.
 Do not modify the approved checks or invent run results.
 ~~~
 
-**Producer step.** Review and record the real verdict against the candidate. Enhanced and Release require separate independent assessment. At `READY_FOR_HUMAN_REVIEW`, generate the return, inspect, commit, reconcile, verify and publish it using the [outbound procedure](github/EXCHANGE.md#outbound-path). Keep the checkout for acceptance.
+**Supervised path only.** Review and record the real verdict against the candidate. Enhanced and Release require separate independent assessment. At `READY_FOR_HUMAN_REVIEW`, generate the return, inspect, commit, reconcile, verify and publish it using the [outbound procedure](github/EXCHANGE.md#outbound-path). Keep the checkout for acceptance.
 
 ## Return to ChatGPT
+
+The automatic local return ends engineering work at ENGINEERING_COMPLETE. Prompts 18–20 support an optional audit, a playtest or a separate product decision. They are never required to close autonomous engineering. Use prompt 13 for a material design hold.
 
 ### 18 · Evaluate the engineering return
 
@@ -327,8 +340,8 @@ and [Docs/BH/State/M01/r1/actual-plan-digest/latest.json]. Follow the
 referenced Implementation and Verification records for [candidate].
 State what you could read. Compare the diff to the approved decisions.
 For each criterion give expected, observed, evidence and remaining doubt.
-Flag unresolved proposals and pending playtests. Recommend accept,
-fix, redesign or defer. Leave the decision to me.
+Identify any material design conflicts, technical blockers and genuine
+pending playtests. Do not request approval to close verified work.
 ~~~
 
 ### 19 · Run a focused human playtest
@@ -357,7 +370,7 @@ new revision and the tests to preserve. Do not overwrite a prior
 revision, record terminal acceptance or publish anything.
 ~~~
 
-**Producer step.** Only after acceptance, run `accept` for that digest, export again and repeat the publication checks. Review the catalog separately. Follow the [closing steps](QUICKSTART.md#close-the-milestone). For a revision preserve the old return and resolve the active plan before importing new work.
+**Optional acceptance record.** Only after acceptance, run `accept` for that digest, export again and repeat the publication checks. Review the catalog separately. Follow the [closing steps](QUICKSTART.md#close-the-milestone). For a revision preserve the old return and resolve the active plan before importing new work.
 
 ### 21 · Continue on a different device
 

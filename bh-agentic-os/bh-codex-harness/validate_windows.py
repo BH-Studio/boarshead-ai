@@ -21,7 +21,7 @@ DIST = Path(__file__).resolve().parent
 LAB = DIST / "evaluations"
 VERSION = "1.6.1.6"
 BASELINE = 113
-RELEASE_TESTS = 385
+RELEASE_TESTS = 398
 
 
 def save(path, obj):

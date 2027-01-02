@@ -125,7 +125,7 @@ def verify():
           "missing multi-repository coordination components")
     check(not any(n.startswith("examples/coordination/") for n in found), "coordination fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 385
+    check(inventory == sorted(set(inventory)) and len(inventory) == 398
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -148,7 +148,8 @@ def verify():
     check({"Tools/BH/dispatch.py", "Tools/BH/allowance.py", "Tools/BH/independent.py",
            "Docs/Harness/AUTONOMY.md"} <= set(found),
           "missing autonomous milestone support")
-    check({"tests/test_dispatch.py", "tests/test_autonomous.py", "tests/test_allowance.py"} <= set(names),
+    check({"tests/test_dispatch.py", "tests/test_autonomous.py", "tests/test_allowance.py",
+           "tests/test_design_assessment.py"} <= set(names),
           "missing autonomous tests")
     sys.path.insert(0, str(TEMPLATE / "Tools/BH"))
     import efficiency

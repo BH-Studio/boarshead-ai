@@ -2,6 +2,10 @@
 
 These are BH adaptations of Pstack techniques. Follow them through the installed skills and coordinator. Original technique names refer to [the disposition map](../research/PSTACK-MAP.md). They do not require Cursor, Grok, a specific model, a global profile or an extra subscription.
 
+## Autonomous engineering closeout
+
+Use the original execution decision to reproduce and fix deviations from approved behavior. Expand boundary, recovery and negative coverage in writable test paths, confirm execution through pinned runners and repeat full verification and independent review. Close with the verified local return. A material change to gameplay, architecture, ownership or public contracts belongs in one end-of-run report for Designer. Continue safe independent work first. Identify unavailable proof and operational stops separately.
+
 ## Route and explain
 
 Use poteto-mode as a routing pattern. A short how request gets the control flow and evidence. A why request gets the first broken assumption, causal trace and smallest discriminating probe. For a feature, read the approved milestone before proposing implementation. For a design choice, return to ChatGPT. The architect lens evaluates conformance only. Use no-prose for concise operator receipts while retaining evidence and uncertainty.

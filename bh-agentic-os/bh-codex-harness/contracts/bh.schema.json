@@ -925,6 +925,7 @@
             "VERIFYING",
             "REVIEW",
             "READY_FOR_HUMAN_REVIEW",
+            "ENGINEERING_COMPLETE",
             "ACCEPTED",
             "CANCELLED"
           ]
@@ -1197,7 +1198,15 @@
         },
         "phase": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "BLOCKED",
+            "FAILED",
+            "PAUSED",
+            "REVIEW",
+            "READY_FOR_HUMAN_REVIEW",
+            "ENGINEERING_COMPLETE",
+            "ACCEPTED"
+          ]
         },
         "changed": {
           "type": "array",

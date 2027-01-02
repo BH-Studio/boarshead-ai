@@ -6,7 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from common import (BH, DISTRIBUTION, PROFILES, RUN, VERSION, clean, contract, digest, git, head, lock,
+from common import (BH, DISTRIBUTION, PROFILES, RUN, VERSION, Stop, clean, contract, digest, git, head, lock,
                     project, read, require, safe, snapshot)
 from handoff import adopt, export, inspect_return, publish, reconcile
 from rules import ROLE, catalog, classify, ingest, validate
@@ -168,7 +168,15 @@ def main(argv):
             elif cmd == "verify":
                 session.verify(a.profile)
             elif cmd == "review":
-                session.review(read(a.file), a.candidate, a.by, a.source, a.independent)
+                session.phase("REVIEW")
+                try:
+                    session.review(read(a.file), a.candidate, a.by, a.source, a.independent)
+                except Stop:
+                    # Only an actual, recorded repairable finding can re-enter the loop.
+                    if not session.authorization or session.s["phase"] != "FAILED":
+                        raise
+                if session.authorization:
+                    session.run_autonomous()
             elif cmd == "accept":
                 session.accept(a.candidate, a.by, a.source, read(a.observations) if a.observations else {})
             elif cmd == "change":
@@ -178,7 +186,7 @@ def main(argv):
             elif cmd == "return":
                 export(session)
             elif cmd == "check":
-                if session.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED", "REVIEW"):
+                if session.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ENGINEERING_COMPLETE", "ACCEPTED", "REVIEW"):
                     session.evidence()
                 elif session.s["phase"] == "EXECUTING":
                     session.scope()

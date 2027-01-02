@@ -21,7 +21,13 @@ if isolated:
     assert "unpublished simulator transcript" not in prompt and ".bh/runtime/agents" not in prompt
     packet = json.loads(prompt[prompt.index('{"package":'):])
     assert packet["package"]["id"] == "M01" and packet["receipt"]["candidate"]
-    assert set(packet["changes"]) == {"Modules/Actions/marker.txt", "Game/Policy/marker.txt"}
+    paths = {"Modules/Actions/marker.txt", "Game/Policy/marker.txt"}
+    if scenario == "coverage":
+        paths.add("Game/Policy/rule.json")
+        if packet["outstanding"]:
+            paths.add("Game/Policy/Tests/regression.json")
+            assert packet["receipt"]["results"][-1]["count"] == 2
+    assert set(packet["changes"]) == paths
 else:
     assert "M01/r1/package.json" in prompt and "WORKER.md" in prompt
     assert '"artifacts":' not in prompt and '"observed":' not in prompt
@@ -45,7 +51,8 @@ if scenario != "missing":
 if scenario == "failure" or (scenario == "review-failure" and mode == "read-only"):
     sys.exit(1)
 if mode == "workspace-write":
-    if '"id":"U1"' in prompt:
+    current = json.loads(prompt.split("Current unit: ", 1)[1].splitlines()[0])
+    if current["id"] == "U1":
         marker, value = Path("Modules/Actions/marker.txt"), "lifecycle"
     else:
         marker, value = Path("Game/Policy/marker.txt"), "title"
@@ -54,20 +61,42 @@ if mode == "workspace-write":
         value = "broken"
     if scenario == "escalate" and effort.endswith('"xhigh"') and value == "title":
         value = "broken"
-    if '"last_review":"ISSUES"' in prompt and scenario != "stalled":
+    if scenario == "coverage" and value == "title":
+        repairing = '"last_review":"ISSUES"' in prompt
+        (marker.parent / "rule.json").write_text(json.dumps({"trim": repairing}))
+        if repairing:
+            tests = marker.parent / "Tests"
+            tests.mkdir(exist_ok=True)
+            (tests / "regression.json").write_text(json.dumps({"input": " title ", "expected": "title"}))
+    if '"last_review":"ISSUES"' in prompt and scenario not in ("stalled", "coverage"):
         if scenario != "external":
             assert '"finding_count":5' in prompt and "review_source" in prompt
         value += "\n"
     marker.write_text(value)
     reply = dict(outcome="IMPLEMENTED", summary=str(marker), limitations=["Simulated agent"])
+    if scenario == "unit-hold" and marker.parts[0] == "Modules":
+        reply = dict(outcome="DESIGN_CONFLICT", summary="Changing movement authority requires a design choice.",
+                     limitations=["Would redefine the input contract.", "Keep the contract or revise ownership."])
+    if scenario == "operational" and marker.parts[0] == "Modules":
+        reply = dict(outcome="BLOCKED", summary="Missing tool.", limitations=["Install the approved tool."])
 elif isolated:
     pending = packet["outstanding"]
     findings = []
-    if (scenario in ("issue", "stalled", "missing-resolution", "escalate") and not pending) or scenario == "repeat":
+    if (scenario in ("issue", "stalled", "missing-resolution", "escalate", "mixed") and not pending) or scenario == "repeat":
         findings = [dict(id="R" + str(i), criterion="Neutral", path="Modules/Actions/marker.txt",
                          detail="Simulated defect " + str(i), reproducer="Check boundary " + str(i))
                     for i in range(5)]
-    reply = dict(verdict="ISSUES" if findings else "PASS", findings=findings,
+    if scenario == "coverage" and not pending:
+        findings = [dict(id="Trim", criterion="Specific", path="Game/Policy/rule.json",
+                         detail="Whitespace not removed. Add a regression test.", reproducer="Pass a padded title.")]
+    design = []
+    if scenario in ("mixed", "design") and not pending:
+        design = [dict(id="D1", detail="Change flight authority?", impact="Alters the module contract.",
+                       options="Retain or redefine the authority model.")]
+    if scenario == "mixed" and pending:
+        assert [h["id"] for h in packet["design_holds"]] == ["D1"]
+    reply = dict(verdict="ISSUES" if findings else ("DESIGN_HOLD" if design else "PASS"),
+                 design_changes=design, findings=findings,
                  criteria=["Neutral", "Specific", "Inspect"],
                  human_pending=[] if scenario == "false-human" else ["Inspect"],
                  specification="Both named probes passed. Producer inspection is pending.",

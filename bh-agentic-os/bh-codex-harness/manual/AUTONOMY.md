@@ -2,13 +2,13 @@
 
 ## One decision in Designer
 
-For a new milestone, approve the work once. The coordinator can publish the handoff, implement, test, obtain a separate assessment and correct findings within that decision. You receive a local engineering result or one specific blocker. Keep the foreground process running.
+For a new milestone, approve the work once. The coordinator publishes the handoff, implements, tests, fixes bugs and closes verified engineering after independent review. No further approval is needed. Keep the foreground process running.
 
 ### Prepare the decision
 
 First approve the system design. Refresh the Designer Project instructions from chatgpt-project/INSTRUCTIONS.md. Replace K12 and any copied starters. Keep all 14 knowledge sources, including K13 version 1.0.0. Updating the Git repository alone leaves an existing Project unchanged.
 
-Use prompt 07 in PROMPTS.md. Resolve dependencies and missing evidence before asking. Choose the repository that owns the work. A framework milestone belongs in its provider checkout and confers no permission to change a consumer or promote a module.
+Use prompt 07 in PROMPTS.md. Choose the owner repository. Include writable regression paths within owned K13 units. Bind checks that exercise new cases. Protect runners, baseline fixtures and expectations.
 
 | Show the producer | Include in the decision |
 | --- | --- |
@@ -151,24 +151,25 @@ Use this read-only command from a second terminal at the owning checkout. Check 
 python -B Tools/BH/bh.py progress
 ~~~
 
-### What happens after the tests pass
+### Fix defects without asking again
 
-The coordinator verifies each unit, then the complete candidate. An authorized isolated reviewer receives the package, changed and new source, baseline, measured results and outstanding findings as text. The reviewer has no writer conversation or tools. A fresh machine assessment can share the model's blind spots. Use external review for binary or oversized material, mandatory outside assessment or evidence the packet cannot establish.
+The coordinator verifies each unit and the whole candidate. A fresh isolated reviewer receives changed files, baseline, requirements, results and findings. It has no tools or writer history. Use external review when required or when the text packet cannot establish proof.
 
 | Result | Next action |
 | --- | --- |
-| PASS | Require all criteria, resolved findings and matched reviewer evidence. |
-| ISSUES | Repair in scope, repeat full verification and obtain a fresh review. |
-| BLOCKED | Preserve evidence. Report the obstacle and the decision or remedy. |
+| PASS | Confirm full evidence and review for this candidate. Export the local return. |
+| ISSUES | Fix, add regression cases, rerun the suite and obtain a fresh review. |
+| DESIGN_HOLD | Collect material design choices. Complete independent work first. |
+| BLOCKED | Preserve evidence and explain the technical obstacle and remedy. |
 
-A green suite can miss an input recovery defect. If review identifies a stale command after device loss, send its location and reproducer to the writer. Check the correction without weakening protected cases. Reassess every open finding against the new candidate.
+For example, stale commands after device loss violate an approved reset rule. Correct the bug even if severe. Add loss, reconnect and neutral cases in authorized files and confirm the runner exercised them. Keep protected expectations intact.
 
-### Recover once, without duplicate work
+### Separate design choices from repairs
 
-After an interruption confirm child exit, check the lock owner and reconcile the branch, commit, files, bindings and spent calls. Retry the original run command only at a safe checkpoint. A completed push is verified and reused. Never clear state to restore time or calls. Repeated failure, unchanged repair, unavailable proof and exhausted budgets need resolution.
+A new ownership model, incompatible interface or changed gameplay rule needs a design decision. Defer affected work. Resolve routine issues first and send one report with impacts, options and deferred units to the producer and Designer. The milestone stays BLOCKED while a material decision remains.
 
-### Read the outcome
+### Recover and close
 
-Engineering verified requires a matching full receipt, a qualifying review and the completed local return. Read the State pointer under Docs/BH/State/ID/rN/PLAN/latest.json. At READY_FOR_HUMAN_REVIEW, list HUMAN_PENDING observations for the producer. An outstanding mandatory external engineering review means work remains incomplete.
+After interruption confirm child exit, lock ownership, branch, files, bindings and spend. Reuse the same command only at a safe checkpoint. Never reset calls or time. Required external review or missing automated proof keeps work incomplete.
 
-> The grant ends at the local result. Keep implementation commits and publication, acceptance, catalog changes, merge, deployment, release and the next milestone separate. For an authorized outbound transfer use pages 33-36.
+> ENGINEERING_COMPLETE closes verified work automatically. No acceptance prompt is required. Read Docs/BH/State/ID/rN/PLAN/latest.json. Leave actual human checks pending. Implementation publication, adoption and release are separate.

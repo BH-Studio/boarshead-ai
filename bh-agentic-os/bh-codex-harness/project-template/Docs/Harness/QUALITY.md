@@ -32,7 +32,7 @@ The report suggests adjacent nonnegative ticks for explicit integer forms such a
 | Interactive scene | Measure input consumption, simulation state and visible output independently. Check release and cleanup. Unlisted images and traces are diagnostic only. |
 | Multiple targets or release | Record each build and platform separately. Exercise upgrade, rollback and recovery where relevant. |
 
-Keep runner code, fixtures and expected outcomes outside the writer's scope. A missing approved requirement or a changed acceptance test goes back through the producer's revision process. Use a disposable copy for a deliberately failing control.
+Keep trusted runner code, protected fixtures and approved expectations outside the writer's scope. Include separate writable regression paths in each relevant K13 unit. Bind a trusted check that discovers and runs added cases. Verify it measures the failure and a clean control. A source file alone proves no coverage. A missing approved requirement or a changed acceptance test goes back through the producer's revision process. Use a disposable copy for a deliberately failing control.
 
 ## One review, two conclusions
 

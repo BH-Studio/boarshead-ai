@@ -59,7 +59,7 @@ A game plan requires a clean checkout on a named branch matching its configured 
 
 ## Outbound path
 
-With separate permission for implementation publication, check the phase in the same trusted game checkout. For the normal path wait for `READY_FOR_HUMAN_REVIEW`. An earlier progress return must disclose any missing proof. Export once per phase. If you just ran `return` for the current candidate and phase, use the pointer it printed and skip the following block.
+With separate permission for implementation publication, check the phase in the same trusted game checkout. For an autonomous run use the existing `ENGINEERING_COMPLETE` return. For supervised work wait for `READY_FOR_HUMAN_REVIEW`. An earlier progress return must disclose any missing proof. Export once per phase. If you just ran `return` for the current candidate and phase, use the pointer it printed and skip the following block.
 
 ~~~powershell
 python -B Tools/BH/bh.py check
@@ -103,7 +103,7 @@ The helper relies on normal Git access and branch policies. It compares the expe
 
 Give ChatGPT the [return locator](../templates/PRODUCER.md#game-locator), approved package, pointer and commit. Use [prompts 18–20](../PROMPTS.md#return-to-chatgpt) to compare the build with the approved design and record the player's observations. If a connection only sees the default branch or lags indexing, provide the exact files or a trusted export plus the authoritative commit and clearly identify anything that could not be checked. A human with a trusted checkout can run inspect-return to compare committed bytes with the pointer. That command checks the bundle, not the physical machine or the truth of the tests.
 
-Review each criterion against the actual changes. Ask for a producer disposition. If the producer requests changes, preserve the prior return, resolve the current plan through [recovery](../project-template/Docs/Harness/OPERATIONS.md#recovery) and obtain a revised approval where needed.
+A verified autonomous run is already closed. Do not request routine disposition. Use the following acceptance steps only for supervised delivery or an explicit product decision. If the producer requests changes, preserve the prior return, resolve the current plan through [recovery](../project-template/Docs/Harness/OPERATIONS.md#recovery) and obtain a revised approval where needed.
 
 ## Record acceptance
 

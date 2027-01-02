@@ -62,7 +62,7 @@ class Autonomous(unittest.TestCase):
         g = self.fixture("issue")
         self.assertIn("Engineering verified", self.execute(g))
         d = g.data
-        self.assertEqual(g.s["phase"], "READY_FOR_HUMAN_REVIEW")
+        self.assertEqual(g.s["phase"], "ENGINEERING_COMPLETE")
         self.assertFalse(g.s["acceptance"])
         self.assertEqual(len(d["reviews"]), 2)
         first, final = d["reviews"]
@@ -117,7 +117,7 @@ class Autonomous(unittest.TestCase):
     def test_conditional_escalation_needs_reproduced_integration_failure(self):
         g = self.fixture("escalate")
         self.execute(g)
-        self.assertEqual(g.s["phase"], "READY_FOR_HUMAN_REVIEW")
+        self.assertEqual(g.s["phase"], "ENGINEERING_COMPLETE")
         self.assertEqual(g.s["failures"], 2)
         raised = [c for c in g.data["calls"] if c["escalated"]]
         self.assertEqual([(c["unit"], c["effort"]) for c in raised], [("U2", "max")])
@@ -135,7 +135,7 @@ class Assessment(unittest.TestCase):
     def test_missing_proof_and_out_of_scope_rejected(self):
         package = lab.read(lab.LAB / "package.json")
         path = "Modules/Actions/marker.txt"
-        result = dict(verdict="PASS", criteria=["Neutral", "Specific", "Inspect"], human_pending=["Inspect"],
+        result = dict(verdict="PASS", design_changes=[], criteria=["Neutral", "Specific", "Inspect"], human_pending=["Inspect"],
                       specification="Measured", quality="Checked", findings=[],
                       resolved=[dict(id="A", evidence="Verified")])
         independent.assess(result, package, {"A"}, [path])

@@ -40,7 +40,7 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(preview["execution"]["max_calls"], 9)
         self.assertFalse((g.root / lab.PACK).exists())
         g.bh(*self.run_args)
-        self.assertEqual(g.s["phase"], "READY_FOR_HUMAN_REVIEW")
+        self.assertEqual(g.s["phase"], "ENGINEERING_COMPLETE")
         self.assertEqual(g.git("rev-list", "--count", "HEAD"), "2")
         self.assertEqual(g.git("show", "HEAD:" + self.asset), "protected control")
         self.assertEqual(g.data["plan"]["authorization"]["handoff"], preview["digest"])
@@ -52,8 +52,124 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(before, g.data)
         self.assertEqual(g.git("rev-list", "--count", "HEAD"), "2")
         self.assertTrue(json.loads(g.bh("progress"))["returned"])
+        g.bh("check")
+        g.bh("return")
+        self.assertEqual(before, g.data)
         g.bh("auto", "--review", bad=True)
         g.bh("configure-limits", "--mode", "release", "--apply", bad=True)
+
+    def scenario(self, name):
+        self.g.bh("bind", "codex", sys.executable, "--timeout", "2700", "--", "-B",
+                  lab.DIST / "tests/simulated_agent.py", name)
+        lab.write(self.g.pkg, self.g.m)
+        self.preview()
+
+    def held(self):
+        g = self.g
+        self.assertIn("Material design decisions pending", g.bh(*self.run_args, bad=True))
+        self.assertEqual(g.s["phase"], "BLOCKED")
+        self.assertFalse(g.s["acceptance"])
+        self.assertFalse(g.data.get("returned"))
+        self.assertTrue(g.data.get("held_return"))
+        before = g.data
+        g.bh(*self.run_args, bad=True)
+        g.bh("return")
+        self.assertEqual(before, g.data)
+        files = list(g.root.glob("Docs/BH/Implementation/**/design-holds.json"))
+        self.assertEqual(len(files), 1)
+        return lab.read(files[0])
+
+    def test_mixed_review_corrects_ordinary_issues_before_single_report(self):
+        self.scenario("mixed")
+        result = self.held()
+        self.assertEqual([row["id"] for row in result["design_holds"]], ["D1"])
+        self.assertEqual(len(result["corrections"]), 2)
+        self.assertEqual(len(result["verification"]), 6)
+        self.assertEqual([x["verdict"]["verdict"] for x in self.g.data["reviews"]], ["ISSUES", "PASS"])
+        self.assertFalse(self.g.data.get("returned"))
+
+    def test_design_only_does_not_spend_a_repair(self):
+        self.scenario("design")
+        self.assertEqual(self.held()["design_holds"][0]["source"], "review")
+        self.assertEqual(len(self.g.data["calls"]), 3)
+
+    def test_dependent_work_waits_for_design(self):
+        self.scenario("unit-hold")
+        self.assertEqual(self.held()["deferred_units"], ["U1", "U2"])
+        self.assertEqual(len(self.g.data["calls"]), 1)
+        self.assertFalse((self.g.root / "Game/Policy/marker.txt").exists())
+
+    def test_independent_unit_finishes_after_design_conflict(self):
+        g = self.g
+        g.m["units"][1].update(after=[], modules=["Policy"])
+        g.m["placements"][1]["module"]["depends"] = []
+        g.m["checks"][1]["after"] = []
+        self.scenario("unit-hold")
+        result = self.held()
+        self.assertEqual(result["deferred_units"], ["U1"])
+        self.assertEqual(result["verification"][0]["checks"], [dict(id="Second", status="PASS", count=1)])
+        self.assertEqual(len(g.data["calls"]), 2)
+        self.assertEqual((g.root / "Game/Policy/marker.txt").read_text(), "title")
+
+    def test_operational_block_is_not_a_design_decision(self):
+        self.scenario("operational")
+        self.g.bh(*self.run_args, bad=True)
+        self.assertEqual(self.g.s["phase"], "BLOCKED")
+        self.assertFalse(self.g.data.get("design_holds"))
+        self.assertFalse(self.g.data.get("held_return"))
+        self.assertFalse(self.g.data.get("returned"))
+        self.g.bh(*self.run_args, bad=True)
+        self.assertEqual(len(self.g.data["calls"]), 1)
+
+    def test_additive_regression_exercised_by_pinned_runner(self):
+        # The worker may add data cases and change the rule, never the pinned runner or original assertion.
+        g = self.g
+        g.m["units"][1]["paths"] += ["Game/Policy/rule.json", "Game/Policy/Tests"]
+        g.m["units"][1]["task"] += " Trim policy names and exercise extra cases under Tests."
+        runner = g.root / "regression_probe.py"
+        runner.write_text("""import os, json
+from pathlib import Path
+base = Path('Game/Policy')
+trim = json.loads((base / 'rule.json').read_bytes())['trim']
+def case(name, ok):
+    result = '' if ok else '<failure/>'
+    return f'<testcase name="{name}">{result}</testcase>'
+body = case('PolicyMarker', (base / 'marker.txt').read_text().strip() == 'title')
+for path in (base / 'Tests').glob('*.json'):
+    row = json.loads(path.read_bytes())
+    actual = row['input'].strip() if trim else row['input']
+    body += case(path.stem, actual == row['expected'])
+Path(os.environ['BH_RESULT']).write_text('<testsuite>' + body + '</testsuite>')
+""", encoding="utf8")
+        original = runner.read_bytes()
+        g.m["protected"].append("regression_probe.py")
+        g.bh("bind", "ReadPolicy", sys.executable, "--input", runner.name, "--", "-B", runner.name)
+        g.commit()
+        self.scenario("coverage")
+        g.bh(*self.run_args)
+        self.assertEqual(g.s["phase"], "ENGINEERING_COMPLETE")
+        self.assertEqual(runner.read_bytes(), original)
+        self.assertTrue((g.root / "Game/Policy/Tests/regression.json").is_file())
+        self.assertEqual([r["results"][-1]["count"] for r in g.data["evidence"] if
+                          len(r["results"]) == 2], [1, 1, 2, 2])
+        self.assertFalse(g.s["acceptance"])
+        g.bh("archive")
+        self.assertFalse((g.root / ".bh/runtime/active.json").exists())
+        self.assertIn("Previously launched", g.bh(*self.run_args))
+
+    def test_next_approved_handoff_archives_a_reconciled_closed_run(self):
+        g = self.g
+        self.scenario("normal")
+        g.bh(*self.run_args)
+        commit = g.commit()
+        g.bh("reconcile", "--commit", commit)
+        g.m["revision"] = 2
+        lab.write(g.pkg, g.m)
+        self.preview("publish", "RevisionTwo")
+        self.assertEqual(g.s["phase"], "ENGINEERING_COMPLETE")
+        g.bh(*self.run_args)
+        self.assertFalse((g.root / ".bh/runtime/active.json").exists())
+        self.assertEqual(len(list(g.root.glob(".bh/runtime/archive/*.json"))), 1)
 
     def test_explicit_scopes_and_reuse(self):
         g = self.g

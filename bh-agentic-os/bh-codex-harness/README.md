@@ -6,7 +6,7 @@ Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
 See the [qualification record](evaluations/AUTONOMY-1.6.1.6.md) before rollout. Keep existing plans on their original version.
 
-Approve one milestone in Designer. A trusted coordinator publishes the approved handoff, implements the units, verifies the candidate and requests an independent assessment. It repairs in-scope findings and repeats verification and review. You receive the local engineering result or a specific blocker. Implementation publication and producer acceptance remain separate.
+Approve one milestone in Designer. A trusted coordinator publishes the approved handoff, implements the units, verifies the candidate and requests an independent assessment. Codex fixes deviations from the design, expands regression coverage and repeats full verification and review. The local return closes engineering automatically at ENGINEERING_COMPLETE. If a change would alter the design, Codex finishes independent work and reports the decisions together. Technical blockers remain explicit. Implementation publication and producer acceptance remain separate.
 
 [Quick start](QUICKSTART.md) · [Prompt library](PROMPTS.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
@@ -18,8 +18,8 @@ Approve one milestone in Designer. A trusted coordinator publishes the approved 
 | A Windows development PC | [Check and install workstation tools](QUICKSTART.md#0-prepare-a-windows-workstation) once before setting up a game. | [Workstation guide](workstation/README.md) |
 | A design you want to try | [Install into the game](QUICKSTART.md#3-install-or-upgrade-one-game), [identify a real test](QUICKSTART.md#establish-a-real-check) and [draft the first milestone](PROMPTS.md#prepare-a-milestone). | 7–9, 23–24, 57 |
 | A milestone ready for approval | [Review one decision](PROMPTS.md#hand-off-to-codex) and [run in the owning checkout](QUICKSTART.md#one-approval-through-verification). | [Coordinator guide](project-template/Docs/Harness/AUTONOMY.md) |
-| An authorized plan | [Implement and verify](PROMPTS.md#implement-and-verify) in the game checkout. Preserve progress if a check stops. | 27–31, 37–40 |
-| A candidate | [Review the changes](PROMPTS.md#review-the-candidate), [return to ChatGPT](PROMPTS.md#return-to-chatgpt), play the build and decide what happens next. | 32–36 |
+| A supervised plan | [Implement and verify](PROMPTS.md#implement-and-verify) in the game checkout. Preserve progress if a check stops. | 27–31, 37–40 |
+| Optional product review | [Review the changes](PROMPTS.md#review-the-candidate), [return to ChatGPT](PROMPTS.md#return-to-chatgpt), play the build and decide what happens next. | 32–36 |
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 

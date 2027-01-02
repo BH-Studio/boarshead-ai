@@ -18,6 +18,12 @@ python -B $bh bind codex $cli.executable --timeout 2700
 
 Inspect, commit and synchronize the project settings during setup. Bind all approved test adapters locally. Use the trusted preflight and review the pinned tools before executing. A missing runner never gives permission to execute a script supplied in an incoming package. See [Usage](USAGE.md) for profiles, rates and limits. Do not upgrade a checkout with an active plan.
 
+## Include regression coverage in the kickoff
+
+Designer lists writable test files or directories under approved module roots in each relevant K13 unit's paths. Keep trusted runners, baseline fixtures and expected results protected. Check before kickoff that a bound runner actually executes added cases. A handoff companion under a protected path is never a writable regression file.
+
+For example, a device loss may leave a stale input command. If approved recovery already clears that command, fix it and add loss, reconnection and neutral-state cases. Exercise those cases with the pinned checks and record measured outcomes. No additional approval is needed for a fix that preserves approved behavior, regardless of severity or code size.
+
 ## Prepare the decision
 
 The trusted coordinator can stage an external K13 draft with the exact proposed paths, checks, role settings and limits. Carry the real producer's approval identity, source and zoned timestamp in the final K13 package. When a draft precedes approval, finish those metadata fields from the actual response and compare the final summary to what was presented. Never invent approval records. Store the decision in the trusted producer channel. Supply one unique ID for that response.
@@ -60,4 +66,6 @@ Progress reads the last saved snapshot without taking the writer lock. Check the
 
 A worker writes one unit at a time. The coordinator runs the pinned checks and the entire suite. A fresh reviewer receives only the bounded textual review packet with changed sources, baseline, requirements, results and open findings. It cannot browse unchanged consumers or protected tests outside that packet. Binary or oversized material needs external review. A new candidate invalidates the earlier result. Unresolved issues trigger corrections within the shared budget. Missing proof, repeated issues or no progress stop the loop.
 
-Read the local return at `Docs/BH/State/ID/rN/PLAN/latest.json`. Review any HUMAN_PENDING observations separately. The combined grant ends after verified engineering work. It excludes committing the implementation, pushing a return, accepting gameplay, adopting a module, merging, deploying or starting a subsequent milestone.
+A decision is material when resolving it would change approved behavior, ownership, an interface contract, authority or persistence guarantees. For example, changing who owns input after a reconnect can require a new system rule. Defer that decision and dependent work. Finish safe independent units and routine fixes. Send the producer and Designer one end-of-run report with the unresolved choices, affected units, consequences, options and available evidence. The milestone stays BLOCKED until the design is resolved. Identify technical obstacles and remedies separately.
+
+A verified run closes automatically at ENGINEERING_COMPLETE. No further approval, acceptance command or routine review request is required. Read the local return at `Docs/BH/State/ID/rN/PLAN/latest.json`. Review any HUMAN_PENDING observations separately. The combined grant ends after verified engineering work. It excludes committing the implementation, pushing a return, accepting gameplay, adopting a module, merging, deploying or starting a subsequent milestone.

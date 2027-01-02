@@ -1,6 +1,6 @@
 # Execution modes and usage · 1.6.1.6
 
-A plan controls how much automatic Codex work the coordinator may start. Verification runners still check the approved behavior. Every mode requires all approved checks, a recorded review and producer acceptance. Use [Operations](OPERATIONS.md) for setup, approvals, manual work and publication.
+A plan controls how much automatic Codex work the coordinator may start. Verification runners still check the approved behavior. Every mode requires all approved checks and a recorded review. Autonomous engineering closes after verification and local return. Producer acceptance is optional and separate. Use [Operations](OPERATIONS.md) for setup, approvals, manual work and publication.
 
 ## Autonomous profiles for handoff and run
 

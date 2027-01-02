@@ -9,8 +9,8 @@
 | ChatGPT Project for one game | Decide the player experience and approve one system | Design decision, scope and testable behavior |
 | Studio distribution in `boarshead-ai` | Verify the release and install into the separate game checkout | Game tools and project identity |
 | Designer and trusted coordinator | Confirm owners, tests, destination and budget. Approve one milestone, handoff publication and execution. | One decision tied to a revision and branch |
-| Codex in the owning checkout | Publish the approved inputs, implement, test, review, correct and verify | Local return or a precise blocker |
-| ChatGPT Project and producer | Review evidence and play the candidate. Authorize implementation publication separately. | Recorded disposition or a specific revision request |
+| Codex in the owning checkout | Publish the approved inputs, implement, expand tests, review, fix and verify | Automatic engineering closeout or one report of unresolved work |
+| Producer and Designer, when needed | Resolve deferred design choices together. Keep publication separate. | Revised decisions for affected work only |
 
 Use the [prompt library](PROMPTS.md) for what to say. Run the PowerShell examples in a trusted terminal. Replace sample IDs and paths, check the result of each command and stop on errors. The game needs its own Git repository. Keep the studio distribution outside it.
 
@@ -179,10 +179,10 @@ Share the current game locator, `.bh/project.json`, `.bh/modules.json`, runner I
 
 ### One approval through verification
 
-1. **Prepare one decision.** With setup complete, use [prompt 07](PROMPTS.md#hand-off-to-codex). Designer shows one revision, owning repository, named branch, starting commit, exact handoff manifest, implementation scope, protected checks, human observations, review method and [effective limits](project-template/Docs/Harness/USAGE.md). Bind trusted runners before execution. A companion file never authorizes a new runner. If a protected checker itself is new, arrange reviewed setup first or choose a publication-only handoff before qualifying and binding it.
+1. **Prepare one decision.** With setup complete, use [prompt 07](PROMPTS.md#hand-off-to-codex). Designer shows one revision, owning repository, named branch, starting commit, exact handoff manifest, implementation scope, protected checks, human observations, review method and [effective limits](project-template/Docs/Harness/USAGE.md). List writable regression paths under the owning module in the affected K13 units. Bind trusted runners that execute new cases before kickoff. Keep protected baselines and expectations intact. A companion file never authorizes a new runner. If a protected checker itself is new, arrange reviewed setup first or choose a publication-only handoff before qualifying and binding it.
 2. **Approve once.** Confirm the weekly policy. Warn at 25% remaining and pause new calls at 5%. Missing account data pauses a strict run. Only an explicit local fallback permits work under local limits alone when data is unavailable. A direct affirmative answer covers the milestone, import, handoff commit and push, and execution through verification. Keep a narrower answer narrower. Record the original actor, source, timestamp and decision ID. A file alone cannot grant permission.
 3. **Transfer once if needed.** A connected, authorized coordinator can act directly. Otherwise use the single completed kickoff from prompt 09. It carries the original terms to the owning checkout. The following example shows what the coordinator runs, without a second approval.
-4. **Receive the result.** Expect the exact handoff commit, verified candidate and local return, or one blocker and remedy. Review pre-existing external requirements separately. For successful engineering, skip manual steps below and go to [close the milestone](#close-the-milestone) only when ready to authorize implementation publication.
+4. **Receive the result.** Expect the verified local return, one consolidated design report or a technical blocker with its remedy. Review pre-existing external requirements separately. For successful engineering, skip manual steps below and go to [close the milestone](#close-the-milestone) only when ready to authorize implementation publication.
 
 For one approved Enhanced run the coordinator uses the real external file, decision ID and applicable options. Example values below do not grant authority.
 
@@ -204,7 +204,9 @@ python -B Tools/BH/bh.py run --handoff .bh/runtime/handoffs/M01r1Decision.json `
 
 Keep this foreground process running. From a second terminal at the same root, use `python -B Tools/BH/bh.py progress`. Recovery uses the same packet and trusted digest after reconciling the prior attempt. Never duplicate the writer. A clean one-unit run takes two launches, a writer and a qualifying reviewer. An in-scope review defect triggers correction, fresh verification and a new review within the same ceilings.
 
-At `READY_FOR_HUMAN_REVIEW`, check the local return and any `HUMAN_PENDING` observations. Required external engineering review still outstanding means incomplete. No automatic implementation commit, acceptance, catalog adoption, release or next milestone follows.
+Codex fixes deviations from approved behavior, adds regression cases within the writable scope, confirms execution and repeats full verification and review. It holds material design changes, finishes safe independent work first and returns one report with impacts, options and deferred work. Technical obstacles are reported separately.
+
+At ENGINEERING_COMPLETE the local return closes engineering automatically. No acceptance or closure prompt is required. Keep genuine HUMAN_PENDING observations separate. Required external engineering review still outstanding means incomplete. No automatic implementation commit, acceptance, catalog adoption, release or next milestone follows.
 
 ### Approve and import the handoff
 
@@ -335,7 +337,9 @@ if ($LASTEXITCODE) { throw 'Inspect the review result and status' }
 
 ### Close the milestone
 
-1. At `READY_FOR_HUMAN_REVIEW`, with separate authority to commit and publish the implementation, follow the [outbound procedure](github/EXCHANGE.md#outbound-path) once. Reuse an existing local return. The procedure covers `check`, `return` when needed, privacy inspection, a direct commit of the candidate and records together, reconciliation, inspection and separately authorized publication.
+**Autonomous work ends at ENGINEERING_COMPLETE.** Keep the verified local result. There is no manual closeout step. The following steps apply only to supervised delivery or separately requested publication, playtesting or acceptance.
+
+1. At ENGINEERING_COMPLETE or supervised READY_FOR_HUMAN_REVIEW, with separate authority to commit and publish the implementation, follow the [outbound procedure](github/EXCHANGE.md#outbound-path) once. Reuse an existing local return. The procedure covers `check`, `return` when needed, privacy inspection, a direct commit of the candidate and records together, reconciliation, inspection and separately authorized publication.
 2. Give ChatGPT the [confirmed locator](templates/PRODUCER.md#game-locator) including the exact State pointer printed by `return`. Use [18–20](PROMPTS.md#return-to-chatgpt). Play the exact candidate and record actual observations. Keep the original checkout for acceptance.
 3. **If revision is needed**, preserve the evidence. Follow [recovery](project-template/Docs/Harness/OPERATIONS.md#recovery) and approve a new revision for changed scope. Leave the existing revision intact.
 4. **If accepted**, use the [acceptance procedure](github/EXCHANGE.md#record-acceptance) to record the decision against the candidate, export the updated return and repeat the publication checks. Then adopt the reviewed module catalog or archive the plan. Acceptance does not release the game.

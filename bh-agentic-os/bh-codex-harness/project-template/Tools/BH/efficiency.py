@@ -205,7 +205,7 @@ def _pilot(data, totals):
     full = {c["id"] for c in data["plan"]["package"]["checks"]}
     first = next((record["results"] for record in data["evidence"]
                   if {item["id"] for item in record["results"]} == full), None)
-    verified = state["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED") and bool(state["review"])
+    verified = state["phase"] in ("READY_FOR_HUMAN_REVIEW", "ENGINEERING_COMPLETE", "ACCEPTED") and bool(state["review"])
     return dict(verified=verified, seconds_to_last_transition=elapsed,
                 first_full_suite_pass=all(item["status"] == "PASS" for item in first) if first else None,
                 first_review_pass=reviews[0]["verdict"]["verdict"] == "PASS" if reviews else None,

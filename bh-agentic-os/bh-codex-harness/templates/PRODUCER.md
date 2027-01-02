@@ -49,6 +49,7 @@ Owner and base                      [project] [owner/repo] [branch] [full starti
 Milestone                           [ID/rN] [outcome] [exclusions]
 Handoff files                       [package] [projected pages] [protected companions]
 Implementation                      [ordered units and writable paths] [protected paths]
+Regression coverage                 [owned writable test paths] [runner that executes new cases]
 Proof                               [targets, criteria, runner IDs, observations] [human items]
 Review                              [isolated machine if permitted, or external] [why]
 Routes                              [mode, writer, repair, conditional Max, reviewer, effort]
@@ -56,10 +57,10 @@ Ceilings                            [rounds] [launches] [total and per-call time
 Weekly reserve                      [warn at 25%, pause at 5%] [strict or explicit local fallback]
 
 Approve this milestone, publish its handoff to this branch and run Codex
-through verified completion under the displayed terms?
+through fixes, expanded coverage and automatic verified closeout?
 ~~~
 
-A direct “Approved” covers import, one handoff commit and push, remote read-back and the matching engineering run. Record narrower instructions verbatim. Keep preparation only, publication only and legacy decisions within their original scope. No implementation commit, implementation publication, acceptance, adoption, release or next milestone follows automatically.
+A direct “Approved” covers import, one handoff commit and push, remote read-back and the matching engineering run. An ENGINEERING_COMPLETE return closes verified work. Defer material design changes and bring one report of impacts, options and affected units after completing independent work. Record narrower instructions verbatim. Keep preparation only, publication only and legacy decisions within their original scope. No implementation commit, implementation publication, acceptance, adoption, release or next milestone follows automatically.
 
 | Record | Capture when available |
 | --- | --- |
@@ -81,12 +82,14 @@ Use the change definition. Copy project, task and plan from status. Include curr
 
 ## Return review
 
+Use this for optional product review and supervised delivery. Autonomous closeout needs no further decision.
+
 - Confirm the game locator plus exact candidate hash and return commit.
 - For each criterion record expected, observed, evidence reference, status and uncertainty.
 - Inspect changed paths, producer decisions, proposed module catalog and privacy of summaries.
 - Identify which targets ran, which remained unavailable and which claims require player evaluation.
 - Name the review author, method and degree of separation.
-- Record accept, focused fix, redesign or defer, along with rationale and next action.
+- If a product decision was requested, record it with rationale and the next action.
 
 ## Human acceptance
 

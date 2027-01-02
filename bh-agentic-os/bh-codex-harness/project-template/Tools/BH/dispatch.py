@@ -104,8 +104,17 @@ def policy(m, cfg, options):
     return efficiency.autonomous(m, cfg["limits"], binding_timeout=local["codex"]["timeout"], **options)
 
 
+def completed(session):
+    require(session.authorization and session.s["phase"] == "ENGINEERING_COMPLETE",
+            "preserve the active plan, use a separate checkout")
+    clean()
+    session.evidence()
+    session.check_return()
+
+
 def draft(a, cfg):
-    require(not workflow.ACTIVE.exists(), "preserve the active plan, use a separate checkout")
+    if workflow.ACTIVE.exists():
+        completed(workflow.Session())  # A preview must not archive a previous decision.
     dest = packet_path(a.decision)
     require(not dest.exists(), "decision exists, reuse the private preview or select a new ID")
     clean()
@@ -245,9 +254,11 @@ def run(a, cfg):
     if state.get("plan") and (not active or active.s["plan"] != state["plan"]):
         print("Previously launched. Inspect usage --history for plan", state["plan"])
         return
-    if active:
-        require(active.plan.get("authorization", {}).get("handoff") == a.approved,
-                "different active plan, no changes made")
+    previous = None
+    if active and active.plan.get("authorization", {}).get("handoff") != a.approved:
+        # A clean, reconciled engineering return never requires an archive approval.
+        completed(active)
+        previous, active = active, None
     route = None
     if doc["scope"] == "execute":
         route = policy(m, cfg, doc["options"])
@@ -264,6 +275,9 @@ def run(a, cfg):
         remote = workflow.remote_head(cfg, branch) if not cfg["synthetic"] else None
         if not commit:
             require(cfg["synthetic"] or remote == base, "remote changed before import")
+            if previous:
+                require(head() == base, "base changed before archiving the previous milestone")
+                previous.archive("")
             commit = commit_inputs(doc, files, path, state)
             record(path, state, "COMMITTED", commit=commit)
         clean()
@@ -294,6 +308,8 @@ def run(a, cfg):
     if not state.get("plan"):
         record(path, state, "EXECUTION", plan=active.s["plan"], execution=active.s["approval"])
     require(state["execution"] == active.s["approval"], "execution decision changed")
+    if active.s["phase"] == "BLOCKED" and active.data.get("design_holds"):
+        active._design_return()
     if active.s["phase"] in ("ACCEPTED", "CANCELLED", "BLOCKED"):
         active.status()
         require(active.s["phase"] == "ACCEPTED", active.s["phase"] + " / " + active.s["next"])

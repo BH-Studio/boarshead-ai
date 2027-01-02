@@ -11,7 +11,7 @@ import independent
 from datetime import datetime
 from pathlib import Path
 from common import (DOC, PROFILES, ROOT, RUN, VERSION, Stop, changed, clean, contract, digest,
-                    git, head, now, read, relative, require, safe, save, sha, snapshot, under)
+                    git, head, intersect, now, read, relative, require, safe, save, sha, snapshot, under)
 from rules import audit, index, location, projections, task, validate
 from runners import agent, bindings, compact_context, execute, pinned
 
@@ -76,7 +76,9 @@ def prepare(cfg, package, *, execution=None, authorization=None, **options):
                 attempts=[], incidents=[], changes=[], reviews=[], notes=[], started="", prior="",
                 calls=[], repairing=False)
     run = Session(data)
-    run.transition("PLANNED", "Package and bindings frozen", "Approve exact plan " + state["plan"])
+    next_step = ("Apply the existing producer decision to the matching plan" if authorization else
+                 "Approve exact plan " + state["plan"])
+    run.transition("PLANNED", "Package and bindings frozen", next_step)
     print(m["objective"], "base", base, "package review", m["review"])
     print("Targets", m["targets"], "verification profile", m["profile"])
     efficiency.describe(policy)
@@ -124,6 +126,9 @@ class Session:
             state.update(at=now(), units=len(self.units), usage=self.totals(), limits=self.limits,
                          max_calls=self.policy["max_calls"], returned=bool(self.data.get("returned")),
                          last_event=self.s["history"][-1]["event"],
+                         design_holds=self.data.get("design_holds", []),
+                         deferred_units=self.data.get("deferred_units", []),
+                         held_return=bool(self.data.get("held_return")),
                          allowance=self.data.get("allowance", [None])[-1])
             save(PROGRESS, dict(data=state, sha256=digest(state)))
 
@@ -235,8 +240,10 @@ class Session:
             if self.authorization:
                 why += " (repeated failure)" if self.s["fingerprint"] in prior else " (repair limit exhausted)"
         prior.append(self.s["fingerprint"])
+        blocked = ("Inspect the failed checkpoint and restore missing prerequisites or evidence"
+                   if self.authorization else "Return blocker for human review")
         self.transition("BLOCKED" if hard else "FAILED", why,
-                        "Return blocker for human review" if hard else "Inspect failure and repair within scope")
+                        blocked if hard else "Inspect failure and repair within scope")
         raise Stop(why + " / " + self.s["phase"])
 
     def repair(self):
@@ -309,7 +316,9 @@ class Session:
         for c in self.m["checks"]:
             pinned(local[c["runner"]])
         evidence.verify(r, self.m["checks"], local)
-        if self.authorization and self.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED"):
+        if self.authorization and self.s["phase"] in ("ENGINEERING_COMPLETE", "READY_FOR_HUMAN_REVIEW", "ACCEPTED"):
+            require(not self.data.get("design_holds") and not self.data.get("deferred_units"),
+                    "material design decisions remain open")
             paper = self.data["reviews"][-1]
             require(digest(paper) == self.s["review"] and paper["receipt"] == self.s["receipt"]
                     and paper["independent"] is True and paper["verdict"]["verdict"] == "PASS"
@@ -323,6 +332,8 @@ class Session:
                                          evidence.portable(r), self.plan["base"], self._prior_ids(-2))
             else:
                 require(paper["decision"]["subject"] == self.s["candidate"], "wrong external assessment")
+                if "portable_receipt" in paper or self.s["phase"] == "ENGINEERING_COMPLETE":
+                    require(paper["portable_receipt"] == digest(evidence.portable(r)), "external receipt drift")
         return r
 
     def review(self, verdict, candidate, by, source, independent=False):
@@ -330,7 +341,7 @@ class Session:
         if self.authorization:
             require(self.authorization["reviewer"] == "external" and independent,
                     "review must follow the frozen reviewer route")
-        self.evidence()
+        receipt = self.evidence()
         require(candidate == self.s["candidate"], "wrong review subject")
         contract("verdict", verdict)
         require(set(verdict["criteria"]) == set(index(self.m["criteria"])), "incomplete review")
@@ -339,14 +350,19 @@ class Session:
             require(by.casefold() not in {"codex", "self", "worker"}, "identify separate reviewer")
         d = decision("review", candidate, by, source)
         paper = dict(decision=d, independent=independent, verdict=verdict, receipt=self.s["receipt"])
+        if self.authorization:
+            paper["portable_receipt"] = digest(evidence.portable(receipt))
         self.data["reviews"].append(paper)
         if verdict["verdict"] != "PASS" or verdict["findings"]:
             self.fail(verdict, "Review unresolved", verdict["verdict"] == "BLOCKED")
         self.s["review"] = digest(paper)
-        self.transition("READY_FOR_HUMAN_REVIEW", "Review recorded", "Return to ChatGPT and request human disposition")
+        if self.authorization:
+            self._complete("External engineering assessment passed")
+        else:
+            self.transition("READY_FOR_HUMAN_REVIEW", "Review recorded", "Return to ChatGPT and request human disposition")
 
     def accept(self, candidate, by, source, observations):
-        self.phase("READY_FOR_HUMAN_REVIEW")
+        self.phase("READY_FOR_HUMAN_REVIEW", "ENGINEERING_COMPLETE")
         self.evidence()
         require(not self.authorization or self.data.get("returned"), "complete the engineering return first")
         require(candidate == self.s["candidate"] and digest(self.data["reviews"][-1]) == self.s["review"],
@@ -461,6 +477,65 @@ class Session:
         reviews = self.data["reviews"]
         return set(reviews[offset]["units"]) if len(reviews) >= -offset else set()
 
+    def _add_design_hold(self, source, item):
+        # Findings from different sessions cannot silently cancel an earlier design question.
+        holds = self.data.setdefault("design_holds", [])
+        if not any(h["id"] == item["id"] and h["source"] == source for h in holds):
+            holds.append(dict(item, source=source))
+
+    def _defer_unit(self, unit, files, reason):
+        self.data.setdefault("deferred_units", []).append(unit["id"])
+        self.data["checkpoint"] = files
+        self.s.update(unit=self.s["unit"] + 1, receipt="", review="")
+        self.data["repairing"] = False
+        self.data.pop("escalate_next", None)
+        self.transition("EXECUTING", unit["id"] + " deferred / " + reason,
+                        "Continue independent units, then report design decisions together")
+
+    def _depends_on_hold(self, unit):
+        held = set(self.data.get("deferred_units", ()))
+        if not held:
+            return False
+        if held.intersection(unit["after"]):
+            return True
+        earlier = [u for u in self.units if u["id"] in held]
+        if any(intersect(a, b) for u in earlier for a in u["paths"] for b in unit["paths"]):
+            return True
+        # Module dependencies can cross units without a direct scheduling edge.
+        owned = {p["module"]["id"]: p["module"] for p in self.m["placements"]}
+        unavailable = {name for u in earlier for name in u["modules"]
+                       if any(under(path, root) for path in u["paths"] for root in owned[name]["roots"])}
+        pending, visited = list(unit["modules"]), set()
+        while pending:
+            name = pending.pop()
+            if name in unavailable:
+                return True
+            if name in owned and name not in visited:
+                visited.add(name)
+                pending.extend(owned[name]["depends"])
+        # A check prerequisite can introduce a dependency even without a unit edge.
+        blocked = {k for u in earlier for k in u["checks"]}
+        for check in self.m["checks"]:
+            if blocked.intersection(check["after"]):
+                blocked.add(check["id"])
+        return bool(blocked.intersection(unit["checks"]))
+
+    def _design_return(self):
+        from handoff import export
+        self.exact()
+        require(self.data.get("design_holds"), "missing material design decision")
+        if self.s["phase"] != "BLOCKED":
+            self.transition("BLOCKED", "Material design decisions pending",
+                            "Review the consolidated design report with Designer. Engineering incomplete.")
+        export(self)
+        raise Stop("Material design decisions pending. See the local return for the combined report.")
+
+    def _complete(self, event):
+        if self.data.get("design_holds"):
+            self._design_return()
+        require(not self.data.get("deferred_units"), "cannot close with deferred units")
+        self.transition("ENGINEERING_COMPLETE", event, "Engineering closed. No routine approval required.")
+
     def _machine_review(self):
         receipt = self.evidence()
         independent.audit_calls(self)
@@ -473,27 +548,44 @@ class Session:
                      units=mapped, provenance=independent.provenance(self, receipt, packet))
         self.data["reviews"].append(paper)
         self.data.pop("unapplied")
+        for item in result["design_changes"]:
+            self._add_design_hold("review", item)
+        if result["verdict"] == "DESIGN_HOLD":
+            self._design_return()
         if verdict["verdict"] != "PASS":
             repeated = any(set(review["units"]).intersection(mapped) for review in self.data["reviews"][:-1])
             why = "Repeated unresolved finding" if repeated else "Independent review " + verdict["verdict"]
             self.fail(["review", sorted(mapped)], why, repeated or verdict["verdict"] == "BLOCKED")
         self.s["review"] = digest(paper)
-        self.transition("READY_FOR_HUMAN_REVIEW", "Isolated Codex review passed",
-                        "Review the local return and any human observations before producer disposition")
+        self._complete("Isolated Codex review passed")
 
     def _work(self):
         require(digest(self.scope()) == self.s["candidate"], "candidate changed since the last checkpoint")
         final = self.s["unit"] == len(self.units)
+        if final and self.data.get("deferred_units"):
+            self._design_return()
         if not final and not self.data.get("verify_only"):
             unit = self.units[self.s["unit"]]
+            if self._depends_on_hold(unit):
+                self._defer_unit(unit, self.exact(), "requires an unresolved unit or check")
+                return
             context = compact_context(self.plan["base"],
                                       self.data["evidence"][-1] if self.data["evidence"] else None,
                                       self.data["reviews"][-1] if self.data["reviews"] else None)
+            if self.data.get("design_holds"):
+                context["deferred_design"] = self.data["design_holds"]
             reply = self.invoke("worker", unit, context)
             files = self.scope()
             self.s["candidate"] = digest(files)
             self.data["attempts"].append(reply)
             self.data.pop("unapplied")
+            if reply["outcome"] == "DESIGN_CONFLICT":
+                details = reply["limitations"]
+                self._add_design_hold("worker", dict(id=unit["id"], detail=reply["summary"],
+                    impact=details[0] if details else "Unit cannot satisfy the approved design.",
+                    options=" ".join(details[1:]) or "Designer decision required before proceeding."))
+                self._defer_unit(unit, files, "material design conflict")
+                return
             if reply["outcome"] != "IMPLEMENTED":
                 self.fail(reply, reply["outcome"] + " see worker record", True)
             self.data["verify_only"] = True
@@ -547,15 +639,18 @@ class Session:
                 detail = str(exc) if isinstance(exc, Stop) else type(exc).__name__
                 self.transition("BLOCKED", detail, "Inspect this checkpoint and reconcile the blocker before continuing")
                 raise Stop(detail) from exc
-        self.phase("READY_FOR_HUMAN_REVIEW", "ACCEPTED")
-        if not self.data.get("returned") and self.s["phase"] == "READY_FOR_HUMAN_REVIEW":
+        self.phase("ENGINEERING_COMPLETE", "READY_FOR_HUMAN_REVIEW", "ACCEPTED")
+        if not self.data.get("returned") and self.s["phase"] in ("ENGINEERING_COMPLETE", "READY_FOR_HUMAN_REVIEW"):
             export(self)
         else:
             self.evidence()
+        self.check_return()
+        print("Engineering verified. Milestone closed locally. No routine approval required.")
+
+    def check_return(self):
         require(self.data.get("returned"), "local return incomplete")
         pointer = DOC / "State" / self.s["task"] / self.s["plan"] / "latest.json"
         require(digest(read(safe(pointer))) == self.data["returned"], "local return pointer mismatch")
-        print("Engineering verified. Local return ready. Producer acceptance and publication are separate.")
 
     def invoke(self, kind, unit, context, *, packet=None):
         before = self.totals()
@@ -630,10 +725,14 @@ class Session:
         return response
 
     def archive(self, cancel_reason):
+        if self.s["phase"] == "ENGINEERING_COMPLETE":
+            require(not cancel_reason, "verified engineering is already closed")
+            self.evidence()
+            self.check_return()
         if cancel_reason:
             require(self.s["phase"] != "ACCEPTED", "already accepted")
             self.transition("CANCELLED", cancel_reason, "Inspect remaining files before replanning")
-        self.phase("CANCELLED", "ACCEPTED", "BLOCKED")
+        self.phase("CANCELLED", "ACCEPTED", "BLOCKED", "ENGINEERING_COMPLETE")
         path = safe(RUN / "archive" / (self.s["plan"] + "-" + sha(ACTIVE)[:16] + ".json"))
         save(path, read(ACTIVE), new=True)
         ACTIVE.unlink()

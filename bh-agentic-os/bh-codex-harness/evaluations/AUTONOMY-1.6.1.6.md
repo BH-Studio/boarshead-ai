@@ -9,14 +9,28 @@ The harness can rehearse one combined decision from handoff to a verified local 
 | Exercise | Result | What was established |
 | --- | --- | --- |
 | Distribution | Passed | Payload hashes, migration maps, role metadata, K13 1.0.0, model selection, links and Python syntax. |
-| Upgrade, repeat and rollback | Passed | From 1.6.1.1 and 1.6.1.5. Custom policy, catalog and user data survived. The second application was idempotent. Rollback restored the original files. |
+| Upgrade, repeat and rollback | Passed | From 1.6.1.1, 1.6.1.5 and the previous 1.6.1.6 candidate at 9cba11c. The candidate-to-candidate rehearsal updated 19 managed entries and restored all 97 original files on rollback. Custom policy, catalog and user data survived. The second application was idempotent. Rollback restored the original files. |
 | Decision and review | Passed | One trusted decision, handoff-only commit, bound execution, independent scripted findings, in-scope correction, new complete receipts and fresh review. Replaying the same decision caused no further calls or commit. |
 | Narrow authority | Passed | Prepare-only and publish-only stopped at the requested boundary. Altered input, a different branch, unrelated changes, an incorrect digest and stale or missing proof stopped progress. A simulated lost push response recovered the exact remote ref. |
 | Git transport | Passed separately | Real Git Smart HTTP over loopback with a disposable bare repository. Two pushes and read-backs succeeded. Duplicate publication was a no-op. A stale expected head and a divergent commit were rejected. No tags followed the handoff. No hosting account was used. |
 | Model and allowance | Passed with fixtures | Profile constraints, optional Max, route denial, an iterative review budget, spent calls, 25% remaining warning, 5% reserve and missing data. No live model or account balance is inferred. |
-| Windows regression | 381 passed, 3 setup errors, 1 skipped | 385 tests in parallel disposable fixtures using Python 3.13.15. All 28 new tests passed. The three errors prevent a full Windows pass. |
+| Windows regression | 394 passed, 3 setup errors, 1 skipped | 398 tests in parallel disposable fixtures using Python 3.13.15. All 13 closeout additions passed, bringing the candidate to 41 additional passing tests since 1.6.1.5. The three errors prevent a full Windows pass. |
 
 The Windows sandbox denied creation of hard links with WinError 5 in three fixture setups. These cover LAN local paths, hard-linked security inputs and direct output membership. The local Git transport test skipped when the Git for Windows shell could not initialize. The separate HTTP test exercised the real publisher and remote verification under these constraints. Re-run the unchanged hard-link cases and local transport check on a host with those capabilities.
+
+## Automatic closeout
+
+Autonomous runs with a qualifying assessment now finish at ENGINEERING_COMPLETE. That state closes the engineering task, leaves the verified return in the checkout and requires no human acceptance to archive it. An explicitly required human observation stays HUMAN_PENDING. The supervised workflow retains READY_FOR_HUMAN_REVIEW. No automatic acceptance, implementation commit, release or catalog change was added.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Regression gap | The first suite passed. A scripted reviewer identified missing whitespace handling. The writer changed the rule and supplied a new test case in the approved test directory. The same pinned runner executed both cases during correction and final verification. A fresh reviewer closed the work. |
+| Mixed review | Five routine findings went back for correction. The first reviewer also recorded one material change. A later passing assessment of the corrections could not silently remove that decision. One design report was generated and no acceptance was issued. |
+| Design conflict in a unit | A blocked prerequisite defers dependent units. Independent units still run and receive their own evidence. No partial run claims full coverage. |
+| Operational failure | A missing tool preserves the checkpoint. It does not become a design decision. |
+| Already closed | A repeated kickoff reuses the same return. A new, separately authorized handoff can archive a clean reconciled prior closeout without another sign-off. |
+
+The [closeout exercises](../tests/test_dispatch.py) and [assessment controls](../tests/test_design_assessment.py) use disposable fixtures. Designer should include writable test paths and an adapter that actually discovers new tests before asking for one combined approval. Test expectations, baselines and runner pins remain protected. A material design decision produces a single RETURN.md and design-holds.json under the milestone implementation record, with impact, options, deferred units and evidence.
 
 ## Two disposable replays
 
@@ -24,8 +38,8 @@ The protected test adapters, inputs and candidate source came from the original 
 
 | Fixture | Native | Executed Wasm | Parity and controls | Final state |
 | --- | ---: | ---: | ---: | --- |
-| IS-M01 r1, three writable paths | 24 | 24 | 27 | Engineering verified, local return ready |
-| SF-M01 r1, six writable paths | 23 | 23 | 31 | Engineering verified, local return ready |
+| IS-M01 r1, three writable paths | 24 | 24 | 27 | ENGINEERING_COMPLETE, local return ready |
+| SF-M01 r1, six writable paths | 23 | 23 | 31 | ENGINEERING_COMPLETE, local return ready |
 
 Each run recorded four launches and four real verification receipts. Each returned to the exact candidate file bytes. The final replay of the kickoff left the private run unchanged. This establishes the repair loop and the named test results. Detection of the original Input recovery defects still needs a live model trial. Neither original milestone received a new review or acceptance.
 
