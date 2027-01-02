@@ -62,3 +62,7 @@ Use isolated environments for external integrations. No console, storefront, eng
 ## Optional target checks in 1.5
 
 Use the [adapter guide](../project-template/Docs/Harness/TARGETS.md) and the [qualification matrix](../evaluations/TARGETS-1.5.md) when the criterion spans builds, multiplayer, engine reports or performance. Do not add unrelated pilots to each unit.
+
+## Windows player
+
+Use a [native player check](../project-template/Docs/Harness/WINDOWS.md) for a staged build with measured input, simulation and visible output. Bind the browser independently. For shared behavior add [paired replay](../project-template/Docs/Harness/PARITY.md) with independent predictions. Record [load and latency](../project-template/Docs/Harness/WINDOWS-METRICS.md) against named hardware. Keep the [workstation and fixture results](../evaluations/WINDOWS-1.6.1.5.md) outside title acceptance.

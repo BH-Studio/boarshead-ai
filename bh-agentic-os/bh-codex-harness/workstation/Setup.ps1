@@ -4,6 +4,9 @@ param(
     [switch]$Install,
     [switch]$SkipBrowser,
     [switch]$ValidateWindows,
+    [switch]$WindowsClient,
+    [string]$WindowsClientRoot,
+    [string]$DxcPath,
     [switch]$RelayTools,
     [switch]$SkipCodex,
     [switch]$SkipSmokeTests,
@@ -20,12 +23,13 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 if (!$IsWindows -or ![Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell 7.2+ on Windows.' }
+if (($WindowsClientRoot -or $DxcPath) -and !$WindowsClient) { throw 'Use -WindowsClient with client dependencies.' }
 if ($SkipBrowser -and $ValidateWindows) { throw '-ValidateWindows requires browser dependencies.' }
 if ($SkipBrowser -and $AxePath) { throw 'Choose -SkipBrowser or -AxePath.' }
 if ($SkipCodex -and $CodexPath) { throw 'Choose -SkipCodex or -CodexPath, not both.' }
 if (($Install -or $RelayTools) -and $PSHOME -match 'OpenAI\.CodexPrimaryRuntime') { throw 'Run provisioning from normal installed PowerShell 7 outside the Codex app sandbox.' }
 if ($ReportPath -and (Test-Path -LiteralPath $ReportPath)) { throw 'Report path already exists; select a new filename before proceeding.' }
-$version='1.6.1.4'
+$version='1.6.1.5'
 $root=$null
 if (Test-Path -LiteralPath $HarnessRoot -PathType Container) {
     foreach ($candidate in @($HarnessRoot,(Join-Path $HarnessRoot 'bh-agentic-os\bh-codex-harness'),(Join-Path $HarnessRoot 'bh-codex-harness'))) {
@@ -78,7 +82,9 @@ function Review-BHWorkstation([bool]$provision) {
         if ($apply -and $vsInfo.CanInstall) {
             try {
                 if ($vsInfo.Path) { $changes.Add('Visual Studio components') }
-                Install-BHVisualStudio $vsInfo
+                $needManager = $WindowsClient -and !$vsInfo.Path -and !$env:VCPKG_ROOT -and
+                    !(Get-Command vcpkg.exe -CommandType Application -ErrorAction SilentlyContinue)
+                Install-BHVisualStudio $vsInfo $needManager
                 $vsInfo = Get-BHVisualStudio
             } catch { Record 'VS provisioning' BLOCKED $_.Exception.Message }
         }
@@ -123,6 +129,41 @@ function Review-BHWorkstation([bool]$provision) {
             } else { Record 'Harness integrity' FAIL 'Run verify_release.py and resolve distribution errors.' }
         } else { Record 'Harness integrity' BLOCKED 'Python 3.12+ required.' }
         Resolve-BHCodex $apply
+        if ($WindowsClient) {
+            try {
+                if (!$verified -or !$vsInfo.Tools -or !$vsInfo.SDK) {
+                    throw 'Verify the harness, MSVC and Windows SDK before checking Windows client dependencies.'
+                }
+                $clientArgs = @('-I','-B',"$root\workstation\windows_client.py",'--vs',$vs,
+                    '--cache',(Join-Path $lab 'windows-client'))
+                if ($WindowsClientRoot) { $clientArgs += @('--root',$WindowsClientRoot) }
+                if ($DxcPath) { $clientArgs += @('--dxc',$DxcPath) }
+                if ($apply) {
+                    $clientArgs += '--install'
+                    Write-Host 'Checking local client dependencies and provisioning any missing packages through vcpkg...'
+                    if (!$SkipSmokeTests) {
+                        if (!$toolPaths['CMake'] -or !$toolPaths['Ninja']) { throw 'Resolve CMake and Ninja first.' }
+                        & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation | Out-Host
+                        $clientArgs += @('--smoke','--cmake',$toolPaths['CMake'],'--ninja',$toolPaths['Ninja'])
+                    }
+                }
+                $raw = & $python @clientArgs
+                $clientExit = $LASTEXITCODE
+                $client = $raw | ConvertFrom-Json
+                foreach ($item in $client.changes) { $changes.Add($item) }
+                foreach ($item in $client.tools.PSObject.Properties) { $toolPaths[$item.Name] = $item.Value }
+                if ($clientExit -ne 0 -or $client.error) { throw "Client checks blocked. $($client.error)" }
+                Record 'Windows client inventory' PASS "SDL $($client.tools.SDL3Version), TTF $($client.tools.SDL3_ttfVersion) | $($client.tools.DXC)"
+                if ($apply -and !$SkipSmokeTests) {
+                    if ($client.shader -cnotmatch '^[a-f0-9]{64}$') { throw 'Missing shader build result.' }
+                    $evidence['WindowsClientDXIL'] = $client.shader
+                    Record 'Windows client build' PASS 'Release x64 build, DXIL and runtime probe completed. GPU validation is separate.'
+                } else { Record 'Windows client build' SKIP 'Run -WindowsClient -Install without -SkipSmokeTests to check the build.' $false }
+                if (Test-Path -LiteralPath "$env:SystemRoot\System32\D3D12SDKLayers.dll" -PathType Leaf) {
+                    Record 'D3D12 debug layer' INFO 'System SDK layers present. Enable them in a separate debug run.' $false
+                } else { Record 'D3D12 debug layer' INFO 'Optional. Check Windows Graphics Tools for debug sessions.' $false }
+            } catch { Record 'Windows client' BLOCKED $_.Exception.Message }
+        }
 
         $browser = $null
         $browserPython = $null
@@ -228,6 +269,7 @@ $blocked = @($final.Checks | Where-Object { $_.Required -and $_.Status -ne 'PASS
 $report = [ordered]@{
     Timestamp=(Get-Date).ToString('o'); HarnessVersion=$version; HarnessRoot=$root
     Install=[bool]$Install; SkipBrowser=[bool]$SkipBrowser; SkipCodex=[bool]$SkipCodex
+    WindowsClient=[bool]$WindowsClient
     SkipSmokeTests=[bool]$SkipSmokeTests; Ready=($blocked.Count -eq 0)
     Tools=$final.Tools; Evidence=$final.Evidence; Blockers=$blocked; Before=$before.Checks
     RequestedProducts=$changes.ToArray(); Checks=$final.Checks

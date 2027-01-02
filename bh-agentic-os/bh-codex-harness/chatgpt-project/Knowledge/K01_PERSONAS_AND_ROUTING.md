@@ -306,3 +306,7 @@ Perry + Cody + Tessa + Dana or Sy.
 
 ## Verification Review
 Tessa + Cody, with relevant design owners.
+
+## Windows clients
+
+Cody identifies the portable rules, browser and Windows host boundaries. Uma reviews control ownership, prompts, focus and readable cues. Tessa asks which measurements could expose a wrong shared result. Perry records what needs physical hardware and preserves the approved delivery order. Dana checks the player experience on each input path.

@@ -1,0 +1,20 @@
+{
+  "name": "bh-windows-client-probe",
+  "version-string": "1.6.1.5",
+  "builtin-baseline": "b16320d6606c9262dfa04b051be7fa16ebefd4ec",
+  "features": {
+    "client": {
+      "description": "Shared SDL3 and SDL3_ttf for the x64 development probe",
+      "dependencies": ["sdl3", "sdl3-ttf"]
+    },
+    "dxc": {
+      "description": "Offline HLSL compiler when no local DXC is available",
+      "dependencies": ["directx-dxc"]
+    }
+  },
+  "overrides": [
+    { "name": "sdl3", "version": "3.4.22" },
+    { "name": "sdl3-ttf", "version": "3.2.2", "port-version": 1 },
+    { "name": "directx-dxc", "version-date": "2026-09-29" }
+  ]
+}

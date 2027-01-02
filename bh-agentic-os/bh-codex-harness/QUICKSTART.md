@@ -1,4 +1,4 @@
-# Quick start · BH Codex Harness 1.6.1.4
+# Quick start · BH Codex Harness 1.6.1.5
 
 **Start with one gameplay question.** If you have an idea, go straight to [the design Project](#2-prepare-the-design-project) and [prompt 01](PROMPTS.md#design-the-game). No installation is needed to design. If you want to see the commands work before using a game repository, try the [offline rehearsal](examples/lab/README.md).
 
@@ -24,6 +24,8 @@ $report = Join-Path $env:TEMP ("bh-tools-" + [guid]::NewGuid() + ".json")
 .\Install-BH-HarnessTools.ps1 -Install -ReportPath $report
 if ($LASTEXITCODE) { throw 'Review the reported blockers before continuing.' }
 ~~~
+
+**Building a Windows player?** Preview with `.\Install-BH-HarnessTools.ps1 -WindowsClient` and include `-WindowsClient` on the install command above. Check the [optional toolchain](workstation/README.md#windows-client-tools) before launching the [ship and gate lab](examples/windows/README.md). Follow the [Windows guide](WINDOWS.md) and [qualification checklist](evaluations/WINDOWS-1.6.1.5.md). The ordinary profile remains suitable for a browser client or portable library.
 
 **To preview first**, run `.\Install-BH-HarnessTools.ps1` without switches from that harness folder. Windows PowerShell 5.1 can start setup. With `-Install`, WinGet can supply a missing PowerShell 7 before the full review. Use a separate terminal outside Codex, approve expected installer prompts, and reopen the terminal and editors after new tools are installed.
 
@@ -55,7 +57,7 @@ Resolve failures before installation. Check skips against the [verification reco
 2. Use [01–03](PROMPTS.md#design-the-game) to define the loop, compare alternatives and record your **system approval**. For an existing game supply its [locator](templates/PRODUCER.md#game-locator). For a new game say which records do not exist yet. ChatGPT can draft without them.
 3. Use [04](PROMPTS.md#prepare-a-milestone) to describe one playable change, what to leave out and how to test it. Keep it in prose while the game, module owners or actual runners are unknown. Return to this Project with the setup results from step 4 before granting **milestone approval**.
 
-**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.4. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
+**What crosses between tools?** K12 is the [handoff procedure](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). K13 defines the [format](chatgpt-project/Knowledge/K13_MILESTONE.schema.json) for a single milestone file named `package.json`. Its version is `1.0.0` even on harness 1.6.1.5. The game importer consumes the completed file. It cannot read a ChatGPT conversation. K14 adds [Nakama design guidance](project-template/Docs/Harness/NAKAMA.md) only when applicable.
 
 ## 3. Install or upgrade one game
 
@@ -112,7 +114,7 @@ python -B Tools/BH/bh.py --version
 git status --short
 ~~~
 
-Expect `1.6.1.4`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
+Expect `1.6.1.5`. Inspect `.bh/project.json`, `.bh/modules.json`, `AGENTS.md`, installed tools, agents and skills. Keep `.bh/runtime`, `.bh/install`, `.bh/local.json` and `.bh/scratch` private. For automated setup, the local installation receipt records the selected binary, version, SHA-256, model, effort levels and any probe counts. The installer leaves existing runner bindings in place.
 
 **For automation**, pin the checked executable before planning. Repeat this after changing CLI builds. Skip this block for manual work.
 
@@ -306,9 +308,11 @@ See the [rollback and recovery checklist](INSTALLATION.md#change-targets-and-rec
 
 ## Upgrade notes
 
+**New in 1.6.1.5** — Finish or archive work with the original tools. Preview the direct upgrade in step 3. An intact tracked 1.6.1.3 or 1.6.1.4 install without a current local receipt can use the reviewed repair procedure below. Preserve the project ID, target list and module catalog. Refresh the ChatGPT Project instructions, K01, K08, K09 and K12. Keep all 14 files and K13 at 1.0.0. The new Windows skills load on demand. Bind a `windows-client` check under the existing `native` target and keep a separate `web` check where applicable.
+
 **New in 1.6.1.4** - Use [case 5 for an upgrade and case 6 for an incorrect ID](INSTALLATION.md#upgrade-or-correct-an-identity). Omit identity and target overrides during routine upgrades. A fresh tracked clone or stale private receipt may need `--repair`. Keep the receipt and backups private. Use [case 7](INSTALLATION.md#change-targets-and-recover-safely) for a deliberate target change. Pass the same options for preview and apply. If a repair requests a history review, inspect the affected records and bind the acknowledgment to the reported digest. This release requires no K13 or knowledge format change.
 
-**Upgrading from 1.0 through 1.6.1.3?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
+**Upgrading from 1.0 through 1.6.1.4?** Complete or archive active work with the old tools first. Preserve the checkout and its private `.bh` state. Follow steps 1–3 with the original project ID and synthetic setting. Existing project and catalog settings survive the upgrade. K13 and the game record version stay at `1.0.0`.
 
 **Direct upgrade from 1.6.1.** Use the original managed checkout. Preview the current distribution directly, then apply the reviewed changes in step 3. Include K01 along with the 1.6.1.2 Project updates below. A fresh clone normally lacks the private `.bh/install/managed.json` receipt. Use the original managed checkout for older versions. A clean tracked overlay can be adopted only when it matches a supported release. Resolve other collisions through a reviewed migration. Keep existing edits and avoid inventing a receipt.
 
@@ -330,7 +334,7 @@ See the [rollback and recovery checklist](INSTALLATION.md#change-targets-and-rec
 
 **Before reusing a binding**, check where its dependencies and reports live. Local checks now run with a temporary profile and limited environment. Declare required traces, images and engine reports before planning. Move incidental output outside the private check folder. Preserve old receipts for history and rerun any capture claim with a fresh plan.
 
-**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.4.
+**Live token baseline deferred.** The [frozen 1.2.0 study](https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0/README.md) remains available for a later authorized run. No benchmark or live probe is required to use 1.6.1.5.
 
 ## Windows release qualification
 

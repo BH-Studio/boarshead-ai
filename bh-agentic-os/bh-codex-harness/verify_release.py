@@ -30,7 +30,9 @@ def verify():
     for p in files:
         raw = p.read_bytes()
         check(not p.is_symlink() and p.resolve().is_relative_to(ROOT), "unexpected link " + str(p))
-        check(p in (ROOT / "examples/parity/sim.cpp", ROOT / "examples/fleet/fleet.cpp") or
+        check(p in (ROOT / "examples/parity/sim.cpp", ROOT / "examples/fleet/fleet.cpp",
+                    ROOT / "examples/windows/main.cpp", ROOT / "examples/windows/controls.hpp",
+                    ROOT / "examples/windows/controls_test.cpp", ROOT / "workstation/windows-client/probe.cpp") or
               p.suffix.lower() not in {".cpp", ".cc", ".cxx", ".h", ".hpp", ".exe", ".dll", ".so"},
               "unexpected game or native file " + str(p))
         if p.is_relative_to(TEMPLATE):
@@ -56,6 +58,7 @@ def verify():
           and {"INSTALLATION.md", "tests/test_repair.py", "tests/test_health.py", "manual/build.py",
                "manual/README.md", "migration/1.6.1.3.json"} <= set(names), "missing repair coverage or source")
     for key, expected in {
+        "migration/1.6.1.4.json": "1f08665dd782b13b1bf36bfb76e913677629700fc978c51dd8e903c44e1bf5d3",
         "migration/1.6.1.3.json": "91b4cf9d536432e5d991f85b8e92e98397aba6f7c39f8d9a2a873670878f2c23",
         "chatgpt-project/Knowledge/K13_MILESTONE.schema.json":
             "89186ecc39c7d24691a431362a3a252883cfcf63cae9f6c857127d99bbd94176",
@@ -121,7 +124,7 @@ def verify():
           "missing multi-repository coordination components")
     check(not any(n.startswith("examples/coordination/") for n in found), "coordination fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 323
+    check(inventory == sorted(set(inventory)) and len(inventory) == 357
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -157,10 +160,22 @@ def verify():
     for i in range(1, 15):
         check(len(list((ROOT / "chatgpt-project/Knowledge").glob(f"K{i:02}_*"))) == 1, "knowledge " + str(i))
     skills = {p.parent.name for p in TEMPLATE.glob(".agents/skills/*/SKILL.md")}
-    check(len(skills) == 18 and {"bh-coordination", "bh-game-ui", "bh-input-systems", "bh-ui-verify",
+    win_skills = {"bh-windows-client", "bh-native-rendering", "bh-native-playtest", "bh-client-parity"}
+    check(win_skills <= skills and {"Docs/Harness/WINDOWS.md", "Docs/Harness/PARITY.md",
+          "Tools/BH/windows_metrics.py", "Docs/Harness/WINDOWS-METRICS.md",
+          "Tools/BH/native_client.py", "Tools/BH/client_parity.py"} <= set(found), "missing client helpers")
+    check({"WINDOWS.md", "research/WINDOWS.md", "evaluations/WINDOWS-1.6.1.5.md",
+           "examples/windows/CMakePresets.json", "examples/windows/scene.hlsl", "tests/test_windows_metrics.py",
+           "examples/windows/controls_test.cpp", "examples/windows/controls.hpp",
+           "examples/windows/main.cpp", "examples/windows/CMakeLists.txt", "examples/windows/run.py",
+           "examples/windows/README.md", "workstation/windows_client.py", "workstation/windows-client/probe.cpp",
+           "workstation/windows-client/probe.hlsl", "workstation/windows-client/vcpkg.json",
+           "workstation/windows-client/CMakeLists.txt", "tests/test_windows_client_setup.py",
+           "tests/test_client_parity.py", "tests/test_native_client.py"} <= set(names), "missing Windows lab or checks")
+    check(len(skills) == 22 and {"bh-coordination", "bh-game-ui", "bh-input-systems", "bh-ui-verify",
           "bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.6.1.4" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.1.5" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

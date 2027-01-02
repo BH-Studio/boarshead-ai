@@ -23,3 +23,5 @@ For gameplay changes use [bh-game-programming-patterns](../bh-game-programming-p
 For UI inspect [bh-ui-verify](../bh-ui-verify/SKILL.md) and compare each visible channel to the same committed value.
 
 For a shared dependency apply [bh-coordination](../bh-coordination/SKILL.md). Compare the provider revision, resolved consumer dependency, test evidence and prior pin. Flag any reliance on a substitute or floating branch.
+
+For Windows use bh-native-playtest and bh-client-parity where relevant. Challenge the actual loaded package, selected backend, action ownership, first differing tick and captured pixels. Record unsupported hardware and missing player evidence.

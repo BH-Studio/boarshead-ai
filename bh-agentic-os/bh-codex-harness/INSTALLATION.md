@@ -2,7 +2,7 @@
 
 ## Preview one checkout
 
-Start in the trusted 1.6.1.4 distribution with PowerShell 7, Python 3.12+ and Git. Run this block once per checkout. Pick one case from 1-7 below, set its options and use the preview and apply blocks on this page. Case 8 is a separate coordination check.
+Start in the trusted 1.6.1.5 distribution with PowerShell 7, Python 3.12+ and Git. Run this block once per checkout. Pick one case from 1-7 below, set its options and use the preview and apply blocks on this page. Case 8 is a separate coordination check.
 
 ~~~powershell
 $dist = (Get-Location).Path
@@ -122,7 +122,7 @@ $options = $base
 
 Supply the approved registry if needed. Preview, apply, check the ID, targets, catalog and bindings. Preview again. Expect no pending overlay changes.
 
-Missing local receipt? For an intact, tracked 1.6.1.3 or current overlay add `--repair` to preview and apply. Preserve edited or unrecognized overlays for a reviewed migration.
+Missing local receipt? For an intact, tracked 1.6.1.3, 1.6.1.4 or current overlay add `--repair` to preview and apply. Preserve edited or unrecognized overlays for a reviewed migration.
 
 ### 6. Diagnose and repair a copied Orbit ID
 

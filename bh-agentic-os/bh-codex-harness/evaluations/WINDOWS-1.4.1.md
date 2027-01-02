@@ -1,4 +1,4 @@
-# Windows validation · 1.6.1.4
+# Windows validation · 1.6.1.5
 
 Use this release check for a Windows workstation or a disposable native Windows runner. It runs on demand. It never invokes a live model, opens an existing game, touches the live Nakama server or starts the live token benchmark. The PowerShell checks use script wrappers and a disposable HTTP/WebSocket fixture on loopback.
 
@@ -41,7 +41,7 @@ Omitting both browser options runs all independent non-browser checks and record
 | [Windows controls](windows_controls.py) | Check live process handles during timeout and final Job Object handle closure. Verify no surviving descendants, the unrelated control's survival, stable handle counts after twenty cycles and junction rejection. These four results are outside the suite count. |
 | UI | Verify [the full UI matrix](UI-1.6.1.1.md), six faults, checked PNGs and all twelve clean-state audits. Track incomplete findings for manual review. |
 | Coordination | Check the [two-repository round trip](COORDINATION-1.6.1.2.md), registry, conflicting transfers and mismatched pins. |
-| [Upgrade](upgrade_check.py) | Install the exact 1.6.1.1 distribution from local history. Customize protected paths, limits, catalog and a binary. Apply 1.6.1.4, validate the old K13 package, preview a second time and restore the original files byte for byte. |
+| [Upgrade](upgrade_check.py) | Install the exact 1.6.1.1 distribution from local history. Customize protected paths, limits, catalog and a binary. Apply 1.6.1.5, validate the old K13 package, preview a second time and restore the original files byte for byte. |
 | [Browser](../examples/playtest/README.md) | Complete a clean and a deliberately defective plan. The defective plan must fail the three seeded controls and block the dependent case. The clean candidate must reach REVIEW and reject both altered and missing evidence. The flight pilot must catch loss of thrust release, incorrect roll and frozen rendering. Combat must recheck 63 PNGs and distinguish all five faults, with clean controls before and after. |
 
 Read `validation.md`, `summary.json`, `test-results.csv` and `evidence-manifest.json` in the result directory. The manifest inventories every other evidence file and is checked after writing. Hashes establish consistency within the retained run. Keep verbose logs, captures and environment details on the validation host. Share only the reviewed, redacted outcome.

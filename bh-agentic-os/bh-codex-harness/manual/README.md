@@ -1,6 +1,6 @@
 # Build the operator's manual
 
-The earlier guide was distributed as a PDF. To preserve its artwork, examples and links, this edition uses the original 97 pages from the [1.6.1.3 release](https://github.com/BH-Studio/boarshead-ai/commit/f097539ff5b6ea3ea76bb4632df8c168812cd5a6) as its base. [build.py](build.py) revises the existing setup instructions, cover, contents, version references and pagination. The [installation guide](../INSTALLATION.md) supplies pages 98-104 verbatim, with a page break at each second-level heading. The [quick start](../QUICKSTART.md) and [prompt library](../PROMPTS.md) accompany this edition.
+The earlier guide was distributed as a PDF. To preserve its artwork, examples and links, this edition uses the original 97 pages from the [1.6.1.3 release](https://github.com/BH-Studio/boarshead-ai/commit/f097539ff5b6ea3ea76bb4632df8c168812cd5a6) as its base. [build.py](build.py) revises the existing setup instructions, cover, contents, version references and pagination. The [installation guide](../INSTALLATION.md) supplies pages 98-104 and the [Windows client guide](../WINDOWS.md) supplies pages 105-108, with a page break at each second-level heading. The [quick start](../QUICKSTART.md) and [prompt library](../PROMPTS.md) accompany this edition.
 
 Use a separate documentation environment with Python 3.12+, pypdf 6.21.4 and ReportLab 4.4.10. These dependencies are optional and stay outside the game overlay. Run from the distribution root in a checkout containing the base commit.
 

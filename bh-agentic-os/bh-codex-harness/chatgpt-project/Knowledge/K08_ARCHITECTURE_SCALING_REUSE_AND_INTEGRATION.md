@@ -163,3 +163,9 @@ Use independent execution scopes for provider and consumer. A request describes 
 ### Framework placement
 
 Read the approved private registry and check its revision against the owner copy. Distinguish foundations, simulation, world content, gameplay, AI, online services and host adapters. Pick the owner by responsibility. For example, terrain generation produces a world, motion updates it, AI chooses a route, and the client displays it. A reusable binding lives with the adapter owner. The game's actual presentation and tuning stay local. Preserve exact registered IDs and paths. Planned results indicate where to request work. Only a module with a verified API and pinned implementation can satisfy a build.
+
+## Add a Windows client to an existing game
+
+Keep portable code free of SDL, DOM, GPU and provider handles. Share typed input commands and read-only presentation data across hosts. Each host owns device discovery, capture, focus, rendering, packaged assets and diagnostics. Document the graphics backend, coordinate conventions, clock, input ownership, release requirements and supported devices. Give each build file a single owner. A planned framework row cannot supply a runtime dependency.
+
+For an approved SDL3 design, keep SDL GPU, DXIL, fonts and Windows settings in the native host. Preserve the browser's own renderer, input path and schedule. An offline trial needs a launch path with no service dependency. Use an existing native target and a separate web target. Choose the delivery order from the approved design.

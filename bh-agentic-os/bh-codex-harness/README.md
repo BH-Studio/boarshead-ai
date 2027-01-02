@@ -1,6 +1,6 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.1.4 · Project identity and platform checks**
+**Version 1.6.1.5 · Windows client development and verification**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
@@ -21,7 +21,14 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.1.4
+## What's new in 1.6.1.5
+
+- [Prepare the workstation](WINDOWS.md) with the optional `-WindowsClient` profile. Run the [ship and gate lab](examples/windows/README.md) on a Windows x64 development PC. The lab stages a standalone SDL3 GPU player with Direct3D 12 and offline DXIL shaders.
+- Use [prompts 39–41](PROMPTS.md#develop-and-verify-a-windows-client) and the four [new skills](research/WINDOWS.md) to plan a native host, review rendering, verify a packaged player and check native and browser behavior against the same predictions.
+- [Capture input, state and rendered output](project-template/Docs/Harness/WINDOWS.md), [compare six-axis traces](project-template/Docs/Harness/PARITY.md) and [evaluate measured performance](project-template/Docs/Harness/WINDOWS-METRICS.md). Use the [qualification checklist](evaluations/WINDOWS-1.6.1.5.md) to track outstanding physical tests.
+- [Upgrade one checkout](QUICKSTART.md#upgrade-notes) and refresh the ChatGPT instructions, K01, K08, K09 and K12. Keep K13 at 1.0.0. Windows player support uses the existing native target. The browser and multiplayer milestones retain their own scope.
+
+## Released in 1.6.1.4
 
 [Install or repair a checkout](INSTALLATION.md) with the Git remote and approved registry. Review the repository, exact ID and complete platform list before applying. The installer preserves existing settings on upgrade. A separate repair preview covers changes and stale private receipts. [Check both sides](INSTALLATION.md#check-both-sides-of-a-request) before sending a Framework Module Request. See [prompts 37-38](PROMPTS.md#inspect-an-installation) or manual pages 98-104. The [manual source and build instructions](manual/README.md) explain how to rebuild this edition.
 
@@ -124,7 +131,7 @@ A game starts with engine-free C++ as its implementation direction. The platform
 | --- | --- |
 | [PROMPTS.md](PROMPTS.md) | Copyable ChatGPT and Codex prompts with examples, decision points and recovery steps |
 | [chatgpt-project](chatgpt-project/INSTRUCTIONS.md) | Project instructions, 14 knowledge sources, routing and return review |
-| [project-template](project-template/AGENTS.md) | Game overlay, 17 local skills, 10 role definitions, CLI and operating guide |
+| [project-template](project-template/AGENTS.md) | Game overlay, 22 local skills, 10 role definitions, CLI and operating guide |
 | [install.py](install.py) and [release.json](release.json) | Inventory-checked preview, confirm, upgrade, repair and last-change rollback |
 | [architecture](architecture/BOUNDARIES.md) | Ownership, portability, dependency and trust model |
 | [contracts](contracts/README.md) | Strict record definitions, versioning and evidence semantics |

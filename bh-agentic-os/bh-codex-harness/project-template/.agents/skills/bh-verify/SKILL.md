@@ -22,3 +22,5 @@ For gameplay use the [scenario checks](../bh-game-programming-patterns/reference
 For Three.js inspect [browser evidence](../../../Docs/Harness/BROWSER.md). Correlate input, consumed action, camera and scene changes with the actual frames. A simulation trace alone cannot verify the displayed result.
 
 For interactive screens check [bh-ui-verify](../bh-ui-verify/SKILL.md) and the [UI runner](../../../Docs/Harness/UI.md).
+
+For graphics on Windows use bh-native-playtest. For native and web comparisons use bh-client-parity. Check a broken display with correct simulation and common incorrect results across both hosts.

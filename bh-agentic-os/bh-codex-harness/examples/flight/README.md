@@ -1,4 +1,4 @@
-# Three.js flight controls · 1.6.1.4
+# Three.js flight controls · 1.6.1.5
 
 Run this optional synthetic pilot to check browser input, orientation and visible roll separately. The client runs in a same-origin frame on an offline page in Chromium. The pilot opens a clean browser context for each case. It uses Playwright keyboard and mouse operations, the browser's focus and pointer-lock APIs, Three.js r160 and software WebGL.
 

@@ -13,3 +13,5 @@ Use the approved action table and [screen contract](../../../Docs/Harness/UI-SPE
 - In multiplayer, keep receiving snapshots while the menu is open. Use the approved local action policy. Opening a menu grants no authority over the match clock.
 - Test keyboard, mouse, supported controller paths and touch separately. Offer an alternative to drag, chords, timed presses and long holds when required. Validate persisted mappings, conflicts, reset, unavailable devices and corrupted preference recovery. Do not silently replace a binding.
 - Report the exact physical or simulated device path and any untested hardware. See [verification](../bh-ui-verify/SKILL.md).
+
+For SDL3 use mapped gamepads by connection ID, close removed handles, deduplicate mapped events and require deliberate handover. Process relative motion once per fixed input interval. Test radial dead zones, trigger subtraction, rapid taps, mixed devices and neutral plus fresh Resume. Use [native checks](../../../Docs/Harness/WINDOWS.md).

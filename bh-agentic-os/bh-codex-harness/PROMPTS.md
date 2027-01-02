@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.1.4 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1.5 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -20,6 +20,7 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Find a planned module | [36 · Routing](#route-planned-work) | Read-only Codex |
 | Diagnose a checkout or review a repair | [37-38 · Installation](#inspect-an-installation) | Read-only Codex |
 | Coordinate a module change across two repositories | [33–35 · Framework](#coordinate-a-framework-change) | Producer and both coordinators |
+| Plan, playtest or compare a Windows client | [39–41 · Windows](#develop-and-verify-a-windows-client) | ChatGPT, Codex and reviewer |
 | Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
 **Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
@@ -380,7 +381,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.1.4 distribution and the separate
+Check this BH Codex Harness v1.6.1.5 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview. Derive the ID from Git
@@ -593,4 +594,48 @@ the ordinary preview result and a manual --repair preview with the
 approved complete target list [targets]. Identify the proposed exact ID,
 history requiring review, active work, locks, receipt state and rollback
 requirements. Stop before acknowledgment, apply, or any file change.
+~~~
+
+## Develop and verify a Windows client
+
+### 39 · Scope a native host
+
+**ChatGPT Project.** Use the approved client architecture and the current system decision.
+
+~~~text
+Read [design, approval and current delivery order]. Map the portable
+rules, shared presentation, Windows host, browser host and test owners.
+Identify existing modules and planned requests. Keep the first offline
+trial independent of services. Separate the build, render, controls
+and packaging checks from the player's judgment. List every missing
+decision. Draft only the next authorized scope. Preserve K13 at 1.0.0.
+~~~
+
+### 40 · Verify a staged Windows build
+
+**Codex in the authorized checkout.** Use the [native guide](project-template/Docs/Harness/WINDOWS.md).
+
+~~~text
+For [approved plan and check], verify the reviewed package, executable,
+runtime and shader inventory. Use the protected player bridge in an
+isolated session. Measure movement, marker projection and HUD state.
+Check focus loss, held disconnect, neutral, Resume, release and fresh
+input. Preserve the suppressed-input observations. Recheck package and
+cleanup. Distinguish real devices, virtual devices, offline monitoring
+and physical display timing. Report unavailable checks separately.
+Do not install tools, publish, change expectations or accept the build.
+~~~
+
+### 41 · Challenge a cross-client result
+
+**Read-only reviewer.** Use [replay](project-template/Docs/Harness/PARITY.md) and [load reports](project-template/Docs/Harness/WINDOWS-METRICS.md).
+
+~~~text
+Inspect [native and web build pins, trace, expectations and results].
+Check equivalent commands and edges at the approved fixed ticks and
+30/60/144 presentation schedules. Compare both to the independent
+expectations and to each other. Identify the first differing field,
+tick, expected and actual value. Check whether a shared sign error,
+frozen picture or stale HUD would pass. Separate hardware budgets from
+virtual schedules. List evidence gaps without changing the candidate.
 ~~~

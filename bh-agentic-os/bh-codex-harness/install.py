@@ -16,7 +16,7 @@ import codex_install
 
 HERE = Path(__file__).resolve().parent
 PAYLOAD = HERE / "project-template"
-VERSION = "1.6.1.4"
+VERSION = "1.6.1.5"
 CONFIG = ".bh/project.json"
 CATALOG = ".bh/modules.json"
 SEEDS = {CATALOG, CONFIG}
@@ -297,8 +297,12 @@ def adoption(root, files):
           "91b4cf9d536432e5d991f85b8e92e98397aba6f7c39f8d9a2a873670878f2c23",
           "restore the approved 1.6.1.3 migration manifest")
     prior = load(source)["payload"]
+    previous = checked(HERE, "migration/1.6.1.4.json")
+    check(checksum(previous.read_bytes().replace(b"\r\n", b"\n")) ==
+          "1f08665dd782b13b1bf36bfb76e913677629700fc978c51dd8e903c44e1bf5d3",
+          "restore the approved 1.6.1.4 migration manifest")
     tracked = set(subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0"))
-    for known in (load(HERE / "release.json")["payload"], prior):
+    for known in (load(HERE / "release.json")["payload"], load(previous)["payload"], prior):
         if known and set(known) <= tracked and all(
                 name in SEEDS or (checked(root, name).is_file() and
                                   checksum((root / name).read_bytes().replace(b"\r\n", b"\n")) == expected)

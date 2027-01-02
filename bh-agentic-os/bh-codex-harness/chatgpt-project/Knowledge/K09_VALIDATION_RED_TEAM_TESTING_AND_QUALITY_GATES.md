@@ -123,3 +123,9 @@ Name surfaces behind the HUD that could mask the warning. Check readability, non
 ## Framework handoff review
 
 Challenge one wrong dependency version, a changed provider branch and a test double left in a shipping path. Require an observable consumer regression for the actual resolved revision. Compare the provider's API and evidence at its commit to the delivery, then review the consumer pin, build identity, observed results and rollback. Identify all affected consumers and untested targets. An FMR receipt records the parties' observations. Independent review requires the underlying tests and build evidence. Neither an issue comment nor a digest proves authorization or playability.
+
+## Windows client evidence
+
+Verify each package, actual backend and measured frame separately. Check blur, held disconnect, remap, minimize, restore, neutral, explicit resume and release. Observe physical devices with transport and emulation identified. Challenge a frozen image, stale label, lost input edge and wrong axis sign. Use independent expectations for motion, projected cues and actions. Record the first differing tick in cross-client comparisons.
+
+Keep virtual schedules separate from physical performance. Identify the machine, workload, samples, latency source and budget. Record unavailable GPU, device, external timing or offline telemetry checks as open. Keep readability, comfort and control judgments with the player.

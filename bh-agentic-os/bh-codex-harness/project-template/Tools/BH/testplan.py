@@ -4,7 +4,7 @@ import re
 
 from common import digest
 from efficiency import select
-from rules import interface_scope, cpp_scope, task
+from rules import windows_scope, interface_scope, cpp_scope, task
 
 # Hints are derived solely from explicit tick references, never hidden fixture outcomes.
 TICK = re.compile(r"\btick[\s:=_-]*(\d{1,9})\b|\b(\d{1,9})[ -]ticks?\b", re.I)
@@ -42,6 +42,12 @@ def build(m):
     if cpp_scope(m["units"]):
         focus.append("C++ scope: apply relevant SOLID questions to state ownership, lifetimes and resets. Which approved build, diagnostics "
                      "and regression case would catch the failure? See Docs/Harness/CPP.md.")
+    if windows_scope(m["units"]):
+        focus.append("Windows client: verify package, actual GPU backend, captured HUD, device loss and fresh "
+                     "input after Resume. See Docs/Harness/WINDOWS.md. Separate physical and simulated input.")
+    if {"native", "web"} <= set(m["targets"]):
+        focus.append("Compare both builds with independent expectations and each other. Check first mismatch "
+                     "and render cadence separately. See Docs/Harness/PARITY.md for analog traces.")
     if "web" in m["targets"]:
         focus.append("Browser: compare real input, simulation, camera and pixels at one fixed tick. "
                      "Test hidden effects, late HUD attachment and restart. See Docs/Harness/BROWSER.md.")

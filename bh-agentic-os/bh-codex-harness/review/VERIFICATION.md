@@ -1,5 +1,22 @@
 # Release assurance
 
+## 1.6.1.5 · Windows client development and verification
+
+**January 1, 2027. Portable checks passed. Windows hardware qualification remains open.** Linux used Python 3.12.16 and Git 2.56.1. The [release verifier](../verify_release.py) checked 275 files, including 92 managed overlay files, 22 skills, 10 roles and the frozen K13 1.0.0 schema. The two prior migration maps are pinned.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| [Python discovery](../evaluations/release_tests.json) | 351 passed, 6 skipped, 0 failed, 0 errors | Six checks require PowerShell 7. These cover the PowerShell wrapper, four relay cases and repair. |
+| New tests included above | 34 passed | 9 [workstation](../tests/test_windows_client_setup.py), 11 [native](../tests/test_native_client.py), 9 [parity](../tests/test_client_parity.py), 5 [metrics](../tests/test_windows_metrics.py). Fixtures include simulated setup, frame substitution, frozen output, readout errors, replay divergence and incorrect load reports. |
+| Portable C++ | Passed | Compiled and ran the control model with release assertions disabled. Both early and late neutral thresholds failed the control. Checked main.cpp syntax with GCC C++17, warnings as errors and upstream SDL headers from 3.2.28 and the pinned 3.4.22. No Windows link or GPU execution. |
+| Other C++ checks | Passed | [Engineering](../examples/engineering/README.md) with GCC and UBSan caught the deliberate faults. The [fleet exercise](../examples/fleet/README.md) detected all eight deliberate defects. |
+| Upgrade and rollback | 3 passed | Rehearsed in disposable Git repositories. A tracked 1.6.1.3 overlay changed 32 files. Tracked and installer-managed 1.6.1.4 overlays changed 27 each. Project and catalog bytes, native/web selections and unmanaged data were preserved. Preflight passed, a second preview proposed no edits, and rollback restored all 82, 83 and 83 comparison files respectively. |
+| [Manual](../manual/README.md) | Rendered | 108 pages, 131 bookmarks and 586 links. Reviewed the revised cover, navigation and Windows walkthrough. |
+| Separate browser pilot | Blocked | The available Chromium launcher had no browser executable. No rendered browser result or full client comparison was obtained. |
+| Windows qualification | Pending | The lab correctly reported an unavailable Windows host on Linux. PowerShell, the real installer, MSVC, DXC, DLL loading, CTest, GPU readback, virtual and physical input, system telemetry and hardware budgets require a Windows run. |
+
+Follow the [Windows guide](../WINDOWS.md) and [qualification plan](../evaluations/WINDOWS-1.6.1.5.md). Preserve independent evidence for the browser, title-specific game bindings and player observations. No live multiplayer service, game repository or framework installation was changed during this rehearsal.
+
 ## 1.6.1.4 - Installation identity and repair
 
 **January 1, 2027. Windows qualification remains on hold.** The release verifier checked 244 distribution files and 82 managed files. The frozen migration manifest matches the previous release. The K13 schema remains byte-identical after normalizing line endings.

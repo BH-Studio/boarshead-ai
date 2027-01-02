@@ -16,3 +16,5 @@ For gameplay decisions use [bh-game-programming-patterns](../bh-game-programming
 For screens use [bh-game-ui](../bh-game-ui/SKILL.md). For controls, focus and rebinding consult [bh-input-systems](../bh-input-systems/SKILL.md).
 
 If a missing dependency belongs to another repository, follow [bh-coordination](../bh-coordination/SKILL.md). Identify the contract and failing consumer case. Leave cross-repository requests and decisions to the coordinator.
+
+For approved Windows work use bh-windows-client and bh-native-rendering. Respect separate desktop, web, shared UI and simulation ownership. Use bh-client-parity when changing shared rules.

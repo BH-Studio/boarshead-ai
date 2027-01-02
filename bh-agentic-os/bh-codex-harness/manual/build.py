@@ -1,4 +1,4 @@
-"""Build the 1.6.1.4 manual from the pinned earlier edition and INSTALLATION.md."""
+"""Build the 1.6.1.5 manual from the pinned earlier edition, INSTALLATION.md and WINDOWS.md."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -20,7 +20,7 @@ BASE_HASH = '76a9183ce46fa3eeae3f45a3931810646b1f40b2f68f9095b3ada5af21dfd2ef'
 SOURCE = 'https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/bh-codex-harness/'
 NAVY, TEAL, INK, SLATE = '#102840', '#006D69', '#18344A', '#456073'
 BODY, BOLD, CODE = 'Helvetica', 'Helvetica-Bold', 'Courier'
-VERSION = '1.6.1.4'
+VERSION = '1.6.1.5'
 
 
 def earlier_pages(base):
@@ -35,7 +35,7 @@ def revise(page, number, total):
     # Update text operators in place so the guide never hides obsolete commands under new ones.
     raw = page.get_contents().get_data()
     changes = {
-        1: [('PLANNED MODULES AND OWNER LOOKUP     /     P. 96', 'INSTALLATION AND REPAIR     /     P. 98')],
+        1: [('PLANNED MODULES AND OWNER LOOKUP     /     P. 96', 'WINDOWS CLIENT     /     P. 105')],
         2: [('pinned checkout. See section 21 for the two-repository workflow.',
              'pinned checkout. For installation and repair, go to page 98.')],
         8: [
@@ -66,8 +66,8 @@ def revise(page, number, total):
             raise ValueError(f'Unexpected source text on page {number}: {old}')
         raw = raw.replace(old.encode(), new.encode())
     if number == 2:
-        raw += (b'\nq 0 .42 .40 rg BT /hebo 10.3 Tf 1 0 0 1 405 705 Tm '
-                b'(22    Installation and repair    98) Tj ET Q\n')
+        raw += (b'\nq 0 .42 .40 rg BT /hebo 10.3 Tf 1 0 0 1 405 718 Tm '
+                b'(22    Installation and repair    98) Tj 0 -15 Td (23    Windows client              105) Tj ET Q\n')
     raw = raw.replace(b'1.6.1.3', VERSION.encode()).replace(b' / 97)', f' / {total})'.encode())
     obj = DecodedStreamObject()
     obj.set_data(raw)
@@ -88,13 +88,14 @@ def chapter(c, number, total, title, body):
 
     rect(0, 787, 612, 5, TEAL)
     label(47, 757, 'BH CODEX HARNESS', BOLD, 9, NAVY)
-    label(187, 757, '22   /   INSTALLATION AND REPAIR', BOLD, 9, TEAL)
+    section = '23   /   WINDOWS CLIENT' if number >= 105 else '22   /   INSTALLATION AND REPAIR'
+    label(187, 757, section, BOLD, 9, TEAL)
     label(477, 757, 'CONTENTS    /    02', BOLD, 8.7, TEAL)
     for y in (51, 742):
         rect(47, y, 518, .65, '#D2E1E8')
     label(47, 706, title, BOLD, 24.5, NAVY)
     label(47, 31, 'SOURCE', BOLD, 7.8, SLATE)
-    label(89, 31, 'INSTALLATION.md', CODE, 8.6, TEAL)
+    label(89, 31, 'WINDOWS.md' if number >= 105 else 'INSTALLATION.md', CODE, 8.6, TEAL)
     label(472, 31, VERSION, CODE, 8.8, SLATE)
     label(523, 30, f'{number} / {total}', BOLD, 9.6, NAVY)
     y = 686
@@ -141,8 +142,9 @@ def build(base, output):
     reader = earlier_pages(base)
     writer = PdfWriter(clone_from=reader)
     sections = (ROOT / 'INSTALLATION.md').read_text(encoding='utf-8').split('\n## ')[1:]
+    sections.extend((ROOT / 'WINDOWS.md').read_text(encoding='utf-8').split('\n## ')[1:])
     before, total = len(reader.pages), len(reader.pages) + len(sections)
-    if (before, total) != (97, 104):
+    if (before, total) != (97, 108):
         raise ValueError('Update all cross-references for the new pagination')
     for number, page in enumerate(writer.pages, 1):
         revise(page, number, total)
@@ -156,15 +158,18 @@ def build(base, output):
         writer.add_page(page)
     parent = writer.add_outline_item('22   Installation and repair', before)
     for i, (title, _) in enumerate(chapters, before):
+        if i == 104:
+            parent = writer.add_outline_item('23   Windows client', i)
         writer.add_outline_item(title, i, parent=parent)
         writer.add_annotation(i, Link(rect=(470, 745, 570, 777), target_page_index=1))
-        writer.add_annotation(i, Link(rect=(84, 18, 197, 45), url=SOURCE + 'INSTALLATION.md'))
-    writer.add_annotation(0, Link(rect=(46, 128, 475, 149), target_page_index=before))
-    writer.add_annotation(1, Link(rect=(397, 696, 566, 724), target_page_index=before))
+        writer.add_annotation(i, Link(rect=(84, 18, 197, 45), url=SOURCE + ('WINDOWS.md' if i >= 104 else 'INSTALLATION.md')))
+    writer.add_annotation(0, Link(rect=(46, 128, 475, 149), target_page_index=104))
+    writer.add_annotation(1, Link(rect=(397, 714, 566, 729), target_page_index=before))
+    writer.add_annotation(1, Link(rect=(397, 697, 566, 713), target_page_index=104))
     writer.add_metadata({'/Title': f"BH Codex Harness {VERSION} | Operator's Manual and System Design",
                          '/Author': "Boar's Head Studio", '/ModDate': 'D:20270101120000-08\'00\'',
                          '/Producer': 'ReportLab and pypdf',
-                         '/Subject': 'Project identity, platform targets, coordination and supervised game development'})
+                         '/Subject': 'Windows clients, desktop and browser testing, and supervised game development'})
     writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
     result = BytesIO()
     writer.write(result)

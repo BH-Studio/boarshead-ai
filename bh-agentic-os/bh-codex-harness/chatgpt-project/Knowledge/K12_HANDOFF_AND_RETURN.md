@@ -71,3 +71,9 @@ For an approved shared dependency add an Architecture knowledge page named Frame
 For a new need request the coordinator's local and shared discovery results. Draft one FMR using the harness fields. The producer moves a reviewed packet and separately confirms its digest. Request the exact delivery commit, API, evidence and integration result. After review, reconcile the proposed private registry with current consumer pins. Keep packet state, issue text and approval credentials out of the executable package. No K13 schema change is required.
 
 For a planned match, record the owner, module ID, path, layer and exact capability in a creation request. Specify targets and measurable acceptance criteria. Never invent an implementation commit. Check for divergent snapshots before opening a request, then retain the original snapshot for every transfer. Review the proposed replacement and update mirrors after acceptance. A delivered revision alone cannot advance a consumer pin.
+
+## Hand off a Windows client
+
+Retain K13 at 1.0.0. Reference the approved architecture and delivery order. Use native and web checks separately, plus an explicit paired comparison if needed. Bind windows-client mode in the local native runner. Keep command paths, machine settings and credentials outside the handoff. Protect the oracle, runner, staged inventory and trace independently of implementation units.
+
+Return exact builds, asset and shader versions, measured backend, input paths, visible output observations, first divergence, offline coverage and untested hardware. Record game acceptance separately from the workstation probe and sample lab. Keep provider and framework work subject to their own approvals.

@@ -98,11 +98,14 @@ function Get-BHVisualStudio {
     return $state
 }
 
-function Install-BHVisualStudio($State) {
+function Install-BHVisualStudio($State, [bool]$WithVcpkg=$false) {
     if ($State.Tools -and $State.SDK) { return }
     if (!$State.CanInstall) { throw $State.Reason }
     $add = @()
-    if (!$State.Path) { $add += 'Microsoft.VisualStudio.Workload.VCTools' }
+    if (!$State.Path) {
+        $add += 'Microsoft.VisualStudio.Workload.VCTools'
+        if ($WithVcpkg) { $add += 'Microsoft.VisualStudio.Component.Vcpkg' }
+    }
     if (!$State.Tools) { $add += 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64' }
     if (!$State.SDK) {
         # Older VS 2022 channels predate the 26100 kit.

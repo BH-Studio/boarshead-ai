@@ -63,9 +63,10 @@ def rehearse(old, game):
     catalog.write_text(json.dumps(json.loads(catalog.read_bytes()), indent=4), encoding="utf8")
     (game / "user.dat").write_bytes(b"\xaf\x00\x01custom data\n")
     before = snapshot()
-    preview = install(DIST, "1.6.1.4")
+    preview = install(DIST, "1.6.1.5")
     after = snapshot()
     require({".agents/skills/bh-game-programming-patterns/SKILL.md",
+             "Tools/BH/client_parity.py", "Tools/BH/native_client.py",
              "Tools/BH/gameplay.py", "Tools/BH/cpp_quality.py",
              "Tools/BH/browser_check.py", "Docs/Harness/BROWSER.md",
              "Tools/BH/ui_check.py", "Docs/Harness/UI.md",
@@ -73,7 +74,7 @@ def rehearse(old, game):
              ".agents/skills/bh-input-systems/SKILL.md", ".agents/skills/bh-coordination/SKILL.md",
              "Tools/BH/registry.py", "Tools/BH/coordination.py",
              "Docs/Harness/REGISTRY.md", "Docs/Harness/COORDINATION.md"} <= after.keys(),
-            "Missing installed 1.6.1.4 components")
+            "Missing installed 1.6.1.5 components")
     require(all(before[f] == after[f] for f in (".bh/project.json", ".bh/modules.json", "user.dat")),
             "User changes lost")
     run(cli, "validate", old / "examples/lab/package.json")
@@ -81,7 +82,7 @@ def rehearse(old, game):
     require(report["modules"] >= 1 and not json.loads(run(cli, "fmr", "list")),
             "Expected a working registry reader and empty private queue")
     installer = DIST / "install.py"
-    require(not install(DIST, "1.6.1.4")["changes"] and snapshot() == after, "Non-idempotent update")
+    require(not install(DIST, "1.6.1.5")["changes"] and snapshot() == after, "Non-idempotent update")
     run(installer, "rollback", "--target", game, "--confirm", preview["token"])
     require(run(cli, "--version") == "1.6.1.1" and snapshot() == before, "Incomplete rollback")
     return dict(status="PASS", changed=len(preview["changes"]), restored=len(before))

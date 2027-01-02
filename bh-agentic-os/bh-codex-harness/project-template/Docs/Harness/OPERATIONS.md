@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1.4
+# Operating a BH game checkout · 1.6.1.5
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -16,7 +16,7 @@ Invoke-BHGame inventory
 
 ## Check the installed repository
 
-Before planning, upgrading or exchanging a request, identify the checkout by its Git remote. The registered owner and repository must map to the exact case-sensitive project ID. The local registry, when present, lives at `Registry/BH-Framework-Registry.json`. Compare it with the approved master. From a 1.6.1.4 checkout use the helper above. For a standalone project omit the registry option.
+Before planning, upgrading or exchanging a request, identify the checkout by its Git remote. The registered owner and repository must map to the exact case-sensitive project ID. The local registry, when present, lives at `Registry/BH-Framework-Registry.json`. Compare it with the approved master. From a 1.6.1.5 checkout use the helper above. For a standalone project omit the registry option.
 
 ~~~powershell
 $release = Read-Host 'Absolute path to the approved distribution release.json'

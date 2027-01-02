@@ -1,4 +1,4 @@
-# Nakama LAN validation · 1.6.1.4
+# Nakama LAN validation · 1.6.1.5
 
 Use this optional workstation procedure for an explicitly approved development service. It is independent of game verification, installation and chat startup. No running game or model is needed. The existing [loopback-only probe](NAKAMA.md) and its binding remain unchanged.
 

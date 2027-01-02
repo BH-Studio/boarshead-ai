@@ -1,6 +1,23 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.6.1.4](CHANGELOG.md) · Updated January 1, 2027**
+**Current release · [1.6.1.5](CHANGELOG.md) · Updated January 1, 2027**
+
+## Delivered · 1.6.1.5 Windows client development and verification
+
+| Stage | Harness capability |
+| --- | --- |
+| WIN-0 | Optional workstation discovery, provisioning and compile checks |
+| WIN-1 | Route native host, graphics, input, playtest and cross-client work to relevant skills |
+| WIN-2 | Ship and gate example with CMake, CTest, SDL GPU, D3D12 and packaged DXIL |
+| WIN-3 | Bounded player launch, fresh GPU readbacks and independent marker checks |
+| WIN-4 | Input ownership, virtual pad coverage and neutral recovery controls |
+| WIN-5 | Six-axis replay, independent expectations and first divergence across clients |
+| WIN-6 | Separate HUD pixels, focus, text and simulation observations |
+| WIN-7 | Load, latency and stress measurements with a display recovery checklist |
+| WIN-8 | Verify staged content and assess independent offline telemetry |
+| WIN-9 | Migration, regression checks, manual, prompts and qualification instructions |
+
+The [qualification plan](evaluations/WINDOWS-1.6.1.5.md) identifies what still needs the Windows host or a game build. See [current results](review/VERIFICATION.md). A title retains control of client order, architecture, content, dependencies and approval. No new framework repository, game milestone or provider is implied. Continue with 1.6.2 multiplayer as planned.
 
 ## Delivered · 1.6.1.4 project identity and platform checks
 
@@ -86,6 +103,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | 1.6.0 · Released | Game programming patterns, C++ checks, data-only scenarios and a local adapter contract | Replay the same seed and tick-indexed inputs on native C++ and WebAssembly builds. Compare both to an independent expected result. Detect a known defect, pass the corrected build and retain the scenario as a regression test. |
 | 1.6.1 · Released | Engine-free patterns, SOLID and Three.js gameplay automation | Drive a browser with Playwright. Check movement, camera, pointer lock and focus changes. Correlate inputs, simulation state and screenshots so a frozen display fails even if the simulation advances. |
 | 1.6.1.1 · Released | Game interface design, input ownership and UI evidence | Catch a stale numeric HUD even when simulation is correct. Verify focus, labels, overlap, persistence and gameplay isolation. |
+| 1.6.1.5 · Released | Windows client | [Build and measure a native player](WINDOWS.md) and compare behavior with the browser. |
 | 1.6.1.4 · Released | Installation and repair | Check checkout identity, target selection, registry consistency and recoverable changes. |
 | 1.6.1.3 · Released | Framework ownership | Compare snapshots, find planned work and route the first implementation. |
 | 1.6.1.2 · Released | Multi-repository coordination | Find a registered capability, deliver a pinned change and return the consumer verification record across two repositories. |

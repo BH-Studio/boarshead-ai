@@ -84,6 +84,9 @@ try {
     Confirm (!$attempts.Count) 'Newer MSVC and SDK reused'
     Install-BHVisualStudio ([pscustomobject]@{Tools=$false;SDK='10.0.99999.0';Path=$null;CanInstall=$true})
     Confirm ($attempts.Count -eq 1 -and $attempts[0] -match 'BuildTools.*VC.Tools.x86.x64' -and $attempts[0] -notmatch 'Windows\d+SDK') 'Build tools without another SDK'
+    Confirm ($attempts[0] -notmatch 'Component.Vcpkg') 'Standard build setup leaves vcpkg optional'
+    Install-BHVisualStudio ([pscustomobject]@{Tools=$false;SDK='10.0.99999.0';Path=$null;CanInstall=$true}) $true
+    Confirm ($attempts.Count -eq 2 -and $attempts[1] -match 'Component.Vcpkg') 'New Windows client workstation can include vcpkg'
     $new = [pscustomobject]@{Exe='new';playwright='conflict 2.0';Pillow='ready'}
     $exact = [pscustomobject]@{Exe='matching';playwright='ready';Pillow='ready'}
     $pins = @('playwright==1.62.0','Pillow==13.0.0')
@@ -136,6 +139,13 @@ try {
         $first = Resolve-BHAxe $lab @() '' $true
         $second = Resolve-BHAxe $lab @() '' $true
         Confirm ($attempts.Count -eq 1 -and $first -eq $second) 'Provision missing scanner once and reuse it'
+    }
+    # Compare both parameter surfaces without starting an installer.
+    foreach ($file in @("$PSScriptRoot\..\Install-BH-HarnessTools.ps1","$PSScriptRoot\Setup.ps1")) {
+        $metadata = (Get-Command -Name $file -CommandType ExternalScript).Parameters
+        Confirm ($metadata['WindowsClient'].ParameterType -eq [switch] -and
+                 $metadata['WindowsClientRoot'].ParameterType -eq [string] -and
+                 $metadata['DxcPath'].ParameterType -eq [string]) "Client switches in $([IO.Path]::GetFileName($file))"
     }
     Write-Host "$($checks.Count) workstation regression checks passed."
 } finally {

@@ -15,15 +15,26 @@ RESERVED = [".bh", ".codex", ".agents", ".github", "AGENTS.md", "Tools/BH",
             "Docs/BH", ".gitattributes", ".gitmodules", ".gitignore"]
 
 
+def windows_scope(units):
+    """Explicit host roots and shader paths. A native target alone can be a headless server."""
+    for unit in units:
+        for path in unit.get("paths", ()):
+            if (re.search(r"(?:^|/)(?:client/(?:native|windows)|platforms/windows|windowsclient|"
+                          r"nativeclient|d3d12|direct3d12|sdl3)(?:/|$)", path, re.I)
+                    or path.lower().endswith((".hlsl", ".hlsli"))):
+                return True
+    return False
+
+
 def cpp_scope(units):
     """A routing hint from explicit paths. Directory-only ownership stays subject to inspection."""
-    return any(path.lower().endswith((".cpp", ".cc", ".cxx", ".h", ".hpp", ".hxx", ".inl", ".ixx", ".cppm"))
+    return windows_scope(units) or any(path.lower().endswith((".cpp", ".cc", ".cxx", ".h", ".hpp", ".hxx", ".inl", ".ixx", ".cppm"))
                for unit in units for path in unit.get("paths", ()))
 
 
 def interface_scope(units):
     """Return the skill hints for explicit ownership paths, never package prose."""
-    ui = inputs = False
+    ui, inputs = False, windows_scope(units)
     for unit in units:
         for path in unit.get("paths", ()):
             # Split PascalCase, acronym prefixes, kebab-case and file extensions.

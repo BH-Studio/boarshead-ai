@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from nakama_contract import selected as nakama_selected
 from efficiency import select
-from rules import interface_scope, cpp_scope
+from rules import windows_scope, interface_scope, cpp_scope
 from common import (BH, ROOT, RUN, VERSION, Stop, contract, digest, head, now,
                     parse, read, relative, require, safe, save, sha)
 
@@ -282,6 +282,12 @@ def agent(role, m, unit, context, seconds, *, policy=None, folder=None):
                     " Use bh-game-ui for approved screens. Check rendered text separately from state and graphics.")
     if inputs:
         mission += " Use bh-input-systems for action ownership, device changes and held input."
+    if windows_scope(scope):
+        mission += (" Use bh-windows-client, bh-native-rendering and bh-native-playtest as applicable."
+                    " Check packaged execution, input recovery and independent frame measurements.")
+    if {"native", "web"} <= set(m.get("targets", ())) and (windows_scope(scope) or cpp_scope(scope)
+            or any("parity" in p.lower().split("/") for u in scope for p in u.get("paths", ()))):
+        mission += " Use bh-client-parity for shared input, fixed-step and cross-build checks."
     if cpp_scope(scope):
         mission += (" Consult bh-game-programming-patterns and its C++ reference. Apply relevant SOLID questions. Trace ownership and reset. "
                     "Justify new abstractions with a concrete failure or measurement.")

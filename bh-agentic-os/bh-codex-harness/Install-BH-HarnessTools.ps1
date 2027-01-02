@@ -8,6 +8,8 @@ PowerShell 7. The main checks run in a fresh process to contain PATH and
 developer shell changes. See workstation/README.md for options and exit codes.
 Browser setup includes the pinned offline axe-core UI scanner. Use -AxePath
 to select a local copy or -SkipBrowser to omit the browser lab.
+-WindowsClient opts into the SDL3, SDL3_ttf and DXC checks and permits
+private vcpkg deployment of missing components when you add -Install.
 .EXAMPLE
 .\Install-BH-HarnessTools.ps1 -Install
 #>
@@ -16,6 +18,9 @@ param(
     [switch]$Install,
     [switch]$SkipBrowser,
     [switch]$ValidateWindows,
+    [switch]$WindowsClient,
+    [string]$WindowsClientRoot,
+    [string]$DxcPath,
     [switch]$RelayTools,
     [switch]$SkipCodex,
     [switch]$SkipSmokeTests,
@@ -36,6 +41,7 @@ if ($env:OS -ne 'Windows_NT' -or ![Environment]::Is64BitProcess -or $env:PROCESS
 if (($Install -or $RelayTools) -and $PSHOME -match 'OpenAI\.CodexPrimaryRuntime') {
     throw 'Use a separate Windows terminal outside the embedded Codex runtime.'
 }
+if (($WindowsClientRoot -or $DxcPath) -and !$WindowsClient) { throw 'Use -WindowsClient with client dependencies.' }
 if ($SkipBrowser -and $ValidateWindows) { throw 'Windows qualification requires the browser lab.' }
 if ($SkipBrowser -and $AxePath) { throw 'Choose -SkipBrowser or -AxePath.' }
 if ($SkipCodex -and $CodexPath) { throw 'Choose -SkipCodex or -CodexPath.' }

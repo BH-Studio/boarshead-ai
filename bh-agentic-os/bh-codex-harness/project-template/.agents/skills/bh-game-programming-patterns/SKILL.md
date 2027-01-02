@@ -32,3 +32,5 @@ Follow AGENTS.md and the assigned role. Nested sessions use Docs/Harness/WORKER.
 - **Nakama** — Follow the approved integration profile and bh-nakama-verify. Never select a new topology here.
 
 Use the existing return schema. For a material decision, the worker's `summary` can say “One weapon owns readiness. A deadline handles the cooldown. The reset trials distinguish an early or late shot.” Include actual results and limitations. A reviewer uses the quality conclusion in `evidence` and reports concrete gaps in `findings`. No separate decision file is required.
+
+For Windows hosts use bh-windows-client. Keep SDL and D3D12 lifetime and recovery with the host. Hand off a filtered view to each renderer. Use bh-client-parity to compare shared behavior independently.

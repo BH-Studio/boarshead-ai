@@ -1,5 +1,12 @@
 # Changes
 
+## 1.6.1.5 · January 1, 2027
+
+- Add the opt-in [Windows workstation profile](workstation/README.md#windows-client-tools), pinned vcpkg manifest, compile probes and [SDL GPU lab](examples/windows/README.md). Keep the executable, fixtures and installation dependencies outside game overlays.
+- Route four [studio skills](research/WINDOWS.md) on demand. Extend input, UI, C++ and review guidance. Keep `windows-client` under `native`, retain `web` and preserve K13 at 1.0.0.
+- Add native package checks, controlled input, session-bound captures, independent image checks, six-axis replay comparisons and hardware report evaluation. Separate physical devices, player studies and external measurements from synthetic controls.
+- Support tracked and managed upgrades from 1.6.1.4 and retain the 1.6.1.3 repair map. Refresh ChatGPT guidance, [prompts](PROMPTS.md#develop-and-verify-a-windows-client) and [manual](BH-Codex-Harness-Manual.pdf) pages 105–108. Add 34 tests to reach 357. See [results and remaining checks](review/VERIFICATION.md).
+
 ## 1.6.1.4 · January 1, 2027
 
 - Resolve GitHub HTTPS and SSH identities locally. Check explicit IDs, remote selection, registered roles and context-sensitive example values. Preserve intentional unregistered custom IDs.

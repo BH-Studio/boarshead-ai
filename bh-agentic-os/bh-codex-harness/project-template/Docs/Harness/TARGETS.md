@@ -1,4 +1,4 @@
-# Target validation · 1.6.1.4
+# Target validation · 1.6.1.5
 
 Use [targets.py](../../Tools/BH/targets.py) only in a reviewed local runner. All helpers are optional. The producer selects an immutable build, target, mode, exact expected results and required capabilities before approving the plan. A test report cannot supply its own pass criteria. Keep K13 checks at version 1.0.0 with kind `observations`. Use a separate check for each editor, packaged player, browser and server.
 
@@ -56,3 +56,7 @@ python -B Tools/BH/bh.py bind PlayerCheck python --input Tools/Tests/Play/adapte
 - **Performance** — `performance(report, profile, limits)` compares the actual profile to the pinned one. Bind build digest, hardware, renderer, quality, seed, workload, warmup, samples, mode (load, impairment or clean) and source (fixture, cpu or gpu). Log ordered zero-based samples with index, frame_us, tick_us, latency_us, memory_kib and divergence. Supply sorted impaired_indices relative to the measured window and hardware_accelerated for GPU claims. Verify actual hardware independently. Require frame_us_p95, tick_us_p95, latency_us_p95, memory_peak_kib and peak_divergence limits. Impairment also requires recovery_ticks. The helper reports nearest-rank p50, p95 and p99 after warm-up. Recovery is counted from the last impaired tick until all remaining samples have converged. Repeat the clean workload before accepting a recovery claim.
 
 These are strict, narrow contracts. Use the distribution's examples/targets/run.py as a field reference. Keep fixtures, model-based evaluations, long soaks, performance sweeps and live multiplayer runs separate from normal chats.
+
+## Packaged Windows client
+
+Use mode `windows-client` under `native` with [packaged player checks](WINDOWS.md), [analog comparison](PARITY.md) and [load profiles](WINDOWS-METRICS.md). A console, desktop player and physical device need distinct observations. Keep separate browser evidence for shared behavior.
