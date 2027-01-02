@@ -133,7 +133,8 @@ class PublishProtocol(unittest.TestCase):
             with patch.object(handoff, "remote_head", side_effect=[old, new]):
                 handoff.publish(cfg, "lab", new, old)
             git.assert_any_call("merge-base", "--is-ancestor", old, new)
-            git.assert_any_call("push", "origin", new + ":refs/heads/lab")
+            git.assert_any_call("push", "--no-follow-tags", "--recurse-submodules=no",
+                                "origin", new + ":refs/heads/lab")
             with patch.object(handoff, "remote_head", return_value=old):
                 with self.assertRaisesRegex(ValueError, "remote moved"):
                     handoff.publish(cfg, "lab", new, "new")

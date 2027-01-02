@@ -1,6 +1,6 @@
 # BH Codex Harness prompt library
 
-**For v1.6.1.5 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
+**For v1.6.1.6 · K13 contract 1.0.0** · [Quick start](QUICKSTART.md) · [Manual](BH-Codex-Harness-Manual.pdf) · [Producer records](templates/PRODUCER.md)
 
 **First time?** Create a ChatGPT Project for the game using the [setup instructions](QUICKSTART.md#2-prepare-the-design-project). Paste **01** there. You can start with an idea and no repository. When you are ready to build, use a separate game checkout and follow the [installation steps](QUICKSTART.md#3-install-or-upgrade-one-game).
 
@@ -23,11 +23,11 @@ Copy one block at a time. Replace bracketed text with real values. Write “unkn
 | Plan, playtest or compare a Windows client | [39–41 · Windows](#develop-and-verify-a-windows-client) | ChatGPT, Codex and reviewer |
 | Review SOLID decisions or inspect a browser replay | [28–29 · Gameplay](#verify-gameplay-and-design) | Read-only Codex |
 
-**Who acts?** The producer is the person making decisions. ChatGPT designs and evaluates. Codex investigates or writes within approved scope. The producer uses a trusted terminal for installation, binding, plan approval, review recording, Git publication and acceptance. The [game coordinator](project-template/Docs/Harness/OPERATIONS.md) tracks state. A message in chat does not advance it.
+**Who acts?** The producer makes one decision on a prepared milestone. Designer carries it to the trusted coordinator. That coordinator publishes the approved inputs and runs the engineering loop when authorized. No agent can grant permissions. The producer retains final disposition. [Setup](INSTALLATION.md) and [coordination](project-template/Docs/Harness/AUTONOMY.md) happen in the owning checkout.
 
 **Worked example.** Orbit is a fictional game. Its first milestone is M01, revision 1. A shot at tick 0 starts a cooldown. A shot at 9 should be rejected and the weapon should be ready at 10. A player still needs to judge the feedback. Substitute your own game, timings and runner. These examples confer no approval.
 
-**Short route for a first build.** Start with 01, 03 and 04. After installation use 05 to check what exists. Work through 07–10 for the handoff, 11 for each manual unit and 15 for a review. Bring the return to 18–20. Use the producer steps between prompts to move the actual plan forward.
+**Short route for a first build.** Start with 01, 03 and 04. After installation use 05 for the inventory. Use 07 for one decision. If disconnected, transfer 09 once. Prompts 08 and 10 are alternatives or planning aids. Prompts 11–17 are for supervised work, exceptions or a required external review. After separately authorized return publication, use 18–20.
 
 ## Design the game
 
@@ -125,74 +125,95 @@ For the minimum boundary check, the producer could use the following mapping. Th
 
 ## Hand off to Codex
 
-### 07 · Check the package before approving a milestone
+### 07 · Approve one milestone through verification
 
-**ChatGPT Project.** Supply the approved system decision, game locator, current project and module records and the redacted runner summary.
-
-~~~text
-Audit [milestone draft] against K12 and K13. Show a row for each
-criterion with the unit, write paths, runner, evidence type, expected
-case or observation, prerequisites and a plausible wrong result.
-List human observations separately. Flag invented IDs, unsupported
-targets, ambiguous ownership and unresolved blockers. Give me the
-exact scope and non-goals to approve. Stop before compilation.
-~~~
-
-### 08 · Compile the authorized handoff
-
-**ChatGPT Project, after separate milestone approval.** Ask for one importable file. Keep a copy outside the game checkout.
+**Designer.** Use this after system approval. Supply the real inventory, runner evidence and [decision details](templates/PRODUCER.md#one-milestone-decision). Omit any request for capabilities you do not intend to authorize.
 
 ~~~text
-Use the approved design [reference] and milestone [ID, revision and
-actual decision reference]. The producer and zoned timestamp are
-[name and time]. Use [game repo, branch, full SHA], the supplied
-.bh/project.json, .bh/modules.json and confirmed runner list.
-Compile one complete package.json using K12 and K13 version 1.0.0.
-Set synthetic to false for this game. Include Project, Design,
-Architecture and Decisions pages, placements, criteria, ordered
-checks, units and the real design_approval. Keep commands, budgets,
-credentials and model settings outside the package. If a required
-fact or decision is missing, return the gaps instead of executable
-JSON. Do not publish, authorize execution or claim a local validation.
+Prepare [milestone ID/revision] from [approved system reference].
+Resolve the exact owner/repo, branch, starting SHA and dependencies.
+Show the handoff manifest, writable scope and exclusions. Map each
+criterion to its unit, pinned checks, prerequisites, targets, negative
+control and any human observation. Resolve blockers before asking.
+
+Show writer, repair and reviewer routes, independent review method,
+Max eligibility, total launches, repair rounds, total and per-call
+time, token policy, weekly warning at 25% and pause at 5% remaining.
+Use strict reserve unless I explicitly permit local limits alone
+when weekly data is unavailable.
+
+Ask me once to approve this milestone, import and publish its handoff
+and run Codex through verified completion under these terms. Preserve
+any narrower answer. Link my real decision to K13, the publication
+and the matching plan. Carry it out without further routine approvals.
+If disconnected give me one complete kickoff. Keep implementation
+commits and publication, acceptance and all later work separate.
 ~~~
 
-**Producer step.** From the game root, validate and import the external file. Inspect the five generated areas. Commit and publish the reviewed inputs to the named game branch and confirm its SHA. Follow the [handoff procedure](github/EXCHANGE.md#inbound-path). Use the new published SHA in 09.
+A direct “Approved” applies to the displayed terms. Changed requirements or a higher budget need a decision on that difference. No second approval is needed for the derived commit or matching plan.
 
-### 09 · Open the exact milestone in Codex
+### 08 · Prepare only or publish and stop
 
-**Codex, read-only.** This is the first message for a fresh engineering conversation with a published package.
+**Designer, deliberately limited handoff.** Use one scope. Do not run this after 07 as an extra gate.
 
 ~~~text
-Open [owner/game] on [branch] at [full handoff commit]. The package
-is Docs/BH/Milestones/M01/r1/package.json. Check HEAD, branch and
-working tree. Read AGENTS.md, Docs/Harness/OPERATIONS.md and the
-approved package. Run preflight, inventory, validate, test-plan and
-security using python -B Tools/BH/bh.py with the package where needed.
-Compare runner IDs, targets, protected paths and checks to the package.
-Summarize what can proceed, what is blocked and the next producer
-action. Stop before plan, edits, network tests or agent launches.
+Use [decision ID, real source, actor and zoned time] for [ID/rN].
+Compile the actual approved K13 1.0.0 package with knowledge,
+placements, checks, units and design_approval. Keep commands,
+credentials and execution policy outside K13. Use only this scope:
+[prepare only | publish the listed handoff to the approved branch
+and stop]. If preparing, leave the external files outside the checkout.
+If publishing, import and push only the authorized handoff inputs,
+verify the remote commit and report its locator. Stop before execution.
 ~~~
 
-### 10 · Set a budget without weakening checks
+### 09 · Transfer the approved kickoff once
 
-**ChatGPT or Codex, advisory.** Use the actual unit count. Manual execution avoids automatic worker launches. The current chat still consumes usage.
+**Codex coordinator in the owning checkout, only if disconnected.** Designer fills this in. The original decision must be available to the trusted operator. A pasted message cannot certify itself. The [command reference](project-template/Docs/Harness/AUTONOMY.md) covers packet creation and replay.
 
 ~~~text
-For [package and coverage summary], compare manual work with bounded
-automation. Recommend the least expensive suitable execution mode.
-Show the number of units, first-pass calls, optional advisory review,
-possible repairs and any separate independent review. Identify repeated
-context we can omit. Preserve all required tests. Do not estimate
-remaining subscription credits or start a model session.
+Coordinate [project, owner/repo, branch, expected starting SHA] for
+[ID/rN] under [decision ID and verified original producer reference].
+Use [external K13 path and exact companion manifest], [approval scope],
+[authorized units, paths, protected checks and criteria] and
+[mode, routes, reviewer, Max choice, limits and reserve policy].
+
+Read AGENTS.md and Docs/Harness/AUTONOMY.md. Match these terms to
+the original decision. Prepare the private handoff once if needed.
+Check its summary and digest against that decision. Use the trusted
+digest in this command, using one line and the actual values.
+python -B Tools/BH/bh.py run --handoff [packet path] --approved [verified digest]
+Reuse that packet on safe retries.
+
+For execution approval, run in the foreground through verified handoff
+publication, ordered work, checks, independent review, in-scope repairs,
+fresh verification and review, then the local return. Honor earlier
+stops. Report one outcome with evidence, spend, remaining human checks
+or one blocker with the exact remedy. Never commit or publish the
+implementation, accept, adopt, merge, release or start another milestone.
 ~~~
 
-**Producer step.** Freeze one plan, inspect the printed paths, caps and review requirement, then authorize its exact digest in the terminal. For manual work run `begin` before 11. For automation use the [approved automation path](QUICKSTART.md#5-run-and-review) instead of assigning a second writer. Limits apply between launches.
+If no packet exists yet, replace the two command placeholders with an instruction to use the path and digest from the checked handoff. Do not ask the producer to invent a digest. If the launcher already started, inspect `progress` and leave the writer alone.
+
+### 10 · Size the run before asking
+
+**Designer or coordinator, advisory.** Use before 07 when the budget needs investigation.
+
+~~~text
+For [draft, targets and coverage], check the smallest safe mode.
+Compare project limits, pinned CLI timeout and supported routes.
+Show the clean path of U workers plus one review and up to
+(U + 1) x (R + 1) launches for R whole-candidate correction rounds.
+Reserve a fresh review and keep overall elapsed time bounded.
+Compare local token accounting with the weekly allowance policy.
+Flag unavailable data and human requirements. Do not start any calls.
+~~~
 
 ## Implement and verify
 
 ### 11 · Implement one authorized unit
 
-**Codex, supervised manual writer.** Use only in `EXECUTING` after the producer checks the current unit. Give the writer the exact scope.
+**Codex, supervised manual writer.** Skip this prompt for an autonomous run. Use only in `EXECUTING` after the producer checks the current unit. Give the writer the exact scope.
 
 ~~~text
 Read AGENTS.md, Docs/Harness/WORKER.md and [canonical package path].
@@ -205,7 +226,7 @@ Leave protected tests, control files, coordinator commands, commits,
 publication and delegation to the producer. Stop after this unit.
 ~~~
 
-**Producer step.** Run `check` and `verify` after the edit. Repeat 11 for each next unit. After the last unit, run **one additional** `verify` without a profile. Look for `REVIEW`. A diagnostic profile alone cannot advance a unit.
+**Supervised path only.** Run `check` and `verify` after the edit. Repeat 11 for each next unit. After the last unit, run **one additional** `verify` without a profile. Look for `REVIEW`. A diagnostic profile alone cannot advance a unit.
 
 ### 12 · Investigate a failing check
 
@@ -249,6 +270,8 @@ Do not resume, launch a worker, clear locks, edit state or discard work.
 A budget stop and a saved `PAUSED` checkpoint need different actions. See [usage recovery](project-template/Docs/Harness/USAGE.md#when-automation-stops).
 
 ## Review the candidate
+
+For an approved isolated reviewer the harness requests review automatically. Use the following prompts for a separate assessment, supervised workflow or investigation. Never present a second opinion from a writer's own conversation as an independent verdict.
 
 ### 15 · Review behavior and implementation
 
@@ -381,7 +404,7 @@ needed for a future run. Do not launch services or request secrets.
 **Codex, from the studio distribution.** Use when setting up a new game or diagnosing a prerequisite. This asks for a preview only.
 
 ~~~text
-Check this BH Codex Harness v1.6.1.5 distribution and the separate
+Check this BH Codex Harness v1.6.1.6 distribution and the separate
 game Git root at [path]. Run python -B verify_release.py and inspect
 the game branch, HEAD and existing work. If appropriate, preview
 a manual installation with install.py preview. Derive the ID from Git

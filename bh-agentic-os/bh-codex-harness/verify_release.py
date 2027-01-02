@@ -58,6 +58,7 @@ def verify():
           and {"INSTALLATION.md", "tests/test_repair.py", "tests/test_health.py", "manual/build.py",
                "manual/README.md", "migration/1.6.1.3.json"} <= set(names), "missing repair coverage or source")
     for key, expected in {
+        "migration/1.6.1.5.json": "2bcc9821ef833bf8d84d1648981fa9144a7f48995daeac83ff4b92c7fa15b2ec",
         "migration/1.6.1.4.json": "1f08665dd782b13b1bf36bfb76e913677629700fc978c51dd8e903c44e1bf5d3",
         "migration/1.6.1.3.json": "91b4cf9d536432e5d991f85b8e92e98397aba6f7c39f8d9a2a873670878f2c23",
         "chatgpt-project/Knowledge/K13_MILESTONE.schema.json":
@@ -124,7 +125,7 @@ def verify():
           "missing multi-repository coordination components")
     check(not any(n.startswith("examples/coordination/") for n in found), "coordination fixture in payload")
     inventory = read("evaluations/release_tests.json")
-    check(inventory == sorted(set(inventory)) and len(inventory) == 357
+    check(inventory == sorted(set(inventory)) and len(inventory) == 385
           and set(read("evaluations/windows_baseline.json")) <= set(inventory), "release inventory")
     checks = {"readiness.py", "validate_windows.py", "tests/test_readiness.py", "tests/test_windows_validation.py",
               "evaluations/windows_controls.py", "evaluations/upgrade_check.py", "evaluations/windows_baseline.json",
@@ -144,9 +145,17 @@ def verify():
     check('DISTRIBUTION = "' + manifest["version"] + '"' in
           (TEMPLATE / "Tools/BH/common.py").read_text(encoding="utf8"), "CLI version mismatch")
     check(not any(Path(k).name == "codex_install.py" for k in found), "installer cannot be a game payload")
-    check('MODEL = "gpt-6.2-sol"' in (ROOT / "codex_install.py").read_text(encoding="utf8")
-          and 'DEFAULT_MODEL = "gpt-6.2-sol"' in
-          (TEMPLATE / "Tools/BH/efficiency.py").read_text(encoding="utf8"), "preflight model differs")
+    check({"Tools/BH/dispatch.py", "Tools/BH/allowance.py", "Tools/BH/independent.py",
+           "Docs/Harness/AUTONOMY.md"} <= set(found),
+          "missing autonomous milestone support")
+    check({"tests/test_dispatch.py", "tests/test_autonomous.py", "tests/test_allowance.py"} <= set(names),
+          "missing autonomous tests")
+    sys.path.insert(0, str(TEMPLATE / "Tools/BH"))
+    import efficiency
+    enhanced = efficiency.routes("enhanced")
+    check(enhanced["worker"] == dict(model="gpt-6.3-astra", effort="high")
+          and enhanced["repair"] == enhanced["verdict"] == dict(model="gpt-6.3-astra", effort="xhigh")
+          and enhanced["escalation"] == dict(model="gpt-6.3-astra", effort="max"), "Enhanced profile")
     schema = read("contracts/bh.schema.json")
     check(schema == read("project-template/.bh/bh.schema.json"), "schema mismatch")
     for kind in ("verdict", "worker"):
@@ -175,7 +184,7 @@ def verify():
     check(len(skills) == 22 and {"bh-coordination", "bh-game-ui", "bh-input-systems", "bh-ui-verify",
           "bh-game-programming-patterns", "bh-nakama-client", "bh-nakama-server", "bh-nakama-verify"} <= skills,
           "skill inventory")
-    check(manifest["version"] == "1.6.1.5" and manifest["contract_version"] == "1.0.0", "release versions")
+    check(manifest["version"] == "1.6.1.6" and manifest["contract_version"] == "1.0.0", "release versions")
     check((TEMPLATE / "Docs/Harness/NAKAMA.md").is_file(), "missing Nakama operations guide")
     check(len(list(TEMPLATE.glob(".codex/agents/*.toml"))) == 10, "role count")
     check(len([s for s in (ROOT / "research/PSTACK-MAP.md").read_text(encoding="utf8").splitlines()

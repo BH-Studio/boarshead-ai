@@ -1,8 +1,35 @@
-# Execution modes and usage · 1.6.1.5
+# Execution modes and usage · 1.6.1.6
 
 A plan controls how much automatic Codex work the coordinator may start. Verification runners still check the approved behavior. Every mode requires all approved checks, a recorded review and producer acceptance. Use [Operations](OPERATIONS.md) for setup, approvals, manual work and publication.
 
+## Autonomous profiles for handoff and run
+
+Use [the autonomous procedure](AUTONOMY.md) for **new** milestones with explicit permission to execute. Freeze the selected routes and ceilings beside K13. The tables below distinguish these profiles from the existing `plan` and `auto` commands. Check current installation, local model support, account access and the actual policy before launch.
+
+| Mode | Implementation | Correction | Separate reviewer | Repairs | One-unit launches | Total time | Per launch |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| Economy | Sol Medium | Sol High | Sol High | 1 | 4 | 60 min | 20 min |
+| Standard | Sol High | Astra High | Astra High | 2 | 6 | 120 min | 30 min |
+| Enhanced | Astra High | Astra Extra High | Astra Extra High | 3 | 8 | 240 min | 45 min |
+| Release | Astra Extra High | Astra Max | Astra Max | 3 | 8 | 360 min | 60 min |
+
+Sol means `gpt-6.2-sol`. Astra means `gpt-6.3-astra`. Extra High is `xhigh`. Use Standard speed. Enhanced suits input recovery, flight dynamics, shared interfaces and multiplayer authority. Its single conditional Max correction must be included in the original terms. It is reserved for a new reproducible cross-system failure after an Extra High fix. Use `--no-max` when excluding it. No extra rounds come with escalation. Failed access cannot justify a downgrade.
+
+**Size the entire run.** An initial writer and clean review cost two launches for one unit. Every full repair and review pair costs two more. A two-unit Enhanced plan with three whole-candidate repair rounds can require (2 + 1) × (3 + 1) = 12 launches. In general use (units + 1) × (rounds + 1). Reserve enough for remaining workers and the required reviewer. Test failures and review findings draw on the same correction budget. Unused calls cannot override exhausted time or repairs. A launch cannot exceed the shortest of its role limit, binding timeout and remaining overall time. Wall time and call capacity are separate constraints. Eight 45-minute calls do not fit a four-hour deadline.
+
+**Count only the permitted review.** An isolated, read-only machine assessment needs explicit authorization and verified separation. It can share model blind spots. Keep required external or human engineering assessments outstanding until supplied. A producer playtest remains separate. A clean final review ends spending. A repeat failure, no progress, scope dispute or missing proof stops automation.
+
+### Weekly allowance and local tokens
+
+Before a new launch, use the applicable weekly window and reset when available. Warn at or below **25% remaining**. Pause before spending another call at or below **5% remaining**. Preserve progress and finish permitted local checks. With `--reserve strict`, missing reliable data also pauses the run. Only an explicitly approved `--reserve local` allows local ceilings alone when the reading is unavailable. The fallback never overrides a known low balance.
+
+Raw tokens and the weekly allowance measure different things. Keep a token cap optional. An in-flight call and concurrent account activity can cross a threshold before the next check. These limits cannot guarantee zero credit consumption. Never buy credits, change billing or switch to an API key. Installer probes and manually launched sessions fall outside the plan's local token total.
+
+During foreground execution inspect `python -B Tools/BH/bh.py progress` without taking the writer lock. Follow [the recovery instructions](AUTONOMY.md) for the same decision after a pause. Never clear the call history, replace pins or grant extra time to recover a run.
+
 ## Choose the smallest suitable mode
+
+The following defaults are for the **supervised and legacy** `plan` path. Use the autonomous table above for `handoff` and `run`.
 
 | Mode | Intended use | Worker effort | Optional advisory effort | Review requirement |
 | --- | --- | --- | --- | --- |
@@ -55,7 +82,7 @@ Each automatic unit attempt starts one ephemeral Codex process, including a retr
 | One retry, both units eventually pass, `auto --review` with three calls allowed | 3 | Final checks can run. The optional review has no call left. Submit a separate verdict. |
 | Manual implementation and verification | 0 | Review and acceptance still apply. Independently launched tools are outside this meter. |
 
-For independent work, consider reserving the review for the actual separate assessor. An optional Codex advisory opinion adds a call and cannot satisfy the independent requirement. In an advisory plan, a passing verdict with no findings may advance to producer review. No mode grants an automatic release or publication.
+For independent work, consider reserving the review for the actual separate assessor. An optional Codex advisory opinion adds a call and cannot satisfy the independent requirement. In an advisory plan, a passing verdict with no findings may advance to producer review. A mode alone grants no publication authority. Only an approved handoff may be committed and pushed under the autonomous procedure.
 
 ## Read the local report
 
@@ -82,9 +109,11 @@ The meter reads completion events from the Codex JSON stream. **Raw tokens = inp
 
 For an accepted two-unit plan with 74,000 worker tokens and 16,000 advisory tokens, the reported average is 45,000 raw tokens per accepted unit. Compare like-sized units and include failed plans separately to avoid hiding retries and abandoned work.
 
-The token limit belongs to one execution plan. The same number of raw tokens can consume different amounts of a subscription depending on the model, speed and cache use. The meter cannot read remaining account limits, convert raw tokens to billed credits or include separate ChatGPT design sessions. Check the [account usage dashboard](https://chatgpt.com/codex/settings/usage) for that broader picture.
+The token limit belongs to one execution plan. The same number of raw tokens can consume different amounts of a subscription depending on the model, speed and cache use. The local token meter excludes separate ChatGPT design sessions and cannot convert tokens to credits. Autonomous weekly checks use a separate account reading. Check the [account usage dashboard](https://chatgpt.com/codex/settings/usage) for that broader picture.
 
 ## When automation stops
+
+Use the following manual steps for legacy plans. For an autonomous handoff follow [the recorded run](AUTONOMY.md). Never bypass an unresolved check by switching workflows.
 
 Warnings occur as measured tokens cross **70%, 85% and 95%** of the configured token budget. Limits are checked **between launches**. A running call can cross several thresholds or exceed the limit. A lower call cap can bound the number of launches, but cannot cap one process's token use.
 

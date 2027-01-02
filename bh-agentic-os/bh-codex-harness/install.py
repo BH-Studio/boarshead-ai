@@ -16,7 +16,7 @@ import codex_install
 
 HERE = Path(__file__).resolve().parent
 PAYLOAD = HERE / "project-template"
-VERSION = "1.6.1.5"
+VERSION = "1.6.1.6"
 CONFIG = ".bh/project.json"
 CATALOG = ".bh/modules.json"
 SEEDS = {CATALOG, CONFIG}
@@ -52,7 +52,7 @@ def checked(root, name):
 def shared_checks():
     """Check the distribution helpers before importing them. Never import from the target."""
     approved = json.loads((HERE / "release.json").read_bytes())["payload"]
-    for helper in ("common", "identity", "registry", "rules", "nakama_contract"):
+    for helper in ("common", "identity", "registry", "rules", "nakama_contract", "meter", "efficiency", "allowance"):
         key = "Tools/BH/" + helper + ".py"
         raw = checked(PAYLOAD, key).read_bytes().replace(b"\r\n", b"\n")
         check(checksum(raw) == approved[key], "modified distribution " + key)
@@ -178,8 +178,12 @@ def parse_args():
     engine.add_argument("--codex", type=Path, help="absolute path to a reviewed native Codex binary")
     engine.add_argument("--auto-codex", action="store_true", help="opt in to discovery even in a synthetic lab")
     engine.add_argument("--manual", action="store_true", help="manual installation without Codex")
+    parser.add_argument("--profile", choices=("economy", "standard", "enhanced", "release"),
+                        help="check all model and effort pairs for this autonomous profile")
+    parser.add_argument("--no-max", action="store_true",
+                        help="exclude conditional Max from Enhanced installation checks")
     parser.add_argument("--probe", action="store_true",
-                        help="authorize one live model call on confirmed apply only")
+                        help="authorize live route probes on confirmed apply only")
     return parser.parse_args()
 
 
@@ -302,7 +306,11 @@ def adoption(root, files):
           "1f08665dd782b13b1bf36bfb76e913677629700fc978c51dd8e903c44e1bf5d3",
           "restore the approved 1.6.1.4 migration manifest")
     tracked = set(subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0"))
-    for known in (load(HERE / "release.json")["payload"], load(previous)["payload"], prior):
+    last = checked(HERE, "migration/1.6.1.5.json")
+    check(checksum(last.read_bytes().replace(b"\r\n", b"\n")) ==
+          "2bcc9821ef833bf8d84d1648981fa9144a7f48995daeac83ff4b92c7fa15b2ec",
+          "restore the approved 1.6.1.5 migration manifest")
+    for known in (load(HERE / "release.json")["payload"], load(last)["payload"], load(previous)["payload"], prior):
         if known and set(known) <= tracked and all(
                 name in SEEDS or (checked(root, name).is_file() and
                                   checksum((root / name).read_bytes().replace(b"\r\n", b"\n")) == expected)
@@ -373,7 +381,10 @@ def main():
     changes, inventory, result = plan_overlay(root, a, previous, files)
     manual = a.manual or (selection["synthetic"] and a.codex is None and not a.auto_codex)
     check(not (manual and a.probe), "--probe needs a Codex install. For labs supply --codex or --auto-codex")
-    receipt = dict(mode="manual") if manual else codex_install.inspect(a.codex)
+    check(not (manual and a.profile), "--profile needs a Codex installation")
+    check(not a.no_max or a.profile == "enhanced", "--no-max requires --profile enhanced")
+    receipt = (dict(mode="manual") if manual else
+               codex_install.inspect(a.codex, profile=a.profile, allow_max=not a.no_max))
     desired = dict(previous, version=VERSION, files=result, project=selection["project"],
                    repository=selection["repository"], custom=selection["custom"], preflight=receipt)
     old_preflight = previous.get("preflight", {})

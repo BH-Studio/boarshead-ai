@@ -17,11 +17,15 @@
 
 ## Identity and version
 
-The 1.1.0 distribution retains the 1.0.0 record format. The strict field set, game project ID and synthetic flag distinguish it from other tools. Unknown keys and different versions stop processing. Do not reuse Unity runtime files. Migrate deliberately in a disposable copy, compare all fields and archive the old checkpoint. Contract changes require synchronized updates to the installed schema, K13 subset, agent schemas, examples and negative tests.
+The 1.6.1.6 distribution retains the 1.0.0 record format. The strict field set, game project ID and synthetic flag distinguish it from other tools. Unknown keys and different versions stop processing. Do not reuse Unity runtime files. Migrate deliberately in a disposable copy, compare all fields and archive the old checkpoint. Contract changes require synchronized updates to the installed schema, K13 subset, agent schemas, examples and negative tests.
 
 The session plan covers the immutable package, exact base commit, named branch, Git-visible baseline, game configuration, binding digest and version. A candidate covers file paths, file bytes and executable modes in the working inventory. Generated returns are separately tracked. Local state, ignored build products and external services are outside this identity. Preserve the same local checkout, line endings and tool pins for execution. Explicit reconciliation permits one directly descended return commit with the same candidate and managed output bytes.
 
 The verification receipt carries subject, profile, results and local artifact hashes. The review links the candidate and final receipt. Human acceptance links the candidate, assessment and actual human observations. Digests use SHA-256. Canonical JSON hashing uses sorted keys, compact separators, UTF-8, no BOM and unescaped Unicode. Raw file hashes cover bytes. Release payload digests normalize CRLF to LF. Git object IDs are distinct from all three.
+
+## Autonomous decision records
+
+A [private handoff](../project-template/Docs/Harness/AUTONOMY.md) carries the reviewed inputs, grant scope, repository, branch, base, manifest, policy and originating decision alongside K13. The trusted coordinator compares the digest with the authorized terms. It links actual publication and execution to that same decision. Keep the packet and execution journal local. An isolated assessment adds structured findings and their dispositions, separate specification and quality conclusions and coordinator-verified provenance. The portable verdict retains the existing schema. No review can supply its own authorization.
 
 ## Progress and recovery
 
@@ -35,11 +39,11 @@ The verification receipt carries subject, profile, results and local artifact ha
 | BLOCKED | Return evidence, archive and resolve in ChatGPT |
 | PAUSED | Inspect the checkpoint, return it or resume with a cited decision |
 | REVIEW | Inspect the final run and request an assessment |
-| READY_FOR_HUMAN_REVIEW | Publish the return and obtain producer disposition |
+| READY_FOR_HUMAN_REVIEW | Inspect the local return. Publish only with separate permission and obtain producer disposition. |
 | ACCEPTED | Export acceptance, reconcile, adopt the catalog or archive |
 | CANCELLED | Archive without deleting user work |
 
-A profile-only run never advances. All required checks run again over the final candidate. A repeated failure fingerprint or exhausted repair allowance blocks progression. The wall clock includes idle time between commands. Pausing and resuming requires a recorded source and renews the clock without restoring spent repair attempts. Missing human observations block acceptance. Advisory and independent review are deliberately separate claims.
+A profile-only run never advances. All required checks run again over the final candidate. A repeated failure fingerprint or exhausted repair allowance blocks progression. The wall clock includes idle time between commands. For legacy plans, a recorded resume renews the clock without restoring repairs. Autonomous retries keep their cumulative limits and usage. Missing human observations block acceptance. Advisory and independent review are deliberately separate claims.
 
 ## What must remain local
 

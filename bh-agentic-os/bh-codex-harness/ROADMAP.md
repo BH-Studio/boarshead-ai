@@ -1,6 +1,19 @@
 # BH Codex Harness roadmap
 
-**Current release · [1.6.1.5](CHANGELOG.md) · Updated January 1, 2027**
+**Current release · [1.6.1.6](CHANGELOG.md) · Updated January 2, 2027**
+
+## 1.6.1.6 autonomous milestones
+
+One [producer decision](templates/PRODUCER.md#one-milestone-decision) can authorize publishing the handoff and running the matching milestone through independent review and verified completion. See [the coordinator guide](project-template/Docs/Harness/AUTONOMY.md), [usage policy](project-template/Docs/Harness/USAGE.md) and [qualification results](review/VERIFICATION.md). The 1.6.2 multiplayer work stays next.
+
+| Qualification | Evidence to collect |
+| --- | --- |
+| Disposable remote | One approval, at most one transfer, one verified handoff commit, no implementation push and no duplicate work after interruption. Reject drift and preserve narrower approvals. |
+| Input System replay | In a disposable copy, reproduce 75 passing checks followed by review findings. Require an in-scope correction, fresh full receipt and different isolated reviewer. Keep active plans and any publication-only revision unchanged. |
+| Flight replay | Exercise the owning framework checkout with its approved request and pins. Verify no consumer change, registry promotion or later milestone. |
+| Live qualification | After scripted controls, qualify the actual CLI, account access, sandbox and reviewer isolation on an authorized host. Test a known defect in an approved disposable pilot. Report any outstanding gate separately. |
+
+Track first-pass checks, defects caught, repeated findings, interruption count, elapsed time and raw tokens across five comparable Enhanced runs including failures and pauses. Separate service denials from quality failures. Adjust one setting at a time. A future optimization may restart only the affected units when dependencies justify it. Keep final full verification mandatory.
 
 ## Delivered · 1.6.1.5 Windows client development and verification
 
@@ -107,6 +120,7 @@ Use original BH guidance with selected ideas from the skills.sh review. Keep opt
 | 1.6.1.4 · Released | Installation and repair | Check checkout identity, target selection, registry consistency and recoverable changes. |
 | 1.6.1.3 · Released | Framework ownership | Compare snapshots, find planned work and route the first implementation. |
 | 1.6.1.2 · Released | Multi-repository coordination | Find a registered capability, deliver a pinned change and return the consumer verification record across two repositories. |
+| 1.6.1.6 | Autonomous milestones | Exercise one decision through handoff publication, review, corrections, verification and local return. |
 | 1.6.2 | Server-authoritative multiplayer | Coordinate two independent clients in an approved isolated match. Use Nakama for online services and a dedicated C++ server for game decisions. Correlate a shot with one server damage event and the remote health display. Reconnect and retry the command. Damage must apply exactly once. |
 | 1.6.3 | Network resilience | Introduce controlled delay, jitter and packet loss. Measure how far client and server state diverge, how long recovery takes and whether they agree again. Repeat with a clean connection. |
 | 1.6.4 | Performance and scale | Set frame time, server tick and memory budgets on named hardware. Exercise 4–5 player squads, then 20-player simulations. Report rendered and simulated clients separately. Prove the check detects a deliberate budget violation. |
@@ -228,7 +242,8 @@ Each adapter must identify the build, claim a fresh session and declare which in
 
 | Trigger | Work and cost policy |
 | --- | --- |
-| Installation or upgrade | CLI, login, catalog and effort checks stay here. Only an explicitly authorized probe uses a model. No new chat startup checks or background service. |
+| Installation or upgrade | Check CLI, login, catalog and efforts. Only explicitly authorized installation probes use models. Ordinary chats need no startup checks or background service. |
+| Autonomous kickoff | Check approved routes and account reserve. Meter writers, corrections and fresh reviewers. Warn at 25% weekly allowance remaining, pause new calls at 5% and preserve mandatory external review. |
 | Affected unit and final verification | Run selected local checks on the named build. Verify target capabilities only when used. Rerun every approved check at final closure. Deterministic playtests require no model calls. |
 | Integration or release milestone | Schedule engine builds, multi-client loads, soak tests, broad scans and mutation suites separately. Set machine-time and workload limits in advance. |
 | Explicit investigation | Give an optional AI reviewer a specific question, a short timeline and selected frames. Charge usage to the approved budget. Treat the result as advisory. Convert reproducible findings into reviewed regression cases. |

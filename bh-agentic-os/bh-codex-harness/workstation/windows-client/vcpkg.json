@@ -1,6 +1,6 @@
 {
   "name": "bh-windows-client-probe",
-  "version-string": "1.6.1.5",
+  "version-string": "1.6.1.6",
   "builtin-baseline": "b16320d6606c9262dfa04b051be7fa16ebefd4ec",
   "features": {
     "client": {

@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.1.6 · January 2, 2027
+
+- Add [one milestone decision](templates/PRODUCER.md#one-milestone-decision), a private handoff and [foreground execution](project-template/Docs/Harness/AUTONOMY.md). Cover only approved handoff publication and the bounded engineering work. Keep preparation-only and publication-only stops.
+- Add [autonomous profiles](project-template/Docs/Harness/USAGE.md), account reserve checks, review capacity and shared repair ceilings. Track isolated reviewer evidence, rerun verification and request a fresh assessment after corrections. Export a local result for producer review.
+- Keep `auto`, `auto --review`, supervised review, manual installs and K13 1.0.0. Support upgrades from 1.6.1.5. Refresh Designer instructions and K12 with the [quick start](QUICKSTART.md#upgrade-notes). Check actual [qualification results](review/VERIFICATION.md) before a live pilot.
+
 ## 1.6.1.5 · January 1, 2027
 
 - Add the opt-in [Windows workstation profile](workstation/README.md#windows-client-tools), pinned vcpkg manifest, compile probes and [SDL GPU lab](examples/windows/README.md). Keep the executable, fixtures and installation dependencies outside game overlays.

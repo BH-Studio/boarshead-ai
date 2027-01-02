@@ -37,7 +37,7 @@ For benchmark-checklist, specify the target, build configuration, workload, warm
 
 ## Orchestrate and autonomous-run
 
-Use dependency-ordered units under one frozen plan. Inspect prerequisites before assigning work. The controller serializes all writes, verifies the current unit and checks the final candidate against every requirement. The optional CLI worker receives only the unit, package locator and recent evidence. A separate ephemeral read-only reviewer supplies advisory feedback. Time limits, repeated failure, missing evidence and design conflict stop escalation. Keep human acceptance outside the loop.
+Use dependency-ordered units under one frozen plan. Inspect prerequisites before assigning work. The controller serializes all writes, verifies the current unit and checks the final candidate against every requirement. The optional CLI worker receives only the unit, package locator and recent evidence. A separate ephemeral read-only reviewer supplies advisory feedback for `auto --review`. The [autonomous workflow](../project-template/Docs/Harness/AUTONOMY.md) can use an authorized isolated assessment with verified provenance. Reassess all open findings against the revised candidate after each correction. Time limits, repeated failure, missing evidence and design conflict stop escalation. Keep human acceptance outside the loop.
 
 For swarm, obtain explicit authority to delegate separate read-only questions such as consumer discovery, performance confounds or data migration risks. Give each a single objective, baseline and output shape. Reconcile contradicting evidence before any implementation.
 
@@ -46,7 +46,7 @@ For arena, start from the same commit in two disposable, separately authorized w
 ## Pause-safely, session-pickup and correct
 
 - Pause at a valid boundary. Capture active revision, candidate, last proof, worktree changes, remaining budget, pending decisions and next unit. Save private backups before recovery. Do not include local secrets in a return.
-- On restart verify the Git branch, head, plan, current candidate, executable pins and runtime integrity. Check for live child processes before clearing an abandoned lock. Resume only after producer authorization. Rerun interrupted checks from scratch.
+- On restart verify the Git branch, head, plan, current candidate, executable pins and runtime integrity. Check for live child processes before clearing an abandoned lock. Respect the approved recovery scope. For an autonomous retry, reuse the original decision, private packet and verified digest with remaining resources. Rerun interrupted checks from scratch.
 - For a wrong result, preserve evidence, identify the earliest mistaken premise and perform one scoped repair. Repeated fingerprints block automation. For drift or physical corruption stop, preserve files, restore the trusted checkpoint or archive the plan, and authorize a replacement revision.
 - For ketchup, give the returning producer a short summary of the former goal, actual work, proof, unresolved risks and next decision. For reflect, turn one observed failure into one tested improvement proposal. Keep improvements to the studio harness separate from game implementation.
 

@@ -2,7 +2,7 @@
 
 ## Preview one checkout
 
-Start in the trusted 1.6.1.5 distribution with PowerShell 7, Python 3.12+ and Git. Run this block once per checkout. Pick one case from 1-7 below, set its options and use the preview and apply blocks on this page. Case 8 is a separate coordination check.
+Start in the trusted 1.6.1.6 distribution with PowerShell 7, Python 3.12+ and Git. Run this block once per checkout. Pick one case from 1-7 below, set its options and use the preview and apply blocks on this page. Case 8 is a separate coordination check.
 
 ~~~powershell
 $dist = (Get-Location).Path
@@ -18,7 +18,7 @@ $base = @('--target', $root, '--manual')
 
 ### Preview and inspect
 
-Use a clean, named branch with a first commit. Protect private state before changes. Confirm the fetch and push destinations locally. For automation replace `--manual` with `--codex` and the reviewed absolute executable path. Keep the same options throughout.
+Use a clean named branch with a first commit. Back up private state. Verify fetch and push destinations. For autonomous work replace `--manual` with `--codex EXE --profile enhanced` using the reviewed absolute path. Keep options identical.
 
 ~~~powershell
 $plan = python -B install.py preview @options | ConvertFrom-Json
@@ -114,7 +114,7 @@ For a local, unregistered Git root with no remote, supply the approved project I
 
 ### 5. Upgrade an existing installation
 
-Finish active work. Securely back up the checkout and private .bh state. Keep the receipt and bindings. Use page 98 and the original mode. Omit ID and target overrides.
+Finish active work with its original tools. Back up the checkout and private .bh state. Preserve receipts, bindings, ID and targets. See Quick Start for automation.
 
 ~~~powershell
 $options = $base
@@ -122,7 +122,7 @@ $options = $base
 
 Supply the approved registry if needed. Preview, apply, check the ID, targets, catalog and bindings. Preview again. Expect no pending overlay changes.
 
-Missing local receipt? For an intact, tracked 1.6.1.3, 1.6.1.4 or current overlay add `--repair` to preview and apply. Preserve edited or unrecognized overlays for a reviewed migration.
+Missing local receipt? For an intact tracked 1.6.1.3, 1.6.1.4, 1.6.1.5 or current overlay add `--repair` to both steps. Preserve custom edits for reviewed migration.
 
 ### 6. Diagnose and repair a copied Orbit ID
 

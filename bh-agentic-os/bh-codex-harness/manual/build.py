@@ -1,4 +1,4 @@
-"""Build the 1.6.1.5 manual from the pinned earlier edition, INSTALLATION.md and WINDOWS.md."""
+"""Build the 1.6.1.6 manual from the pinned earlier edition, installation, Windows and milestone guides."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -20,7 +20,7 @@ BASE_HASH = '76a9183ce46fa3eeae3f45a3931810646b1f40b2f68f9095b3ada5af21dfd2ef'
 SOURCE = 'https://github.com/BH-Studio/boarshead-ai/blob/main/bh-agentic-os/bh-codex-harness/'
 NAVY, TEAL, INK, SLATE = '#102840', '#006D69', '#18344A', '#456073'
 BODY, BOLD, CODE = 'Helvetica', 'Helvetica-Bold', 'Courier'
-VERSION = '1.6.1.5'
+VERSION = '1.6.1.6'
 
 
 def earlier_pages(base):
@@ -35,9 +35,24 @@ def revise(page, number, total):
     # Update text operators in place so the guide never hides obsolete commands under new ones.
     raw = page.get_contents().get_data()
     changes = {
-        1: [('PLANNED MODULES AND OWNER LOOKUP     /     P. 96', 'WINDOWS CLIENT     /     P. 105')],
-        2: [('pinned checkout. See section 21 for the two-repository workflow.',
-             'pinned checkout. For installation and repair, go to page 98.')],
+        1: [('PLANNED MODULES AND OWNER LOOKUP     /     P. 96', 'ONE APPROVAL THROUGH VERIFICATION     /     P. 109')],
+        2: [('Select a topic. Source links open the latest files on GitHub. For this edition, use your',
+             'For one approval through verification, start on page 109. Pages 22-36 cover supervised work.'),
+            ('pinned checkout. See section 21 for the two-repository workflow.',
+             'Source links open GitHub. Use your pinned checkout for this edition.')],
+        3: [('Start with the job you need to do. Page numbers and the contents link work in PDF readers that',
+             'For one approval through verification, go to page 109. For supervised work, use the routes below.'),
+            ('support internal links.', 'Use the contents link to change sections.')],
+        22: [('Resume the production workflow in the actual game checkout. Confirm that the project ID,',
+              'Supervised path. For autonomous work, see page 109. Check the project ID,')],
+        26: [('Approval authorizes a particular implementation plan. Use the printed plan digest only after',
+              'For supervised work only. See page 109 for one approval. Use the plan digest after')],
+        57: [('The bundled catalog must list gpt-6.2-sol with low, medium and high effort.',
+              'Legacy setup checks Sol at low, medium and high effort.'),
+             ('These are the reasoning levels used by the default routes.',
+              'For autonomous profiles and probes, see pages 110-111.'),
+             ('Only confirmed apply runs one isolated, read-only, ephemeral session at medium effort. Require',
+              'Legacy apply probes Sol Medium once. Profile probes can use multiple calls. Require')],
         8: [
             ('distribution. See page 57 for CLI checks or page 12 for the offline lab.',
              'distribution. See page 98 for repairs and targets or page 12 for the offline lab.'),
@@ -66,12 +81,20 @@ def revise(page, number, total):
             raise ValueError(f'Unexpected source text on page {number}: {old}')
         raw = raw.replace(old.encode(), new.encode())
     if number == 2:
-        raw += (b'\nq 0 .42 .40 rg BT /hebo 10.3 Tf 1 0 0 1 405 718 Tm '
-                b'(22    Installation and repair    98) Tj 0 -15 Td (23    Windows client              105) Tj ET Q\n')
+        raw += (b'\nq 0 .42 .40 rg BT /hebo 10 Tf 1 0 0 1 402 726 Tm '
+                b'(22    Installation and repair) Tj 0 -14 Td (23    Windows client) Tj '
+                b'0 -14 Td (24    Autonomous milestones) Tj 1 0 0 1 550 726 Tm '
+                b'(98) Tj 0 -14 Td (105) Tj 0 -14 Td (109) Tj ET Q\n')
     raw = raw.replace(b'1.6.1.3', VERSION.encode()).replace(b' / 97)', f' / {total})'.encode())
     obj = DecodedStreamObject()
     obj.set_data(raw)
     page.replace_contents(obj.flate_encode(level=9))
+
+
+def source(number):
+    if number >= 109:
+        return 'manual/AUTONOMY.md'
+    return 'WINDOWS.md' if number >= 105 else 'INSTALLATION.md'
 
 
 def chapter(c, number, total, title, body):
@@ -88,14 +111,15 @@ def chapter(c, number, total, title, body):
 
     rect(0, 787, 612, 5, TEAL)
     label(47, 757, 'BH CODEX HARNESS', BOLD, 9, NAVY)
-    section = '23   /   WINDOWS CLIENT' if number >= 105 else '22   /   INSTALLATION AND REPAIR'
+    section = ('24   /   AUTONOMOUS MILESTONES' if number >= 109 else
+               '23   /   WINDOWS CLIENT' if number >= 105 else '22   /   INSTALLATION AND REPAIR')
     label(187, 757, section, BOLD, 9, TEAL)
     label(477, 757, 'CONTENTS    /    02', BOLD, 8.7, TEAL)
     for y in (51, 742):
         rect(47, y, 518, .65, '#D2E1E8')
     label(47, 706, title, BOLD, 24.5, NAVY)
     label(47, 31, 'SOURCE', BOLD, 7.8, SLATE)
-    label(89, 31, 'WINDOWS.md' if number >= 105 else 'INSTALLATION.md', CODE, 8.6, TEAL)
+    label(89, 31, source(number), CODE, 8.6, TEAL)
     label(472, 31, VERSION, CODE, 8.8, SLATE)
     label(523, 30, f'{number} / {total}', BOLD, 9.6, NAVY)
     y = 686
@@ -115,6 +139,23 @@ def chapter(c, number, total, title, body):
             for i, line in enumerate(lines):
                 label(58, y - 18 - i * 13, line, 'Courier-Bold', size, NAVY)
             y -= height + 10
+        elif block.startswith('| '):
+            rows = [[cell.strip() for cell in line.strip('|').split('|')] for line in block.splitlines()]
+            widths = {2: [118, 400], 4: [94, 136, 142, 146], 5: [105, 85, 103, 115, 110]}[len(rows[0])]
+            for j, row in enumerate([rows[0], *rows[2:]]):
+                if len(row) != len(widths):
+                    raise ValueError('Invalid table on page ' + str(number))
+                y -= 21
+                rect(47, y, 518, 21, NAVY if j == 0 else '#EAF2F5' if j % 2 else '#F6F9FA')
+                x = 47
+                for i, (value, w) in enumerate(zip(row, widths)):
+                    font = BOLD if not j or not i else BODY
+                    size = min(10.35, (w - 14) / stringWidth(value, font, 1))
+                    if size < 9.2:
+                        raise ValueError('Wrap table source: ' + value)
+                    label(x + 7, y + 7, value, font, size, '#FFFFFF' if not j else INK)
+                    x += w
+            y -= 10
         elif block.startswith('> '):
             lines = simpleSplit(block[2:].replace('`', ''), BOLD, 10.3, 492)
             height = len(lines) * 14 + 17
@@ -143,8 +184,9 @@ def build(base, output):
     writer = PdfWriter(clone_from=reader)
     sections = (ROOT / 'INSTALLATION.md').read_text(encoding='utf-8').split('\n## ')[1:]
     sections.extend((ROOT / 'WINDOWS.md').read_text(encoding='utf-8').split('\n## ')[1:])
+    sections.extend((ROOT / 'manual/AUTONOMY.md').read_text(encoding='utf-8').split('\n## ')[1:])
     before, total = len(reader.pages), len(reader.pages) + len(sections)
-    if (before, total) != (97, 108):
+    if (before, total) != (97, 113):
         raise ValueError('Update all cross-references for the new pagination')
     for number, page in enumerate(writer.pages, 1):
         revise(page, number, total)
@@ -160,16 +202,22 @@ def build(base, output):
     for i, (title, _) in enumerate(chapters, before):
         if i == 104:
             parent = writer.add_outline_item('23   Windows client', i)
+        if i == 108:
+            parent = writer.add_outline_item('24   Autonomous milestones', i)
         writer.add_outline_item(title, i, parent=parent)
         writer.add_annotation(i, Link(rect=(470, 745, 570, 777), target_page_index=1))
-        writer.add_annotation(i, Link(rect=(84, 18, 197, 45), url=SOURCE + ('WINDOWS.md' if i >= 104 else 'INSTALLATION.md')))
-    writer.add_annotation(0, Link(rect=(46, 128, 475, 149), target_page_index=104))
-    writer.add_annotation(1, Link(rect=(397, 714, 566, 729), target_page_index=before))
-    writer.add_annotation(1, Link(rect=(397, 697, 566, 713), target_page_index=104))
+        writer.add_annotation(i, Link(rect=(84, 18, 197, 45), url=SOURCE + source(i + 1)))
+    # Retarget the original cover callout in place to avoid overlapping its link.
+    cover_note = writer.pages[0]['/Annots'][-1].get_object()
+    cover_note['/A']['/D'][0] = writer.pages[108].indirect_reference
+    writer.add_annotation(1, Link(rect=(45, 678, 317, 692), target_page_index=108))
+    writer.add_annotation(2, Link(rect=(45, 678, 300, 692), target_page_index=108))
+    for y, destination in [(726, before), (712, 104), (698, 108)]:
+        writer.add_annotation(1, Link(rect=(397, y - 3, 568, y + 10), target_page_index=destination))
     writer.add_metadata({'/Title': f"BH Codex Harness {VERSION} | Operator's Manual and System Design",
-                         '/Author': "Boar's Head Studio", '/ModDate': 'D:20270101120000-08\'00\'',
+                         '/Author': "Boar's Head Studio", '/ModDate': 'D:20270102120000-08\'00\'',
                          '/Producer': 'ReportLab and pypdf',
-                         '/Subject': 'Windows clients, desktop and browser testing, and supervised game development'})
+                         '/Subject': 'Autonomous milestones, supervised engineering and verified game development'})
     writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
     result = BytesIO()
     writer.write(result)

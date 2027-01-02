@@ -4,7 +4,22 @@ Use an explicit GitHub repository, named branch, commit SHA and package path. Te
 
 ## Inbound path
 
-1. In the ChatGPT Project, approve the system first. Supply the actual game configuration, module catalog and confirmed runner names. Review each criterion, the scope and exclusions. Record separate milestone approval **before** compiling one [K13](../chatgpt-project/Knowledge/K13_MILESTONE.schema.json) package under [K12](../chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [prompts 07–08](../PROMPTS.md#hand-off-to-codex).
+### One authorized handoff
+
+Use [prompt 07](../PROMPTS.md#hand-off-to-codex) and the [decision template](../templates/PRODUCER.md#one-milestone-decision) after system approval. Show the destination, branch, full expected base, package, projections, protected files, engineering scope, review and ceilings before recording the response. Design approval alone cannot authorize Git access.
+
+1. The trusted coordinator follows [the handoff procedure](../project-template/Docs/Harness/AUTONOMY.md) in the owning checkout. Keep the packet outside Git. Verify the decision source, package and digest against the displayed terms. A preparation-only decision stops before any tracked change.
+2. For publication or execution, compare the branch with the approved base. Import and commit only the immutable package, its projected pages and named protected assets. Preserve existing work. Exclude runtime, bindings, credentials, unrelated files and implementation changes.
+3. Push without force. Check the remote branch, commit, project, ID, revision and files. After interruption reconcile the remote first. Reuse a matching handoff. Stop on drift, a conflicting revision or a branch rule that prevents publication. A publication-only approval ends after read-back.
+4. For execution, link that verified commit and matching plan to the same decision ID. Run through engineering review and local return. If disconnected use one [kickoff](../PROMPTS.md#hand-off-to-codex) with the same terms. No further consent is needed for matching steps. Keep a required external assessment explicit.
+
+Report the handoff locator, candidate and local evidence or a precise blocker. Committing and publishing implementation changes requires separate authority.
+
+### Manual inbound exchange
+
+Use this alternative for a supervised import and publication. Skip these commands after a successful automated exchange.
+
+1. In the ChatGPT Project, approve the system first. Supply the actual game configuration, module catalog and confirmed runner names. Review each criterion, the scope and exclusions. Record separate milestone approval **before** compiling one [K13](../chatgpt-project/Knowledge/K13_MILESTONE.schema.json) package under [K12](../chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md). See [prompt 08](../PROMPTS.md#hand-off-to-codex).
 2. Save the approved JSON outside the game checkout. An authorized publisher can transfer it, or the producer can download it. From the game root, follow [validate and import](../QUICKSTART.md#approve-and-import-the-handoff). If an authorized publisher already put the same package in Git, run validation and the importer on the trusted checkout to ensure the projections exist. An identical reimport is safe. A conflicting revision requires a new approval and revision.
 3. Inspect the generated Markdown and canonical package. Ensure the reviewed overlay, game configuration, catalog, tests and their protected inputs have already been committed. Keep machine-specific bindings, installation and runtime records, credentials and scratch output private.
 4. Commit the five reviewed areas on the game branch. Use the actual ID and revision. This example assumes Orbit M01/r1.
@@ -44,7 +59,7 @@ A game plan requires a clean checkout on a named branch matching its configured 
 
 ## Outbound path
 
-From the same trusted game checkout, check the phase. For the normal path wait for `READY_FOR_HUMAN_REVIEW`. An earlier progress return must disclose any missing proof. Export once per phase. If you just ran `return` for the current candidate and phase, use the pointer it printed and skip the following block.
+With separate permission for implementation publication, check the phase in the same trusted game checkout. For the normal path wait for `READY_FOR_HUMAN_REVIEW`. An earlier progress return must disclose any missing proof. Export once per phase. If you just ran `return` for the current candidate and phase, use the pointer it printed and skip the following block.
 
 ~~~powershell
 python -B Tools/BH/bh.py check

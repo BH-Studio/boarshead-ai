@@ -13,6 +13,7 @@ from rules import ROLE, catalog, classify, ingest, validate
 from runners import bind, bindings, pinned
 from workflow import ACTIVE, Session, prepare
 import coordination
+import dispatch
 import efficiency
 import identity
 import security
@@ -46,6 +47,7 @@ def parser():
     stats = sub.add_parser("usage", help="show local Codex usage for this checkout")
     stats.add_argument("--json", action="store_true")
     stats.add_argument("--history", action="store_true", help="include archived plans")
+    dispatch.commands(sub)
     coordination.commands(sub)
     lookup = sub.add_parser("classify")
     lookup.add_argument("--registry", type=Path)
@@ -95,6 +97,9 @@ def main(argv):
     a = parser().parse_args(argv)
     cmd = a.command
     cfg = project()
+    if cmd == "progress":
+        from workflow import progress
+        return print(json.dumps(progress(), indent=2))
     if cmd == "security":
         return print(json.dumps(security.report(validate(read(a.file), cfg)), indent=2))
     if cmd == "test-plan":
@@ -102,6 +107,8 @@ def main(argv):
         from testplan import show
         return show(validate(read(a.file), cfg), a.json)
     with lock():
+        if cmd in ("handoff", "run", "configure-limits"):
+            return dispatch.execute(a, cfg)
         if cmd in ("import", "bind", "plan"):
             require(not ACTIVE.exists(), "finish or archive existing plan first")
         if cmd in ("registry", "fmr"):
@@ -148,6 +155,12 @@ def main(argv):
         else:
             require(ACTIVE.is_file(), "no active plan")
             session = Session()
+            if "authorization" in session.plan:
+                require(cmd not in ("auto", "approve", "verify", "begin", "repair"),
+                        "use run with the original approved handoff")
+                if cmd == "review":
+                    require(session.plan["authorization"]["reviewer"] == "external" and a.independent,
+                            "this plan requires its approved independent review route")
             if cmd == "approve":
                 session.approve(a.plan, a.by, a.source)
             elif cmd == "resume":

@@ -1,5 +1,9 @@
 # Release assurance
 
+## 1.6.1.6 — Autonomous milestone candidate
+
+The [candidate qualification record](../evaluations/AUTONOMY-1.6.1.6.md) distinguishes offline engineering checks from the open live trial. Keep current game runs pinned.
+
 ## 1.6.1.5 · Windows client development and verification
 
 **January 1, 2027. Portable checks passed. Windows hardware qualification remains open.** Linux used Python 3.12.16 and Git 2.56.1. The [release verifier](../verify_release.py) checked 275 files, including 92 managed overlay files, 22 skills, 10 roles and the frozen K13 1.0.0 schema. The two prior migration maps are pinned.

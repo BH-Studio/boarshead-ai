@@ -1,4 +1,4 @@
-# Operating a BH game checkout · 1.6.1.5
+# Operating a BH game checkout · 1.6.1.6
 
 This guide is for the producer and coordinator. A scoped worker can start with [WORKER.md](WORKER.md). See [USAGE.md](USAGE.md) for mode selection, model controls, cost examples and recovery at a limit.
 
@@ -16,7 +16,7 @@ Invoke-BHGame inventory
 
 ## Check the installed repository
 
-Before planning, upgrading or exchanging a request, identify the checkout by its Git remote. The registered owner and repository must map to the exact case-sensitive project ID. The local registry, when present, lives at `Registry/BH-Framework-Registry.json`. Compare it with the approved master. From a 1.6.1.5 checkout use the helper above. For a standalone project omit the registry option.
+Before planning, upgrading or exchanging a request, identify the checkout by its Git remote. The registered owner and repository must map to the exact case-sensitive project ID. The local registry, when present, lives at `Registry/BH-Framework-Registry.json`. Compare it with the approved master. From a 1.6.1.6 checkout use the helper above. For a standalone project omit the registry option.
 
 ~~~powershell
 $release = Read-Host 'Absolute path to the approved distribution release.json'
@@ -29,6 +29,14 @@ Preflight is a local diagnostic. Check the trusted manifest for payload and vers
 
 If an installed ID or target list is wrong, finish or archive active work with its original tools. Check the lock owner, open requests, prior decisions and pins. In the separate studio distribution follow INSTALLATION.md and preview with `--repair`. Review the complete proposed target set before applying. Preserve private state and historical evidence. A historical conflict requires a reviewed migration. Never edit receipts to force a match.
 
+## One approved milestone
+
+Use [the autonomous procedure](AUTONOMY.md) after the system decision and setup. Compare the actual producer decision with the handoff, exact branch and base, permitted files, evidence obligations, [routes and limits](USAGE.md#autonomous-profiles-for-handoff-and-run). A private packet or a K13 approval field alone carries no authority. Keep preparation and publication-only decisions narrow.
+
+For execution, the trusted coordinator checks the digest, publishes only authorized handoff files and verifies the remote. It records the matching plan under the original decision. Run it in the foreground. Inspect `bh progress` from another terminal. Never start a second writer. A qualifying review can send findings through the same repair budget as test failures. Require full verification and a new reviewer for the changed candidate. Keep the local return and implementation uncommitted. Preserve mandated external review.
+
+The following steps describe the **supervised or legacy path**. Skip duplicate approval, execution, review and export steps for autonomous runs. Use the separate return publication and acceptance steps only when authorized.
+
 ## Prepare and approve the work
 
 Use [the quality guide](QUALITY.md) to map approved criteria to checks, units and human observations before freezing the plan. Run `python -B Tools/BH/bh.py test-plan FILE` against an incoming or imported package. This step is local and optional.
@@ -36,7 +44,7 @@ Use [the quality guide](QUALITY.md) to map approved criteria to checks, units an
 1. Inspect `.bh/project.json` for the game identity, targets, protected paths, limits, review policy, remote and synthetic flag. Compare `.bh/modules.json` with real ownership before the first milestone. Use `bh classify CAPABILITY --purpose capability` with `--title-policy` or `--host-api` where applicable. This produces a shortlist for design review.
 2. In the game's ChatGPT Project, obtain approval for the system and its K13 milestone. Transfer the JSON outside the checkout. Run `bh validate FILE` and `bh import FILE`. Inspect the immutable package under `Docs/BH/Milestones/ID/rN/package.json` and the Project, Design, Architecture and Decisions pages. Send conflicts to ChatGPT for a new revision.
 3. Inspect every executable, script, hook and dependency before running it. Bind each test by the package's runner ID. The coordinator pins the executable and each declared `--input`. For example, `bh bind Probe python --input Tools/Tests/observe.py --timeout 180 '--' -B Tools/Tests/observe.py` requires that reviewed helper in the game. Quote the separator through a PowerShell function. Keep build products in ignored scratch storage.
-4. For automatic work, bind the exact CLI selected at installation, including after a change of binary. The installer preserves existing local bindings. Skip this step for manual work. The compatibility checks belong to the studio installer. Game preflight checks the repository, configuration and runner integrity. It never queries the CLI catalog, login or a model.
+4. For automatic work, bind the exact CLI selected at installation, including after a change of binary. The installer preserves existing local bindings. Skip this step for manual work. The studio installer checks compatibility. Local preflight checks repository, configuration and runner integrity. Autonomous execution also checks its routes and account reserve.
 
 ~~~powershell
 $selection = (Get-Content .bh/install/managed.json -Raw | ConvertFrom-Json).preflight
@@ -78,11 +86,13 @@ At `REVIEW`, inspect the baseline, all changed and new paths, measured evidence 
 Run `bh review FILE --candidate DIGEST --by NAME --source REF`. Add `--independent` only for an actual separate assessment with a verifiable reference. If an advisory verdict has already advanced to `READY_FOR_HUMAN_REVIEW`, proceed to the producer return.
 
 1. Run `bh return` and inspect `Docs/BH/State/ID/rN/PLAN/latest.json` and all referenced files. Review output for secrets or private data. A blocked, failed, paused or pending return must identify the remaining work.
-2. Stage the candidate and generated records together. Create one ordinary commit atop the recorded head. Run `bh reconcile --commit FULL_SHA` and `bh inspect-return POINTER --commit FULL_SHA` using the relative pointer path with forward slashes. Publish separately and confirm the commit. Supply repository, branch, commit and pointer to ChatGPT. Keep the same trusted checkout for acceptance.
+2. With separate authority to commit and publish the implementation, stage the candidate and generated records together. Create one ordinary commit atop the recorded head. Run `bh reconcile --commit FULL_SHA` and `bh inspect-return POINTER --commit FULL_SHA` using the relative pointer path with forward slashes. Publish separately and confirm the commit. Supply repository, branch, commit and pointer to ChatGPT. Keep the same trusted checkout for acceptance.
 3. After the producer accepts the exact candidate, run `bh accept --candidate DIGEST --by NAME --source REF`. Add `--observations FILE` for human criteria. Supply a JSON object with each human criterion ID and its observed result. Run `bh return` again, then commit, reconcile, inspect and publish acceptance.
 4. To update the accepted catalog, run `bh adopt --candidate DIGEST`. Review and commit the changed catalog separately. If catalog adoption is unnecessary, use `bh archive` after acceptance.
 
 ## Recovery
+
+For autonomous plans follow [the handoff recovery procedure](AUTONOMY.md). Preserve the original decision, consumed budget and time constraints. Reconcile the remote and local state before retrying. These manual steps apply to supervised plans.
 
 | Situation | Next step |
 | --- | --- |

@@ -39,7 +39,39 @@ Replace both occurrences of M01/r1. Git identifies the published commit. The pla
 - Unresolved blockers [explicit list]
 - Actual producer, dated source and decision [record system and milestone separately]
 
+## One milestone decision
+
+Use this before [one kickoff](../PROMPTS.md#hand-off-to-codex). Complete the draft first. Show the proposed terms and resolve blockers. Keep the actual decision and later receipts in the trusted producer record. Store no credentials or private runtime files in Git.
+
+~~~text
+Decision ID and system reference    [ID] [approved system]
+Owner and base                      [project] [owner/repo] [branch] [full starting SHA]
+Milestone                           [ID/rN] [outcome] [exclusions]
+Handoff files                       [package] [projected pages] [protected companions]
+Implementation                      [ordered units and writable paths] [protected paths]
+Proof                               [targets, criteria, runner IDs, observations] [human items]
+Review                              [isolated machine if permitted, or external] [why]
+Routes                              [mode, writer, repair, conditional Max, reviewer, effort]
+Ceilings                            [rounds] [launches] [total and per-call time] [token cap or monitor]
+Weekly reserve                      [warn at 25%, pause at 5%] [strict or explicit local fallback]
+
+Approve this milestone, publish its handoff to this branch and run Codex
+through verified completion under the displayed terms?
+~~~
+
+A direct “Approved” covers import, one handoff commit and push, remote read-back and the matching engineering run. Record narrower instructions verbatim. Keep preparation only, publication only and legacy decisions within their original scope. No implementation commit, implementation publication, acceptance, adoption, release or next milestone follows automatically.
+
+| Record | Capture when available |
+| --- | --- |
+| Original response | Decision ID, actor, decision source, zoned time, actual wording and authorized scope |
+| Verified handoff | Same ID, approved manifest, repository, branch, base, resulting commit and verified paths |
+| Engineering run | Same ID, verified coordinator digest, local plan, candidate, final evidence, reviewer provenance, usage, remaining observations and local return pointer or blocker |
+
+These are linked records of one decision. Never invent additional approvals or enter placeholder references. See the [coordinator guide](../project-template/Docs/Harness/AUTONOMY.md).
+
 ## Execution authorization
+
+Use this separate form only for supervised plans or an explicit earlier stop before execution.
 
 I authorize work in [game] for [task and revision] at [base SHA] under [exact plan digest]. The approved paths, runner bindings, review policy and repair and time limits are those of this inspected plan. Publication, additional scope and human acceptance require separate decisions.
 

@@ -1,10 +1,12 @@
 # BH Codex Game Development Harness
 
-**Version 1.6.1.5 · Windows client development and verification**
+**Version 1.6.1.6 candidate · One approval for a verified milestone**
 
 Python 3.12+ · Git · optional PowerShell 7 and Codex CLI · K13 contract 1.0.0
 
-Design a game in a ChatGPT Project, approve a milestone and implement it in the game's Git repository. The harness keeps implementation, measured verification, review and producer acceptance separate. It ships without a game, engine, server or running service.
+See the [qualification record](evaluations/AUTONOMY-1.6.1.6.md) before rollout. Keep existing plans on their original version.
+
+Approve one milestone in Designer. A trusted coordinator publishes the approved handoff, implements the units, verifies the candidate and requests an independent assessment. It repairs in-scope findings and repeats verification and review. You receive the local engineering result or a specific blocker. Implementation publication and producer acceptance remain separate.
 
 [Quick start](QUICKSTART.md) · [Prompt library](PROMPTS.md) · [Operator's manual](BH-Codex-Harness-Manual.pdf) · [Offline rehearsal](examples/lab/README.md) · [Verification record](review/VERIFICATION.md) · [Roadmap](ROADMAP.md)
 
@@ -15,13 +17,20 @@ Design a game in a ChatGPT Project, approve a milestone and implement it in the 
 | An idea | [Set up one ChatGPT Project](QUICKSTART.md#2-prepare-the-design-project) and paste [prompt 01](PROMPTS.md#design-the-game). Decide what the player should experience. | 10–11, 15–21 |
 | A Windows development PC | [Check and install workstation tools](QUICKSTART.md#0-prepare-a-windows-workstation) once before setting up a game. | [Workstation guide](workstation/README.md) |
 | A design you want to try | [Install into the game](QUICKSTART.md#3-install-or-upgrade-one-game), [identify a real test](QUICKSTART.md#establish-a-real-check) and [draft the first milestone](PROMPTS.md#prepare-a-milestone). | 7–9, 23–24, 57 |
-| An approved milestone | [Compile and publish the package](PROMPTS.md#hand-off-to-codex). Review the exact plan and budget before you authorize work. | 22–26, 49–53 |
+| A milestone ready for approval | [Review one decision](PROMPTS.md#hand-off-to-codex) and [run in the owning checkout](QUICKSTART.md#one-approval-through-verification). | [Coordinator guide](project-template/Docs/Harness/AUTONOMY.md) |
 | An authorized plan | [Implement and verify](PROMPTS.md#implement-and-verify) in the game checkout. Preserve progress if a check stops. | 27–31, 37–40 |
 | A candidate | [Review the changes](PROMPTS.md#review-the-candidate), [return to ChatGPT](PROMPTS.md#return-to-chatgpt), play the build and decide what happens next. | 32–36 |
 
 For a rehearsal without a game, use the [two-unit lab](examples/lab/README.md) on pages 12–14. For normal work, keep the prompt library in this distribution and copy only the block you need. The sections below describe optional capabilities by release.
 
-## What's new in 1.6.1.5
+## What's new in 1.6.1.6
+
+- [Prepare one decision](templates/PRODUCER.md#one-milestone-decision) for a specific revision, handoff commit and push, and execution. Preserve narrower instructions. If clients are disconnected, transfer a single [kickoff](PROMPTS.md#hand-off-to-codex). There is no background daemon.
+- [Configure the profile](QUICKSTART.md#3-install-or-upgrade-one-game) and [check the limits](project-template/Docs/Harness/USAGE.md). Enhanced uses Astra High for implementation and Extra High for corrections and review. The weekly reserve warns at 25% remaining and pauses new launches at 5%.
+- Use [the foreground coordinator](project-template/Docs/Harness/AUTONOMY.md) for a new autonomous run. Only a permitted, isolated and verified machine review can count toward independent engineering review. Preserve external requirements. Keep `auto --review` for the existing advisory workflow.
+- Refresh [Designer instructions](chatgpt-project/INSTRUCTIONS.md), [K12](chatgpt-project/Knowledge/K12_HANDOFF_AND_RETURN.md) and [saved starters](chatgpt-project/STARTERS.md). Keep K13 at 1.0.0. Finish existing plans under their original installation, budget and authority. See [qualification and limits](review/VERIFICATION.md).
+
+## Released in 1.6.1.5
 
 - [Prepare the workstation](WINDOWS.md) with the optional `-WindowsClient` profile. Run the [ship and gate lab](examples/windows/README.md) on a Windows x64 development PC. The lab stages a standalone SDL3 GPU player with Direct3D 12 and offline DXIL shaders.
 - Use [prompts 39–41](PROMPTS.md#develop-and-verify-a-windows-client) and the four [new skills](research/WINDOWS.md) to plan a native host, review rendering, verify a packaged player and check native and browser behavior against the same predictions.
@@ -96,9 +105,9 @@ No private server settings are bundled. The optional launcher and client run on 
 
 ## Installation checks retained from 1.2.1
 
-The [installer](install.py) checks native CLI selection, version, ChatGPT sign-in, the bundled model and its reasoning levels when setting up automation. If multiple installations are detected, select the reviewed full path. The optional `--probe` flag authorizes one live compatibility request on confirmed apply. Manual installs and the offline lab remain available.
+The [installer](install.py) checks native CLI selection, version, ChatGPT sign-in and the requested model routes. Select a reviewed full path when multiple executables are detected. The optional `--probe` flag authorizes metered compatibility checks at confirmed apply. Manual installs and the offline lab remain available.
 
-The [compatibility code](codex_install.py) stays in the studio distribution. Normal chats and game commands never run it. The [deferred token benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) uses a one-time 1.2.1 installation check with the original 1.2.0 workload. Start on pages 57–59 of the manual for an existing workstation.
+The [compatibility code](codex_install.py) stays in the studio distribution. Normal chats skip installation checks. Autonomous runs check their approved routes and reserve separately. The [deferred token benchmark](https://github.com/BH-Studio/boarshead-ai/tree/main/bh-agentic-os/benchmarks/bh-codex-harness/v1.2.0) uses a one-time 1.2.1 installation check with the original 1.2.0 workload. Start on pages 57–59 of the manual for an existing workstation.
 
 ## Execution controls in 1.2
 
@@ -116,11 +125,11 @@ Start with the [integration guide](project-template/Docs/Harness/NAKAMA.md), [K1
 
 | Owner | Record | Outcome |
 | --- | --- | --- |
-| Producer in ChatGPT web, desktop or mobile | Approved design, decisions and K13 milestone | Immutable incoming revision |
+| Producer in Designer | Approved system, one milestone decision and K13 package | Exact handoff and permitted actions |
 | Producer or authorized publisher | Exact game repo, branch, commit and package path | Verifiable transfer between clients |
 | Codex coordinator | Inventory, capability classification, bounded plan and approval | One writer with scoped, ordered units |
 | Pinned local runners | Measured outputs, JUnit or observations and artifact digests | Fresh verification for the entire candidate |
-| Reviewer | Advisory verdict or separately attested review where required | Ready for human review, or a specific blocker |
+| Reviewer | Approved isolated machine review or separate external review, with advisory assessment available for legacy plans | Local engineering return, correction loop or blocker |
 | ChatGPT and producer | Returned knowledge, diff, open decisions and actual human observations | Accept, revise, defer or reject |
 
 A game starts with engine-free C++ as its implementation direction. The platform model keeps portable code independent of Unity, Unreal, browsers and providers. Title policy stays with the game. A separate project can consume the same approved capabilities. No engine install is required to use the harness.

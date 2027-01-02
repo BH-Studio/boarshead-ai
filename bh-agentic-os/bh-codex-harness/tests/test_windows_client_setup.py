@@ -36,7 +36,7 @@ class WindowsClientSetup(unittest.TestCase):
         folder = tempfile.TemporaryDirectory(prefix="test Win client ")
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
-        self.args = Namespace(vs=self.home / "vs", cache=self.home / "1.6.1.5/windows-client",
+        self.args = Namespace(vs=self.home / "vs", cache=self.home / "1.6.1.6/windows-client",
                               root=None, dxc=None, install=False)
         self.enterContext(patch.dict(os.environ, {}, clear=True))
         self.calls = []

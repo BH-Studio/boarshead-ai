@@ -7,6 +7,7 @@ import evidence
 import process_guard
 import security
 import meter
+import independent
 from datetime import datetime
 from pathlib import Path
 from common import (DOC, PROFILES, ROOT, RUN, VERSION, Stop, changed, clean, contract, digest,
@@ -15,6 +16,14 @@ from rules import audit, index, location, projections, task, validate
 from runners import agent, bindings, compact_context, execute, pinned
 
 ACTIVE = RUN / "active.json"
+PROGRESS = RUN / "progress.json"
+
+
+def progress():
+    """A read-only diagnostic. Never use this projection to authorize or resume work."""
+    sealed = read(safe(PROGRESS))
+    require(digest(sealed["data"]) == sealed["sha256"], "damaged progress snapshot")
+    return sealed["data"]
 
 
 def decision(kind, subject, by, source):
@@ -28,10 +37,11 @@ def remote_head(cfg, branch):
     return output.split()[0] if output else ""
 
 
-def prepare(cfg, package, **options):
+def prepare(cfg, package, *, execution=None, authorization=None, **options):
     require(not ACTIVE.exists(), "archive the current task first")
     m = validate(read(package), cfg)
-    policy = efficiency.select(m, **options)
+    require((execution is None) == (authorization is None), "missing combined execution policy or decision")
+    policy = efficiency.select(m, **options) if execution is None else execution
     require(not m["blockers"], "resolve design blockers in ChatGPT")
     require(package.resolve() == location(m).resolve(), "import the exact canonical package first")
     for path, body in projections(m).items():
@@ -53,6 +63,12 @@ def prepare(cfg, package, **options):
         evidence.approve(local[name], m, files, cfg["protected"] + m["protected"])
     plan = dict(package=m, base=base, branch=branch, baseline=files, execution=policy,
                 local=digest(local), config=cfg, version=VERSION)
+    if authorization is not None:
+        require(authorization["publication"] == base and authorization["reviewer"] in ("isolated", "external"),
+                "authorization does not cover this published handoff or review route")
+        require("codex" in local, "bind codex before planning autonomous work")
+        pinned(local["codex"])
+        plan["authorization"] = authorization
     state = dict(version=VERSION, project=m["project"], task=task(m), phase="PLANNED",
                  plan=digest(plan), unit=0, fingerprint="", failures=0, candidate=digest(files),
                  receipt="", review="", approval="", acceptance="", next="Review execution plan", history=[])
@@ -64,7 +80,7 @@ def prepare(cfg, package, **options):
     print(m["objective"], "base", base, "package review", m["review"])
     print("Targets", m["targets"], "verification profile", m["profile"])
     efficiency.describe(policy)
-    print("Automatic execution needs", len(m["units"]), "worker calls before repairs or optional review")
+    print("Automatic execution needs", len(m["units"]), "worker calls before repairs or review")
     for u in m["units"]:
         print(u["id"], u["task"], "paths", u["paths"], "checks", u["checks"])
     for c in m["checks"]:
@@ -72,6 +88,7 @@ def prepare(cfg, package, **options):
     for p in m["placements"]:
         print(p["action"], p["module"]["id"], p["module"]["layer"], p["reason"])
     run.status()
+    return run
 
 
 class Session:
@@ -88,8 +105,12 @@ class Session:
         self.cfg = self.plan["config"]
         self.m = self.plan["package"]
         self.units = self.m["units"]
-        self.limits = self.cfg["limits"]
         self.policy = self.plan["execution"]
+        self.authorization = self.plan.get("authorization")
+        self.limits = self.policy["limits"] if self.authorization else self.cfg["limits"]
+        if self.authorization:
+            require(all(self.limits[k] <= maximum for k, maximum in self.cfg["limits"].items()),
+                    "execution limits exceed project policy")
 
     def totals(self):
         return meter.summary(self.data["calls"], self.policy["budget_tokens"])
@@ -97,6 +118,14 @@ class Session:
     def persist(self):
         self.seal = digest(self.data)
         save(ACTIVE, dict(data=self.data, sha256=self.seal))
+        if self.authorization:
+            state = {k: self.s[k] for k in ("task", "project", "phase", "plan", "candidate", "unit", "next",
+                                           "failures", "receipt", "review")}
+            state.update(at=now(), units=len(self.units), usage=self.totals(), limits=self.limits,
+                         max_calls=self.policy["max_calls"], returned=bool(self.data.get("returned")),
+                         last_event=self.s["history"][-1]["event"],
+                         allowance=self.data.get("allowance", [None])[-1])
+            save(PROGRESS, dict(data=state, sha256=digest(state)))
 
     def transition(self, phase, event, next_step):
         self.s.update(phase=phase, next=next_step)
@@ -120,7 +149,9 @@ class Session:
         if not self.data["started"]:
             return self.limits["max_minutes"] * 60
         elapsed = (datetime.fromisoformat(now()) - datetime.fromisoformat(self.data["started"])).total_seconds()
-        require(0 <= elapsed < self.limits["max_minutes"] * 60, "execution time exhausted, pause for human resume")
+        require(0 <= elapsed < self.limits["max_minutes"] * 60,
+                "cumulative execution time exhausted, preserve checkpoint" if self.authorization else
+                "execution time exhausted, pause for human resume")
         return self.limits["max_minutes"] * 60 - elapsed
 
     def view(self):
@@ -156,6 +187,9 @@ class Session:
         self.phase("PLANNED")
         self.exact()
         require(plan == self.s["plan"], "wrong plan subject")
+        if self.authorization:
+            require((by, source) == (self.authorization["by"], self.authorization["source"]),
+                    "execution must cite the combined producer decision")
         record = decision("execution", plan, by, source)
         self.data["decisions"].append(record)
         self.s["approval"] = digest(record)
@@ -166,7 +200,8 @@ class Session:
         self.exact()
         require(any(digest(d) == self.s["approval"] and d["subject"] == self.s["plan"]
                     for d in self.data["decisions"]), "execution approval missing")
-        self.data["started"] = now()
+        if not self.authorization:
+            self.data["started"] = now()
         self.transition("EXECUTING", "Work started", self.units[0]["id"])
 
     def pause(self):
@@ -181,9 +216,14 @@ class Session:
         self.exact()
         prior = self.data["prior"] if self.s["phase"] == "PAUSED" else "VERIFYING"
         self.data["decisions"].append(decision("resume", self.s["candidate"], by, source))
-        self.data["started"] = now()
+        if not self.authorization:
+            self.data["started"] = now()
+        elif self.data["started"]:
+            self.remaining()
         if prior == "VERIFYING":
             self.s["receipt"] = ""
+            if self.authorization:
+                self.data["verify_only"] = True
             prior = "EXECUTING"
         self.transition(prior, "Human resumed checkpoint", "Inspect unit and run fresh checks")
 
@@ -192,6 +232,8 @@ class Session:
         self.s.update(failures=len(prior) + 1, fingerprint=digest(fingerprint), receipt="", review="")
         if self.s["fingerprint"] in prior or self.s["failures"] > self.limits["repairs"]:
             hard = True
+            if self.authorization:
+                why += " (repeated failure)" if self.s["fingerprint"] in prior else " (repair limit exhausted)"
         prior.append(self.s["fingerprint"])
         self.transition("BLOCKED" if hard else "FAILED", why,
                         "Return blocker for human review" if hard else "Inspect failure and repair within scope")
@@ -202,6 +244,9 @@ class Session:
         self.exact()
         self.remaining()
         require(self.s["failures"] <= self.limits["repairs"], "budget exhausted")
+        if self.authorization:
+            self.data["repair_of"] = self.s["candidate"]
+            self.data["replay"] = self.s["unit"] == len(self.units) or bool(self.data.get("replay"))
         if self.s["unit"] == len(self.units):
             self.s["unit"] = 0
             self.data["checkpoint"] = self.view()
@@ -235,6 +280,8 @@ class Session:
             print(entry["id"], entry["status"], entry["detail"])
         bad = [e for e in r["results"] if e["status"] != "PASS"]
         if bad:
+            if self.authorization:
+                self.data["escalate_next"] = self._confirm_escalation(r, bad, wanted, selected, deadline)
             self.fail([(e["id"], e["status"], e["detail"], e["observed"], e["exit"]) for e in bad],
                       "Failed checks " + ", ".join(e["id"] for e in bad),
                       any(e["status"] in {"ERROR", "BLOCKED"} and e["detail"] != "prerequisite did not pass" for e in bad))
@@ -245,13 +292,14 @@ class Session:
             self.transition("REVIEW", "Full closure passed", "Review candidate " + self.s["candidate"])
         else:
             self.data["checkpoint"] = start
-            self.data["repairing"] = False
+            if not self.authorization or not self.data.get("replay"):
+                self.data["repairing"] = False
             self.s["unit"] += 1
             next_step = self.units[self.s["unit"]]["id"] if self.s["unit"] < len(self.units) else "verify final closure"
             self.transition("EXECUTING", "Unit verified", next_step)
 
     def evidence(self):
-        self.exact()
+        current = self.exact()
         r = self.data["evidence"][-1]
         require(digest(r) == self.s["receipt"] and r["candidate"] == self.s["candidate"]
                 and r["plan"] == self.s["plan"], "stale receipt")
@@ -261,10 +309,27 @@ class Session:
         for c in self.m["checks"]:
             pinned(local[c["runner"]])
         evidence.verify(r, self.m["checks"], local)
+        if self.authorization and self.s["phase"] in ("READY_FOR_HUMAN_REVIEW", "ACCEPTED"):
+            paper = self.data["reviews"][-1]
+            require(digest(paper) == self.s["review"] and paper["receipt"] == self.s["receipt"]
+                    and paper["independent"] is True and paper["verdict"]["verdict"] == "PASS"
+                    and not paper["verdict"]["findings"], "invalid final review")
+            if self.authorization["reviewer"] == "isolated":
+                independent.audit_calls(self)
+                last = self.data["calls"][-1]
+                require(last["id"] == paper["provenance"]["invocation"] and
+                        last["proof"] == paper["provenance"]["proof"], "wrong final reviewer invocation")
+                independent.verify_paper(paper, self.m, changed(self.plan["baseline"], current),
+                                         evidence.portable(r), self.plan["base"], self._prior_ids(-2))
+            else:
+                require(paper["decision"]["subject"] == self.s["candidate"], "wrong external assessment")
         return r
 
     def review(self, verdict, candidate, by, source, independent=False):
         self.phase("REVIEW")
+        if self.authorization:
+            require(self.authorization["reviewer"] == "external" and independent,
+                    "review must follow the frozen reviewer route")
         self.evidence()
         require(candidate == self.s["candidate"], "wrong review subject")
         contract("verdict", verdict)
@@ -283,6 +348,7 @@ class Session:
     def accept(self, candidate, by, source, observations):
         self.phase("READY_FOR_HUMAN_REVIEW")
         self.evidence()
+        require(not self.authorization or self.data.get("returned"), "complete the engineering return first")
         require(candidate == self.s["candidate"] and digest(self.data["reviews"][-1]) == self.s["review"],
                 "acceptance subject mismatch")
         pending = {c["id"] for c in self.m["criteria"] if c["kind"] == "human"}
@@ -305,6 +371,7 @@ class Session:
         self.transition("BLOCKED", "Design proposal, no authorization", "Send proposal to ChatGPT for a new revision")
 
     def auto(self, review=False):
+        require(not self.authorization, "resume the combined decision with run --handoff")
         self.phase("APPROVED", "EXECUTING", "REVIEW")
         if self.s["phase"] == "APPROVED":
             self.begin()
@@ -337,25 +404,201 @@ class Session:
             else:
                 self.review(verdict, self.s["candidate"], "Codex", "separate read-only exec")
 
-    def invoke(self, kind, unit, context):
+    def _hold(self, reason, remedy, *, retry=False):
+        self.data["prior"] = self.s["phase"]
+        self.data["auto_resume"] = retry
+        self.transition("PAUSED", reason, remedy)
+        raise Stop(reason + ". " + remedy)
+
+    def _allowance(self):
+        import allowance
+        self.remaining()
+        item = bindings()["codex"]
+        pinned(item)
+        observation = allowance.check(item["exe"], self.policy, synthetic=self.cfg["synthetic"])
+        history = self.data.setdefault("allowance", [])
+        if observation["status"] in ("warn", "pause") and not any(
+                row["status"] in ("warn", "pause") for row in history):
+            print("WARNING", observation["reason"], "remaining", observation["remaining"], "percent",
+                      "reset", observation["reset"], flush=True)
+        if observation["status"] == "unavailable" and not any(row["status"] == "unavailable" for row in history):
+            print("WARNING weekly allowance unknown. Fallback:", self.policy["reserve"])
+        history.append(dict(observation, at=now()))
+        if observation["pause"]:
+            remedy = "Retry the same handoff when allowance is available"
+            if self.data["started"]:
+                remedy += " within the original deadline. An extension needs a new decision"
+            self._hold(observation["reason"] or "weekly reserve reached", remedy, retry=True)
+
+    def _confirm_escalation(self, receipt, bad, wanted, profile, deadline):
+        """Reserve at most one Enhanced Max launch for a new, reproduced integration failure."""
+        calls = self.data["calls"]
+        failures = [e for e in bad if e["status"] == "FAIL"]
+        checks = {c["id"]: c for c in self.m["checks"]}
+        # A failed check spans systems only with explicit cross-unit or target dependencies.
+        cross = any(checks[e["id"]]["after"] and (len(self.m["targets"]) > 1 or
+                    any(dep in u["checks"] and e["id"] not in u["checks"]
+                        for dep in checks[e["id"]]["after"] for u in self.units)) for e in failures)
+        pattern = [(e["id"], e["status"], e["detail"], e["observed"], e["exit"]) for e in bad]
+        if (not self.policy["escalation"] or not cross or not calls or not calls[-1]["repair"]
+                or calls[-1]["effort"] != "xhigh" or any(c["escalated"] for c in calls)
+                or self.s["failures"] >= self.limits["repairs"]
+                or digest(pattern) in self.data["incidents"]
+                or any(e["status"] != "FAIL" and e["detail"] != "prerequisite did not pass" for e in bad)):
+            return False
+        repeated = execute(self.s, self.m, wanted, profile, deadline)
+        self.data["evidence"].append(repeated)
+        self.exact()
+        evidence.verify(receipt, self.m["checks"], bindings())
+        evidence.verify(repeated, self.m["checks"], bindings())
+        again = [(e["id"], e["status"], e["detail"], e["observed"], e["exit"])
+                 for e in repeated["results"] if e["status"] != "PASS"]
+        if again != pattern:
+            self.fail(pattern, "Inconsistent integration result, inspect both receipts", True)
+        return True
+
+    def _prior_ids(self, offset=-1):
+        reviews = self.data["reviews"]
+        return set(reviews[offset]["units"]) if len(reviews) >= -offset else set()
+
+    def _machine_review(self):
+        receipt = self.evidence()
+        independent.audit_calls(self)
+        packet = independent.packet(self, receipt)
+        result = self.invoke("verdict", {}, {}, packet=packet)
+        self.evidence()
+        prior = self._prior_ids()
+        verdict, mapped = independent.assess(result, self.m, prior, changed(self.plan["baseline"], self.exact()))
+        paper = dict(independent=True, verdict=verdict, receipt=self.s["receipt"], assessment=result,
+                     units=mapped, provenance=independent.provenance(self, receipt, packet))
+        self.data["reviews"].append(paper)
+        self.data.pop("unapplied")
+        if verdict["verdict"] != "PASS":
+            repeated = any(set(review["units"]).intersection(mapped) for review in self.data["reviews"][:-1])
+            why = "Repeated unresolved finding" if repeated else "Independent review " + verdict["verdict"]
+            self.fail(["review", sorted(mapped)], why, repeated or verdict["verdict"] == "BLOCKED")
+        self.s["review"] = digest(paper)
+        self.transition("READY_FOR_HUMAN_REVIEW", "Isolated Codex review passed",
+                        "Review the local return and any human observations before producer disposition")
+
+    def _work(self):
+        require(digest(self.scope()) == self.s["candidate"], "candidate changed since the last checkpoint")
+        final = self.s["unit"] == len(self.units)
+        if not final and not self.data.get("verify_only"):
+            unit = self.units[self.s["unit"]]
+            context = compact_context(self.plan["base"],
+                                      self.data["evidence"][-1] if self.data["evidence"] else None,
+                                      self.data["reviews"][-1] if self.data["reviews"] else None)
+            reply = self.invoke("worker", unit, context)
+            files = self.scope()
+            self.s["candidate"] = digest(files)
+            self.data["attempts"].append(reply)
+            self.data.pop("unapplied")
+            if reply["outcome"] != "IMPLEMENTED":
+                self.fail(reply, reply["outcome"] + " see worker record", True)
+            self.data["verify_only"] = True
+            self.persist()
+        if (self.data["repairing"] and (final or not self.data["replay"])
+                and self.s["candidate"] == self.data["repair_of"]):
+            self.fail(["unchanged", self.s["candidate"]], "Repair left candidate unchanged", True)
+        self.data.pop("verify_only", None)
+        self.verify()
+
+    def run_autonomous(self):
+        """Continue a validated, published combined grant. One caller owns the lock throughout."""
+        from handoff import export
+        require(self.authorization and self.policy.get("autonomous"), "no combined execution grant")
+        require(any(digest(d) == self.s["approval"] and d["subject"] == self.s["plan"]
+                    and d["kind"] == "execution" for d in self.data["decisions"]), "execution approval missing")
+        require(not self.totals()["pending"] and not self.data.get("unapplied"),
+                "interrupted launch, verify child exit and reconcile private evidence before restarting")
+        self.exact()
+        if self.s["phase"] == "PAUSED" and self.data.pop("auto_resume", False):
+            self.transition(self.data["prior"], "Retrying reserve checkpoint", "Recheck allowance before launch")
+        if self.s["phase"] == "APPROVED":
+            self.begin()
+        if self.s["phase"] == "VERIFYING":
+            self.data["verify_only"] = True
+            self.transition("EXECUTING", "Interrupted check, discard partial results", "Run fresh verification")
+        while self.s["phase"] in ("EXECUTING", "FAILED", "REVIEW"):
+            phase = self.s["phase"]
+            try:
+                self.remaining()
+                if phase == "FAILED":
+                    self.repair()
+                elif phase == "EXECUTING":
+                    self._work()
+                elif self.authorization["reviewer"] == "external":
+                    self.evidence()
+                    if self.s["history"][-1]["event"] != "External assessment required":
+                        self.transition("REVIEW", "External assessment required",
+                                        "Provide the separately attested independent review for this candidate")
+                    raise Stop("External assessment required. Engineering incomplete.")
+                else:
+                    self._machine_review()
+            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, RecursionError) as exc:
+                if self.s["phase"] == "FAILED" and phase != "FAILED":
+                    continue
+                if self.s["phase"] in ("PAUSED", "BLOCKED") or (phase == "REVIEW" and
+                        self.authorization["reviewer"] == "external"):
+                    raise
+                sealed = read(safe(ACTIVE))
+                require(sealed["sha256"] == self.seal == digest(sealed["data"]), "control state drift")
+                detail = str(exc) if isinstance(exc, Stop) else type(exc).__name__
+                self.transition("BLOCKED", detail, "Inspect this checkpoint and reconcile the blocker before continuing")
+                raise Stop(detail) from exc
+        self.phase("READY_FOR_HUMAN_REVIEW", "ACCEPTED")
+        if not self.data.get("returned") and self.s["phase"] == "READY_FOR_HUMAN_REVIEW":
+            export(self)
+        else:
+            self.evidence()
+        require(self.data.get("returned"), "local return incomplete")
+        pointer = DOC / "State" / self.s["task"] / self.s["plan"] / "latest.json"
+        require(digest(read(safe(pointer))) == self.data["returned"], "local return pointer mismatch")
+        print("Engineering verified. Local return ready. Producer acceptance and publication are separate.")
+
+    def invoke(self, kind, unit, context, *, packet=None):
         before = self.totals()
-        reason = efficiency.blocked(self.policy, before)
+        reason = (efficiency.reserve_calls(self.policy, before, len(self.units) - self.s["unit"])
+                  if self.authorization else efficiency.blocked(self.policy, before))
+        if self.authorization and reason:
+            self._hold(reason, "Inspect usage and outstanding units before changing the approved terms")
         require(not reason, reason + ". No call launched. Inspect usage and status, then continue manually or replan.")
         require("codex" in bindings(), "bind codex before planning automatic work, or continue manually")
+        if self.authorization:
+            self._allowance()
+            self.exact()
+            # A pre-launch reserve hold costs no active time. Once the first call
+            # is admitted the same deadline applies to every subsequent retry.
+            if not self.data["started"]:
+                require(not self.data["calls"], "missing original execution start")
+                self.data["started"] = now()
         seconds = min(self.remaining(), self.limits["agent_seconds"])
-        route = self.policy[kind]
+        repairing = kind == "worker" and self.data["repairing"]
+        escalate = bool(self.authorization and repairing and self.data.pop("escalate_next", False))
+        route = efficiency.route(self.policy, kind, repairing, escalate)
         entry = dict(id=uuid.uuid4().hex, at=now(), role=kind, unit=unit.get("id", "@review"),
-                     model=route["model"], effort=route["effort"], repair=self.data["repairing"],
+                     model=route["model"], effort=route["effort"], repair=repairing,
                      status="pending", duration_ms=0, usage=None)
+        if self.authorization:
+            entry.update(executable=bindings()["codex"]["sha256"], packet=digest(packet) if packet else "",
+                         candidate=self.s["candidate"], escalated=escalate)
         folder = safe(RUN / "agents" / entry["id"])
         self.data["calls"].append(entry)
         self.persist()  # Reserve the slot before launching. Interruptions never restore a spent slot.
         failure = "interrupted"
         start = time.monotonic()
         try:
-            response = agent(kind, self.m, unit, context, seconds, policy=self.policy, folder=folder)
-        except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt) as exc:
-            failure = type(exc).__name__
+            response = agent(kind, self.m, unit, context, seconds, policy=self.policy, folder=folder,
+                             route=route, packet=packet)
+            if self.authorization:
+                proof = independent.log_proof(folder, kind == "verdict")
+                require(all(c.get("proof", {}).get("session") != proof["session"]
+                            for c in self.data["calls"][:-1]), "reused Codex session")
+                entry["proof"] = proof
+        except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError,
+                KeyboardInterrupt) as exc:
+            failure = str(exc) if isinstance(exc, Stop) else type(exc).__name__
         else:
             failure = None
         finally:
@@ -363,10 +606,21 @@ class Session:
             require(sealed["sha256"] == self.seal == digest(sealed["data"]), "control state changed during agent execution")
             entry["duration_ms"] = int((time.monotonic() - start) * 1000)
             entry["usage"] = meter.parse_events(safe(folder / "stdout"))
+            if self.authorization and not failure:
+                if entry["usage"]["model"] not in (None, route["model"]):
+                    failure = "observed model differs from approved route"
+                elif not entry["usage"]["turns"]:
+                    failure = "missing completion evidence"
             entry["status"] = "failed" if failure else "completed"
+            if self.authorization:
+                self.data["unapplied"] = entry["id"]
             self.persist()
             efficiency.notices(before, self.totals(), self.policy)
         if failure:
+            if self.authorization:
+                self.transition("BLOCKED", kind + " stopped / " + failure,
+                                "Check the private launch record and candidate before any new run")
+                raise Stop(kind + " stopped / " + failure)
             if kind == "verdict":
                 self.evidence()
                 self.transition("REVIEW", "Advisory session failed / " + failure, "Supply a separate verdict")
@@ -383,4 +637,6 @@ class Session:
         path = safe(RUN / "archive" / (self.s["plan"] + "-" + sha(ACTIVE)[:16] + ".json"))
         save(path, read(ACTIVE), new=True)
         ACTIVE.unlink()
+        if self.authorization:
+            safe(PROGRESS).unlink(missing_ok=True)
         print("Archived locally", path.name)

@@ -10,6 +10,41 @@ SUBSETS = {"cached_input_tokens": "input_tokens", "reasoning_output_tokens": "ou
 LINE_LIMIT = 16 * 1024 * 1024
 
 
+def thread_id(path):
+    """Validate a single fresh startup. Cross-invocation uniqueness belongs to the plan."""
+    identity = None
+    reported = set()
+    try:
+        with path.open("rb") as events:
+            while raw := events.readline(LINE_LIMIT + 1):
+                require(len(raw) <= LINE_LIMIT, "oversized Codex event")
+                if not raw.strip():
+                    continue
+                event = parse(raw.decode("utf-8-sig"))
+                require(isinstance(event, dict) and isinstance(event.get("type"), str), "invalid event")
+                if event["type"] == "thread.started":
+                    require(identity is None, "duplicate thread startup")
+                    identity = event.get("thread_id")
+                    require(isinstance(identity, str) and
+                            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", identity),
+                            "missing Codex thread ID")
+                elif event["type"].startswith("turn."):
+                    require(identity is not None, "turn before Codex thread startup")
+                if "thread_id" in event:
+                    require(identity is not None and event["thread_id"] == identity, "mixed Codex threads")
+                if event["type"] in ("thread.started", "turn.started", "turn.completed"):
+                    model = event.get("model")
+                    if model is not None:
+                        require(isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", model),
+                                "invalid model in Codex events")
+                        reported.add(model)
+    except (OSError, ValueError, RecursionError):
+        require(False, "missing or invalid Codex thread identity")
+    require(identity is not None, "missing Codex thread ID")
+    require(len(reported) <= 1, "conflicting reported models in one Codex invocation")
+    return identity
+
+
 def parse_events(path):
     """Sum only turn.completed usage. Preserve known counts on a partial stream."""
     counts = dict.fromkeys((*COUNTS, *SUBSETS), 0)
@@ -104,4 +139,9 @@ def summary(records, budget):
         for record in records:
             groups[record[field]].append(record)
         result["by_" + field] = {k: _totals(v) for k, v in groups.items()}
+    routes = defaultdict(list)
+    for record in records:
+        routes[(record.get("model"), record.get("effort"))].append(record)
+    result["by_route"] = [dict(model=model, effort=effort, **_totals(group))
+                          for (model, effort), group in routes.items()]
     return result

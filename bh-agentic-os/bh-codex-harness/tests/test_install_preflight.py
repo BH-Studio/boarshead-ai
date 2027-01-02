@@ -90,6 +90,9 @@ class Installer(unittest.TestCase):
             input_tokens=60,output_tokens=10,cached_input_tokens=55,reasoning_output_tokens=4))]
         self.marker = b"MODEL_TEST_SUCCESS\n"
         self.live = 0
+        self.pairs = []
+        self.help_text = (b"--ephemeral --json --sandbox --no-read-memories --ignore-user-config "
+                          b"--output-schema --output-last-message --skip-git-repo-check")
         self.invoked = []
         p = patch.object(gate, "invoke", side_effect=self.invoke)
         p.start()
@@ -108,11 +111,16 @@ class Installer(unittest.TestCase):
             return completed(error=self.login)
         if args==["debug","models","--bundled"]:
             return completed(self.catalog)
+        if args==["exec","--help"]:
+            return completed(self.help_text)
         self.assertTrue(live)
         self.assertEqual(args[:3], ["exec","--ephemeral","--json"])
-        self.assertEqual(args[args.index("--model")+1], "gpt-6.2-sol")
+        model = args[args.index("--model")+1]
+        effort = next(a.split('"')[1] for a in args if a.startswith("model_reasoning_effort="))
+        self.pairs.append((model, effort))
         self.assertEqual(args[args.index("--sandbox")+1], "read-only")
-        self.assertIn('model_reasoning_effort="medium"', args)
+        if "--no-read-memories" not in args:
+            self.assertEqual((model, effort), ("gpt-6.2-sol", "medium"))
         self.assertIn('features.multi_agent=false', args)
         self.assertEqual(list(p.name for p in Path(cwd).iterdir()),[".git"])
         self.live += 1
@@ -176,6 +184,51 @@ class Installer(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"stale"):
             self.call("apply",*options,"--confirm",p["token"])
         self.assertEqual(self.live,1)
+
+    def test_exclude_conditional_max_explicitly(self):
+        self.catalog = catalog("gpt-6.3-astra", ["high", "xhigh"])
+        args = [*self.args, "--profile", "enhanced", "--no-max", "--probe"]
+        preview = self.call("preview", *args)
+        self.assertEqual(preview["preflight"]["probe_calls"], 2)
+        self.assertNotIn("escalation", preview["preflight"]["routes"])
+        self.assertEqual(self.live, 0)
+        with self.assertRaisesRegex(ValueError, "--no-max"):
+            self.call("preview", *self.args, "--profile", "release", "--no-max")
+
+    def test_enhanced_probes_are_explicit_and_deduplicated(self):
+        args = [*self.args, "--profile", "enhanced", "--probe"]
+        self.catalog = catalog("gpt-6.3-astra", ["high", "xhigh", "max"])
+        preview = self.call("preview", *args)
+        self.assertEqual(preview["preflight"]["probe_calls"], 3)
+        self.assertEqual(self.live, 0)
+        self.call("apply", *args, "--confirm", preview["token"])
+        record = lab.read(self.path)["preflight"]
+        self.assertEqual(self.pairs, [("gpt-6.3-astra", level) for level in ("high", "xhigh", "max")])
+        self.assertEqual(record["probe"]["total_tokens"], 210)
+        self.assertEqual(len(record["probe"]["routes"]), 3)
+        self.assertTrue(record["probe"]["complete"])
+
+    def test_enhanced_does_not_downgrade_or_probe_on_denial(self):
+        args = [*self.args, "--profile", "enhanced", "--probe"]
+        self.catalog = catalog("gpt-6.3-astra", ["high", "xhigh"])
+        with self.assertRaisesRegex(ValueError, "max"):
+            self.call("preview", *args)
+        self.catalog = catalog("gpt-6.3-astra", ["high", "xhigh", "max"])
+        self.help_text = self.help_text.replace(b"--no-read-memories", b"")
+        with self.assertRaisesRegex(ValueError, "no-read-memories"):
+            self.call("preview", *args)
+        self.assertEqual(self.live, 0)
+        self.assertFalse(self.path.exists())
+
+    def test_enhanced_wrong_reported_model_stops_immediately(self):
+        args = [*self.args, "--profile", "enhanced", "--probe"]
+        self.catalog = catalog("gpt-6.3-astra", ["high", "xhigh", "max"])
+        preview = self.call("preview", *args)
+        self.events[0]["model"] = gate.MODEL
+        with self.assertRaisesRegex(ValueError, "unexpected model"):
+            self.call("apply", *args, "--confirm", preview["token"])
+        self.assertEqual(self.live, 1)
+        self.assertFalse(self.path.exists())
 
     def test_bad_probe_never_mutates_target(self):
         p=self.call("preview",*self.args,"--probe")

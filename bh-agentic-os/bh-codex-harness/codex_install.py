@@ -118,13 +118,28 @@ def version_number(output):
     return match.group(1)
 
 
-def check_catalog(raw):
+def _tools():
+    """Use only the source distribution helpers verified by install.shared_checks()."""
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "project-template/Tools/BH"))
+    try:
+        import allowance
+        import efficiency
+        return allowance, efficiency
+    finally:
+        sys.path.pop(0)
+
+
+def check_catalog(raw, routes=None):
     try:
         data = json.loads(raw)
     except (ValueError, RecursionError):
         raise ValueError("invalid Codex bundled catalog JSON") from None
     models = data.get("models") if isinstance(data, dict) else data
     require(isinstance(models, list), "invalid Codex bundled model list")
+    if routes is not None:
+        allowance, _ = _tools()
+        return allowance.supported(models, routes, bundled=True)
     rows = [m for m in models if isinstance(m, dict) and m.get("slug") == MODEL]
     require(len(rows) == 1, "expected one " + MODEL + " in the bundled catalog")
     levels = rows[0].get("supported_reasoning_levels")
@@ -134,22 +149,56 @@ def check_catalog(raw):
     require(not missing, MODEL + " lacks required reasoning levels " + ", ".join(missing))
 
 
-def inspect(explicit):
+def inspect(explicit, *, profile=None, allow_max=True):
     path, others = choose(explicit)
     sha = fingerprint(path)
+    routes = None
+    if profile is not None:
+        allowance, efficiency = _tools()
+        routes = efficiency.routes(profile, allow_max)
     with tempfile.TemporaryDirectory() as tmp:
         version = version_number(invoke(path, ["--version"], tmp).stdout.decode("utf8", "replace"))
         login = invoke(path, ["login", "status"], tmp)
         require(re.search(rb"(?im)^\s*logged in using chatgpt\b", login.stdout + b"\n" + login.stderr),
                 "a ChatGPT login is required. API key authentication is outside this profile")
-        check_catalog(invoke(path, ["debug", "models", "--bundled"], tmp).stdout)
+        check_catalog(invoke(path, ["debug", "models", "--bundled"], tmp).stdout, routes)
+        if routes:
+            allowance.validate_exec(invoke(path, ["exec", "--help"], tmp).stdout)
     require(fingerprint(path) == sha, "Codex changed during inspection. Preview again")
-    return dict(mode="codex", executable=str(path), version=version, sha256=sha, model=MODEL,
-                efforts=list(EFFORTS), auth="chatgpt", catalog="bundled", alternatives=others, probe=None)
+    receipt = dict(mode="codex", executable=str(path), version=version, sha256=sha,
+                   auth="chatgpt", catalog="bundled", alternatives=others, probe=None)
+    if routes:
+        receipt.update(profile=profile, routes=routes, probe_calls=len(allowance.pairs(routes)),
+                       model=routes["worker"]["model"],
+                       efforts=list(dict.fromkeys(x["effort"] for x in routes.values())))
+    else:
+        receipt.update(model=MODEL, efforts=list(EFFORTS))
+    return receipt
 
 
 def probe(receipt):
-    """One user-authorized inference in an empty repository, with no retry or fallback."""
+    """Meter every distinct authorized pair. No retry, downgrade or synthetic success."""
+    if "routes" not in receipt:
+        return _probe_one(receipt, MODEL, "medium")
+    allowance, efficiency = _tools()
+    routes = receipt["routes"]
+    require(routes == efficiency.routes(receipt["profile"], "escalation" in routes),
+            "changed route selection")
+    tested = []
+    for model, effort in allowance.pairs(routes):
+        try:
+            result = _probe_one(receipt, model, effort)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            spent = sum(row["total_tokens"] for row in tested)
+            raise ValueError(f"Probe {len(tested)+1} stopped at {model} {effort}. "
+                             f"{spent} prior known raw tokens. Failed attempt usage unknown. {exc}") from None
+        tested.append(dict(result, model=model, effort=effort, reported_model=result["model"]))
+    return dict(complete=True, routes=tested, calls=len(tested),
+                total_tokens=sum(row["total_tokens"] for row in tested))
+
+
+def _probe_one(receipt, model, effort):
+    """One authorized inference in an empty repository, with no retry or fallback."""
     path = Path(receipt["executable"])
     require(fingerprint(path) == receipt["sha256"], "Codex changed before probe")
     with tempfile.TemporaryDirectory() as tmp:
@@ -157,9 +206,11 @@ def probe(receipt):
         subprocess.run(["git", "init", "-q", str(work)], check=True, capture_output=True, timeout=20)
         answer = Path(tmp) / "answer.txt"
         args = ["exec", "--ephemeral", "--json", "--ignore-user-config", "--sandbox", "read-only",
-                "--model", MODEL, "-c", 'model_reasoning_effort="medium"', "-c", 'service_tier="default"',
+                "--model", model, "-c", "model_reasoning_effort=" + json.dumps(effort), "-c", 'service_tier="default"',
                 "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false",
                 "--output-last-message", str(answer), PROMPT]
+        if "routes" in receipt:
+            args.insert(-1, "--no-read-memories")
         reply = invoke(path, args, work, live=True)
         require(answer.is_file() and answer.read_bytes().strip() == b"MODEL_TEST_SUCCESS",
                 "probe did not return the exact success marker")
@@ -179,7 +230,7 @@ def probe(receipt):
             if not raw.strip():
                 continue
             event = json.loads(raw)
-            require(event.get("model") in (None, MODEL), "unexpected model in probe events")
+            require(event.get("model") in (None, model), "unexpected model in probe events")
             if event["type"].startswith("item."):
                 item = event.get("item")
                 require(isinstance(item, dict) and item.get("type") in ("reasoning", "agent_message"),

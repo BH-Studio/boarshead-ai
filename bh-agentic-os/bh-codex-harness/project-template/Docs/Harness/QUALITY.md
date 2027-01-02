@@ -38,7 +38,9 @@ Keep runner code, fixtures and expected outcomes outside the writer's scope. A m
 
 Inspect the full diff including additions against the baseline and current receipt. Ask what the smallest counterexample would be and whether a real consumer could observe it. For an automatic advisory session use the existing `auto --review` option only when approved and budgeted. Keep findings focused on changes that affect a decision.
 
-Use the existing verdict fields. In `criteria` include every ID. In `evidence` record a specification conclusion linked to criteria and checks, then a quality conclusion linked to changed paths, test sensitivity and consumer impact. Identify unobserved human criteria and actual reviewer isolation. No extra field is required. The following illustrative IDs must be replaced with the actual package values.
+An [authorized isolated machine review](AUTONOMY.md) uses the entire text packet with before and after source, package, current receipt and outstanding findings. Check every criterion and separately name human items. Preserve each finding ID until new evidence supports resolution. Escalate missing material, non-text changes and oversized packets to an external reviewer. A successful fresh review still requires matching coordinator provenance.
+
+For manual and advisory assessment use the existing verdict fields. In `criteria` include every ID. In `evidence` record a specification conclusion linked to criteria and checks, then a quality conclusion linked to changed paths, test sensitivity and consumer impact. Identify unobserved human criteria and actual reviewer isolation. No extra field is required. The following illustrative IDs must be replaced with the actual package values.
 
 ~~~json
 {

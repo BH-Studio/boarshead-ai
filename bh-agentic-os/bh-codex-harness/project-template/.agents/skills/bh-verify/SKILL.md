@@ -9,7 +9,7 @@ Follow AGENTS.md. Nested sessions use Docs/Harness/WORKER.md. Coordinators use D
 
 Coordinator only, use `test-plan FILE` when designing checks. Map each criterion to its units, prerequisites, target and decisive observation. Exercise a known failure and clean control. Sample before, at and after a boundary. For gameplay, distinguish input consumption, state change and visible output. See Docs/Harness/QUALITY.md for targeted investigations.
 
-Inspect pinned runner identities, fixture, case counts, observations, exits and artifact hashes. Coordinator only, use `verify --profile fast` for a diagnostic, then `verify` for each unit and again for final closure. A missing or stale result requires a new run. Report unavailable targets. Exit status alone cannot establish behavior. Unlisted frames are diagnostic only. Never claim release or human acceptance from a check.
+Inspect pinned runner identities, fixture, case counts, observations, exits and artifact hashes. Autonomous runs repeat complete verification after changes and require a qualifying review for that same candidate. For supervised runs the coordinator can use `verify --profile fast` for a diagnostic, then `verify` for each unit and again for final closure. A missing or stale result requires a new run. Report unavailable targets. Exit status alone cannot establish behavior. Unlisted frames are diagnostic only. Never claim release or human acceptance from a check.
 
 For Nakama use bh-nakama-verify. Match topology, services and targets to real results. Separate a transport probe and simulated peer traffic from game integration.
 
